@@ -264,13 +264,14 @@ ha-card{container-type:inline-size}
       return out;
     };
   };
-  customElements.whenDefined("aura-domu").then(() => {
-    const proto = customElements.get("aura-domu").prototype;
-    if (proto.__ampxFlow) return;
-    proto.__ampxFlow = true;
-    wrap(proto, "renderEnergy", mountInAura);
-    wrap(proto, "renderStage", statusChip);
-  });
+  for (const tag of ["aura-domu", "ampx-home"]) // the original card and AmpX's own version of it
+    customElements.whenDefined(tag).then(() => {
+      const proto = customElements.get(tag).prototype;
+      if (proto.__ampxFlow) return;
+      proto.__ampxFlow = true;
+      wrap(proto, "renderEnergy", mountInAura);
+      wrap(proto, "renderStage", statusChip);
+    });
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "ampx-flow-card", name: "AmpX energy flow", description: "Live solar, grid, battery and car flow around the home (works with AmpX or any power sensors).", preview: true });
 })();

@@ -21,7 +21,7 @@ PLATFORMS = ["sensor", "conversation", "ai_task"]  # the last two only add entit
 PANEL_URL = "ampx"
 FRONTEND_PATH = f"/{DOMAIN}_static"
 FILES_PATH = f"/{DOMAIN}_files"  # photos uploaded from the panel, kept in <config>/ampx
-FRONTEND_VERSION = "0.34.3"  # cache-buster for the panel scripts
+FRONTEND_VERSION = "0.35.0"  # cache-buster for the panel scripts
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -93,6 +93,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         from homeassistant.components.frontend import add_extra_js_url
 
         add_extra_js_url(hass, f"{FRONTEND_PATH}/ampx-flow-card.js?v={FRONTEND_VERSION}")
+        add_extra_js_url(hass, f"{FRONTEND_PATH}/ampx-home.js?v={FRONTEND_VERSION}")  # custom:ampx-home
         hass.data[f"{DOMAIN}_panel"] = True
     except Exception as err:  # noqa: BLE001 - the panel is optional
         _LOGGER.warning("AmpX panel not registered: %s", err)
