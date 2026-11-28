@@ -51,7 +51,8 @@
         this._map = { pv: s.pv, grid: s.grid, battery: s.battery, load: p.load, soc: s.soc, ev_soc: s.ev_soc,
           ev_power: s.ev && !/placeholder/.test(s.ev) ? s.ev : (p.charger || {}).energy,
           grid_invert: !!s.grid_invert, battery_invert: !!s.battery_invert,
-          names: p.names || {}, pv_today: (p.day || {}).pv, solar_fc: (p.solar || {}).today };
+          names: p.names || {}, pv_today: (p.day || {}).pv, solar_fc: (p.solar || {}).today,
+          battery_kwh: (p.battery || {}).capacity, ev_kwh: (p.ev || {}).capacity };
       } catch (e) {
         this._map = {}; // AmpX not installed: config must name the entities
       }
@@ -116,6 +117,7 @@
           ${label ? `<text x="${x}" y="${ly}" class="lab">${esc(label)}</text>` : ""}</g>`;
       };
 
+      const bName = this._cfg.battery_name || names.battery || "Battery", eName = this._cfg.ev_name || names.ev || "Car";
       const gridCol = f.grid > 0.05 ? COL.imp : f.grid < -0.05 ? COL.exp : COL.grid;
       const lines =
         link(P.solar, C, f.pv, COL.solar, "solar") +
@@ -125,19 +127,27 @@
       const nodes =
         node(P.solar, "sun", COL.solar, "Solar", fmt(f.pv), pvToday !== null ? `${pvToday.toFixed(1)} kWh today` : "", false, "above") +
         node(P.grid, "grid", gridCol, "Grid", fmt(f.grid), f.grid > 0.05 ? "importing" : f.grid < -0.05 ? "exporting" : "idle", false) +
-        node(P.batt, "batt", COL.batt, names.battery || "Battery", soc !== null ? `${Math.round(soc)}%` : fmt(f.batt),
+        node(P.batt, "batt", COL.batt, bName, soc !== null ? `${Math.round(soc)}%` : fmt(f.batt),
           f.batt > 0.05 ? `charging ${fmt(f.batt)}` : f.batt < -0.05 ? `giving ${fmt(f.batt)}` : "standby", false) +
-        node(P.car, "car", COL.car, names.ev || "Car", f.ev >= 0.05 ? fmt(f.ev) : evSoc !== null ? `${Math.round(evSoc)}%` : "—",
+        node(P.car, "car", COL.car, eName, f.ev >= 0.05 ? fmt(f.ev) : evSoc !== null ? `${Math.round(evSoc)}%` : "—",
           f.ev >= 0.05 ? (evSoc !== null ? `charging · ${Math.round(evSoc)}%` : "charging") : "not charging", false) +
         node(C, "home", COL.home, "", fmt(f.home), f.pv > 0.05 ? `${Math.min(100, Math.round((f.pv / Math.max(f.home + f.ev, 0.01)) * 100))}% solar` : "", true);
 
-      const socBar = soc !== null ? `<div class="bar"><span>Battery</span><i><b style="width:${Math.max(0, Math.min(soc, 100))}%"></b></i><span>${Math.round(soc)}%</span></div>` : "";
+      // side panel: charge of the home battery and the car, each in its own colour
+      const gauge = (name, pct, kwh, color, status) => {
+        const p = pct === null ? 0 : Math.max(0, Math.min(pct, 100));
+        return `<div class="soc" style="--sc:${color}"><div class="soch"><span class="dot"></span><span class="socn">${esc(name)}</span><span class="socs">${esc(status)}</span></div>
+          <div class="socv">${pct === null ? "—" : Math.round(pct)}<small>%</small>${kwh ? `<em>${(p / 100 * kwh).toFixed(1)} / ${Math.round(kwh)} kWh</em>` : ""}</div>
+          <div class="cell"><b style="width:${p}%"></b>${[25, 50, 75].map(t => `<i style="left:${t}%"></i>`).join("")}</div></div>`;
+      };
+      const bStatus = f.batt > 0.05 ? `charging ${fmt(f.batt)}` : f.batt < -0.05 ? `supplying ${fmt(f.batt)}` : "standby";
+      const eStatus = f.ev >= 0.05 ? `charging ${fmt(f.ev)}` : "not charging";
+      const side = `<div class="side">${gauge(bName, soc, this._opt("battery_kwh"), COL.batt, bStatus)}${gauge(eName, evSoc, this._opt("ev_kwh"), COL.car, eStatus)}</div>`;
       const emb = !!this._cfg.embedded;
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
         <ha-card class="${emb ? "emb" : dark ? "dark" : "light"}">
           ${this._cfg.title && !emb ? `<div class="hd"><span>${esc(this._cfg.title)}</span><span class="live"><i></i>Live</span></div>` : ""}
-          <svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>
-          ${socBar}
+          <div class="wrap"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>${side}</div>
         </ha-card>`;
     }
   }
@@ -166,9 +176,19 @@ ha-card.emb .fl{max-height:440px;margin:0 auto}
 .val{font-size:16px;font-weight:650;fill:var(--tx);text-anchor:middle;letter-spacing:-.02em}
 .sub{font-size:10px;fill:var(--mu);text-anchor:middle}
 .lab{font-size:12.5px;font-weight:600;fill:var(--mu);text-anchor:middle}
-.bar{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:12.5px;color:var(--mu);margin-top:4px}
-.bar i{display:block;height:8px;border-radius:5px;background:var(--track);overflow:hidden;box-shadow:inset 2px 2px 4px var(--lo)}
-.bar b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3FA77A,#7CCB9C);transition:width .8s}
+ha-card{container-type:inline-size}
+.wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);gap:18px;align-items:center}
+.side{display:flex;flex-direction:column;gap:14px}
+.soc{padding:14px 16px;border-radius:20px;background:var(--surf);box-shadow:4px 4px 10px var(--lo),-4px -4px 10px var(--hi)}
+.soch{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sc);flex:none}
+.socn{font-weight:600;color:var(--tx)}.socs{margin-left:auto;color:var(--mu);font-size:11.5px;white-space:nowrap}
+.socv{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:6px 0 10px;color:var(--tx)}
+.socv small{font-size:16px;color:var(--mu);margin-left:2px}.socv em{display:block;font-style:normal;font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--mu)}
+.cell{position:relative;height:14px;border-radius:8px;background:var(--track);overflow:hidden;box-shadow:inset 2px 2px 5px var(--lo)}
+.cell b{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 75%,#000 0%),color-mix(in srgb,var(--sc) 55%,#fff));transition:width .8s}
+.cell i{position:absolute;top:3px;bottom:3px;width:1px;background:color-mix(in srgb,var(--tx) 14%,transparent)}
+@container (max-width:640px){.wrap{grid-template-columns:1fr}.side{flex-direction:row}.soc{flex:1;min-width:0;padding:12px}.socv{font-size:28px}.soch{flex-wrap:wrap}.socs{margin-left:0;width:100%;white-space:normal}}
 @media (prefers-reduced-motion:reduce){animateMotion{display:none}}`;
 
   customElements.define("ampx-flow-card", AmpxFlowCard);
