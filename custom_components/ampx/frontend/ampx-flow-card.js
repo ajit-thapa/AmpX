@@ -94,26 +94,26 @@
       const pvToday = this._num(this._opt("pv_today"));
       const names = (this._map || {}).names || {};
       const dark = this._dark();
-      const sig = JSON.stringify([f, soc, evSoc, pvToday, dark]);
+      const sig = JSON.stringify([f, soc, evSoc, pvToday, dark, !!this._cfg.embedded]);
       if (sig === this._sig) return;
       this._sig = sig;
 
       // star layout around the home; dots travel in the direction energy moves
-      const W = 600, H = 430, C = [300, 212], P = { solar: [300, 62], grid: [84, 212], batt: [516, 212], car: [300, 358] };
+      const W = 600, H = 440, C = [300, 222], P = { solar: [300, 80], grid: [84, 222], batt: [516, 222], car: [300, 364] };
       const link = (from, to, kw, color, key) => {
         const on = Math.abs(kw) >= 0.05, [x1, y1] = from, [x2, y2] = to;
         const d = `M${x1} ${y1} L${x2} ${y2}`, dur = Math.max(0.6, 3.2 - Math.min(Math.abs(kw), 8) * 0.32).toFixed(2);
         const dots = on ? [0, 1, 2].map(i => `<circle r="4.5" fill="${color}"><animateMotion dur="${dur}s" begin="-${(i * dur / 3).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`).join("") : "";
         return `<path d="${d}" class="ln ${on ? "on" : ""}" style="--lc:${color}"/>${dots}<title>${esc(key)}</title>`;
       };
-      const node = ([x, y], ic, color, label, value, sub, big) => {
-        const r = big ? 58 : 48;
+      const node = ([x, y], ic, color, label, value, sub, big, labelAt = "below") => {
+        const r = big ? 58 : 48, ly = labelAt === "above" ? y - r - 9 : y + r + 18;
         return `<g class="nd" style="--nc:${color}"><circle cx="${x}" cy="${y}" r="${r}" class="disc"/>
           <circle cx="${x}" cy="${y}" r="${r}" class="ring"/>
           <svg x="${x - 11}" y="${y - r + 12}" width="22" height="22" viewBox="0 0 24 24" class="ic"><path d="${ICON[ic]}"/></svg>
           <text x="${x}" y="${y + 6}" class="val">${esc(value)}</text>
           <text x="${x}" y="${y + 22}" class="sub">${esc(sub)}</text>
-          <text x="${x}" y="${y + r + 18}" class="lab">${esc(label)}</text></g>`;
+          ${label ? `<text x="${x}" y="${ly}" class="lab">${esc(label)}</text>` : ""}</g>`;
       };
 
       const gridCol = f.grid > 0.05 ? COL.imp : f.grid < -0.05 ? COL.exp : COL.grid;
@@ -123,18 +123,19 @@
         (f.batt <= 0 ? link(P.batt, C, -f.batt, COL.batt, "battery") : link(C, P.batt, f.batt, COL.batt, "battery")) +
         link(C, P.car, f.ev, COL.car, "car");
       const nodes =
-        node(P.solar, "sun", COL.solar, "Solar", fmt(f.pv), pvToday !== null ? `${pvToday.toFixed(1)} kWh today` : "", false) +
+        node(P.solar, "sun", COL.solar, "Solar", fmt(f.pv), pvToday !== null ? `${pvToday.toFixed(1)} kWh today` : "", false, "above") +
         node(P.grid, "grid", gridCol, "Grid", fmt(f.grid), f.grid > 0.05 ? "importing" : f.grid < -0.05 ? "exporting" : "idle", false) +
         node(P.batt, "batt", COL.batt, names.battery || "Battery", soc !== null ? `${Math.round(soc)}%` : fmt(f.batt),
           f.batt > 0.05 ? `charging ${fmt(f.batt)}` : f.batt < -0.05 ? `giving ${fmt(f.batt)}` : "standby", false) +
         node(P.car, "car", COL.car, names.ev || "Car", f.ev >= 0.05 ? fmt(f.ev) : evSoc !== null ? `${Math.round(evSoc)}%` : "—",
           f.ev >= 0.05 ? (evSoc !== null ? `charging · ${Math.round(evSoc)}%` : "charging") : "not charging", false) +
-        node(C, "home", COL.home, "Home", fmt(f.home), f.pv > 0.05 ? `${Math.min(100, Math.round((f.pv / Math.max(f.home + f.ev, 0.01)) * 100))}% solar` : "", true);
+        node(C, "home", COL.home, "", fmt(f.home), f.pv > 0.05 ? `${Math.min(100, Math.round((f.pv / Math.max(f.home + f.ev, 0.01)) * 100))}% solar` : "", true);
 
       const socBar = soc !== null ? `<div class="bar"><span>Battery</span><i><b style="width:${Math.max(0, Math.min(soc, 100))}%"></b></i><span>${Math.round(soc)}%</span></div>` : "";
+      const emb = !!this._cfg.embedded;
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
-        <ha-card class="${dark ? "dark" : "light"}">
-          ${this._cfg.title ? `<div class="hd"><span>${esc(this._cfg.title)}</span><span class="live"><i></i>Live</span></div>` : ""}
+        <ha-card class="${emb ? "emb" : dark ? "dark" : "light"}">
+          ${this._cfg.title && !emb ? `<div class="hd"><span>${esc(this._cfg.title)}</span><span class="live"><i></i>Live</span></div>` : ""}
           <svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>
           ${socBar}
         </ha-card>`;
@@ -148,11 +149,15 @@ ha-card{--bg:#E9ECF1;--surf:#EEF1F5;--hi:#FFFFFF;--lo:#C9CED8;--tx:#1E2229;--mu:
   background:var(--bg);color:var(--tx);border:none;border-radius:28px;padding:20px 22px 18px;
   box-shadow:9px 9px 22px var(--lo),-9px -9px 22px var(--hi);font-family:"Inter Tight","Inter",system-ui,sans-serif;overflow:hidden}
 ha-card.dark{--bg:#1C1F26;--surf:#20242C;--hi:#262B34;--lo:#121419;--tx:#ECEEF2;--mu:#99A0AD;--track:#2C313B}
+/* inside aura-domu: its own palette and light reach us as inherited custom properties */
+ha-card.emb{--bg:transparent;--surf:var(--high,#EEF1F5);--hi:var(--lift,#fff);--lo:var(--drop,#C9CED8);--tx:var(--ink,#1E2229);--mu:var(--muted,#6B7280);--track:var(--low,#D6DAE2);
+  background:var(--convex,#E9ECF1);border:1px solid var(--edge,transparent);box-shadow:var(--raised,none);border-radius:26px;padding:12px 18px 16px}
 .hd{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--mu)}
 .live i{width:7px;height:7px;border-radius:50%;background:#3FA77A;animation:bl 1.6s ease-in-out infinite}
 @keyframes bl{50%{opacity:.3}}
 .fl{width:100%;height:auto;display:block}
+ha-card.emb .fl{max-height:440px;margin:0 auto}
 .ln{fill:none;stroke:var(--track);stroke-width:4;stroke-linecap:round}
 .ln.on{stroke:color-mix(in srgb,var(--lc) 45%,var(--track))}
 .disc{fill:var(--surf);filter:drop-shadow(5px 5px 9px var(--lo)) drop-shadow(-5px -5px 9px var(--hi))}
@@ -167,6 +172,39 @@ ha-card.dark{--bg:#1C1F26;--surf:#20242C;--hi:#262B34;--lo:#121419;--tx:#ECEEF2;
 @media (prefers-reduced-motion:reduce){animateMotion{display:none}}`;
 
   customElements.define("ampx-flow-card", AmpxFlowCard);
+
+  /* aura-domu bridge: put the flow at the top of aura's Energy tab.
+   * aura draws #energy-body with setHTML on each refresh; the flow lives in its own slot just above it,
+   * so aura never overwrites it. Turn off with `energy_page: {flow: false}`; entity overrides go in
+   * `energy_page.flow: {...}` with the same keys as the card. */
+  const mountInAura = aura => {
+    const flow = (aura.config && (aura.config.energy_page || aura.config.energy) || {}).flow;
+    const root = aura.shadowRoot, body = root && root.querySelector("#energy-body");
+    if (flow === false || !body || !aura._hass) return;
+    let slot = root.querySelector("#ampx-flow-slot");
+    if (!slot) {
+      slot = document.createElement("section");
+      slot.id = "ampx-flow-slot";
+      slot.className = "block";
+      slot.innerHTML = `<div class="block-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>Energy flow</h2><span class="count">live</span></div>`;
+      const card = document.createElement("ampx-flow-card");
+      card.setConfig({ ...(flow && typeof flow === "object" ? flow : {}), embedded: true });
+      slot.appendChild(card);
+      body.parentNode.insertBefore(slot, body);
+    }
+    slot.querySelector("ampx-flow-card").hass = aura._hass;
+  };
+  customElements.whenDefined("aura-domu").then(() => {
+    const proto = customElements.get("aura-domu").prototype;
+    if (proto.__ampxFlow || typeof proto.renderEnergy !== "function") return;
+    proto.__ampxFlow = true;
+    const original = proto.renderEnergy;
+    proto.renderEnergy = function (...args) {
+      const out = original.apply(this, args);
+      try { mountInAura(this); } catch (err) { console.warn("AmpX flow in aura-domu:", err); }
+      return out;
+    };
+  });
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "ampx-flow-card", name: "AmpX energy flow", description: "Live solar, grid, battery and car flow around the home (works with AmpX or any power sensors).", preview: true });
 })();
