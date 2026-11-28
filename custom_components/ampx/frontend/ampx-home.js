@@ -31,10 +31,14 @@
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
+.ax-mini{width:100%;height:44px;display:block;margin:6px 0 2px}
+.ax-mrows{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);position:relative;z-index:1}.ax-mrows b{color:var(--ink);font-weight:500}
+.ax-clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(22px,2.4vw,30px)!important}
+.ax-advice-sec{margin-top:18px}.ax-advice-sec .ax-advice div{padding:10px 14px}
 .ax-solar-card{padding:20px 22px;border-radius:30px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised)}
-.ax-solar-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.ax-live-k{display:block;font-size:12px;color:var(--muted)}.ax-live-v{font-size:34px;font-weight:420;letter-spacing:-.05em}
+.ax-solar-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.ax-live-k{display:block;font-size:12px;color:var(--muted)}.ax-live-v{font-size:26px;font-weight:420;letter-spacing:-.05em}
 .ax-verdict{font-size:12px;padding:5px 11px;border-radius:999px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--ink)}
-.ax-solar{width:100%;height:auto;max-height:240px;display:block;margin:8px 0 6px}.ax-band{fill:#E9A23B;opacity:.14}.ax-line{fill:none;stroke:#E9A23B;stroke-width:2.2;vector-effect:non-scaling-stroke}
+.ax-solar{width:100%;height:auto;max-height:150px;display:block;margin:6px 0 4px}.ax-band{fill:#E9A23B;opacity:.14}.ax-line{fill:none;stroke:#E9A23B;stroke-width:2.2;vector-effect:non-scaling-stroke}
 .ax-ax{font-size:13px;fill:var(--muted);text-anchor:middle}.ax-now{stroke:var(--accent);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.ax-live{fill:#E9A23B;stroke:var(--base);stroke-width:2}
 .ax-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
 .ax-stat{padding:12px 14px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;gap:2px}.ax-stat span{font-size:11.5px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:500;letter-spacing:-.03em}.ax-stat small{font-size:11px;color:var(--muted)}
@@ -599,6 +603,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 `;
 
 const glyphs = {
+  calendar:'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5', check:'M4 7h2 M4 12h2 M4 17h2 M9 7h11 M9 12h11 M9 17h7',
   car:'M3 16v-3l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v3H3z M3 16v2h3v-2 M18 16v2h3v-2 M6.5 13h.01 M17.5 13h.01',
   home:'M3 11 12 3l9 8v9H3z M9 20v-6h6v6', rooms:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   light:'M8 16c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7 M8 17h8 M9 21h6', thermo:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z M12 10v7',
@@ -644,6 +649,8 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
+  'Kalendarz':'Calendar','Do zrobienia':'To do','do zrobienia':'to do','Wszystko zrobione':'All done','Wolne':'Free','Brak wydarzeń w tym tygodniu':'Nothing this week',
+  'Dziś':'Today','z':'of','Najlepiej':'Best',
   'Prognoza słońca':'Solar forecast','Czekam na słońce':'Waiting for the sun','Lepiej niż prognoza':'Ahead of forecast','Zgodnie z prognozą':'On forecast',
   'Trochę poniżej prognozy':'A little under forecast','Wyraźnie poniżej prognozy':'Well under forecast','Wyprodukowano':'Made so far','oczekiwanego do teraz':'of expected so far',
   'zostało':'left','Szacunek na koniec dnia':'Expected by sunset','Szczyt':'Peak','Najlepsze 2 godziny':'Best 2 hours','na duże odbiorniki':'for big loads',
@@ -755,7 +762,7 @@ const labels = {light:'Światła',switch:'Przełączniki',climate:'Termostaty i 
 const glyphFor = {light:'light',switch:'power',climate:'thermo',sensor:'sensor',binary_sensor:'sensor',weather:'weather',fan:'fan',lock:'door',cover:'door',camera:'shield',alarm_control_panel:'shield',automation:'bolt',event:'bell',input_boolean:'power',humidifier:'water',water_heater:'water',update:'arrow',button:'power',sun:'sun',scene:'spark'};
 const stateLabels = {unavailable:'Niedostępne',unknown:'Nieznany stan',on:'Wł.',off:'Wył.',heat:'Grzanie',cool:'Chłodzenie',heat_cool:'Grzanie i chłodzenie',auto:'Auto',idle:'Bezczynne',heating:'Grzeje',cooling:'Chłodzi',dry:'Osuszanie',fan_only:'Nawiew',open:'Otwarte',closed:'Zamknięte',locked:'Zamknięty',unlocked:'Odblokowany',disarmed:'Rozbrojony',armed_home:'Uzbrojony w domu',armed_away:'Uzbrojony poza domem',armed_night:'Tryb nocny',triggered:'Alarm',playing:'Odtwarzanie',paused:'Wstrzymane',home:'W domu',not_home:'Poza domem',cloudy:'Pochmurno',partlycloudy:'Częściowe zachmurzenie',rainy:'Deszcz',pouring:'Ulewa',sunny:'Słonecznie','clear-night':'Pogodna noc',snowy:'Śnieg',fog:'Mgła',windy:'Wietrznie',docked:'W stacji',cleaning:'Sprząta',returning:'Wraca',active:'Aktywne',finished:'Zakończone',standby:'Czuwanie',online:'Online',offline:'Offline',excellent:'Doskonała',good:'Dobra',moderate:'Umiarkowana',fair:'Umiarkowana',poor:'Słaba',very_poor:'Bardzo słaba',finish:'Zakończony',failed:'Błąd',running:'Pracuje',printing:'Drukuje',prepare:'Przygotowanie',pause:'Pauza',ready:'Gotowe',recording:'Nagrywa',streaming:'Na żywo'};
 const alarmShort = {disarmed:'Rozbrojony',armed_home:'W domu',armed_away:'Poza domem',armed_night:'Noc',armed_vacation:'Urlop',armed_custom_bypass:'Uzbrojony',arming:'Uzbrajanie',pending:'Oczekuje',triggered:'Alarm!'};
-const groups = {lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
+const groups = {solar:{label:'Energia słoneczna',glyph:'sun'}, calendar:{label:'Kalendarz',glyph:'calendar'}, todo:{label:'Do zrobienia',glyph:'check'}, lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
@@ -967,6 +974,47 @@ class AmpxHome extends HTMLElement {
     }
     return this._ampxData || null;
   }
+  ampxAgenda() {
+    const now = Date.now(), hass = this._hass; if (!hass) return {events:this._axEvents || [], todos:this._axTodos || []};
+    const cals = Array.isArray(this.config?.calendars) ? this.config.calendars : Object.keys(hass.states).filter(id=>id.startsWith('calendar.') && !/workday/.test(id));
+    const lists = Array.isArray(this.config?.todo) ? this.config.todo : Object.keys(hass.states).filter(id=>id.startsWith('todo.'));
+    if (hass.callApi && !this._axCalBusy && (!this._axCalAt || now - this._axCalAt > 10 * 60e3)) {
+      this._axCalBusy = true;
+      const a = new Date(); a.setHours(0,0,0,0); const b = new Date(a.getTime() + 8 * 864e5);
+      Promise.all(cals.map(id=>hass.callApi('GET',`calendars/${id}?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`).then(list=>(list || []).map(ev=>({...ev,cal:id}))).catch(()=>[])))
+        .then(all=>{ this._axEvents = all.flat().map(ev=>({title:ev.summary || '', start:ev.start?.dateTime || ev.start?.date || ev.start, end:ev.end?.dateTime || ev.end?.date || ev.end, allDay:Boolean(ev.start?.date && !ev.start?.dateTime), cal:ev.cal}))
+          .filter(ev=>Date.parse(ev.end || ev.start) >= Date.now()).sort((x,y)=>Date.parse(x.start) - Date.parse(y.start)); this._axCalAt = Date.now(); this.invalidate(); this.queue(); })
+        .finally(()=>{ this._axCalBusy = false; });
+    }
+    // to-do lists refresh when their item count changes, or every five minutes
+    const sig = lists.map(id=>`${id}:${hass.states[id]?.state}`).join('|');
+    if (!this._axTodoBusy && (sig !== this._axTodoSig || !this._axTodoAt || now - this._axTodoAt > 5 * 60e3)) {
+      this._axTodoBusy = true; this._axTodoSig = sig;
+      Promise.all(lists.map(id=>hass.callWS({type:'todo/item/list',entity_id:id}).then(r=>(r.items || []).filter(i=>i.status === 'needs_action').map(i=>({...i,list:id}))).catch(()=>[])))
+        .then(all=>{ this._axTodos = all.flat(); this._axTodoAt = Date.now(); this.invalidate(); this.queue(); })
+        .finally(()=>{ this._axTodoBusy = false; });
+    }
+    return {events:this._axEvents || [], todos:this._axTodos || [], cals, lists};
+  }
+  agendaTiles() {
+    const {events, todos, cals, lists} = this.ampxAgenda(), d = this._ampxData || {}, out = [];
+    const day = t => { const x = new Date(t), today = new Date(); today.setHours(0,0,0,0); const diff = Math.round((new Date(x).setHours(0,0,0,0) - today) / 864e5);
+      return diff === 0 ? T('Dziś') : diff === 1 ? T('Jutro') : new Intl.DateTimeFormat(loc(),{weekday:'short',day:'numeric',month:'short',timeZone:this._hass?.config?.time_zone}).format(x); };
+    const when = ev => `${day(Date.parse(ev.start))}${ev.allDay ? '' : ` ${this.time(Date.parse(ev.start))}`}`;
+    if ((cals || []).length) {
+      const next = events[0], rest = events.slice(1,3);
+      const body = next ? `<span class="value ax-clip">${escapeHTML(next.title)}</span><small>${escapeHTML(when(next))}</small>${rest.length ? `<div class="device-rows">${rest.map(ev=>`<div><span>${escapeHTML(when(ev))}</span><b>${escapeHTML(ev.title)}</b></div>`).join('')}</div>` : ''}`
+        : `<span class="value">${T('Wolne')}</span><small>${T('Brak wydarzeń w tym tygodniu')}</small>`;
+      out.push(this.card('calendar',Boolean(next && day(Date.parse(next.start)) === T('Dziś')),body,'',true));
+    }
+    const reminders = (d.reminders || []).map(r=>({summary:r.message,due:r.at,reminder:true}));
+    if ((lists || []).length || reminders.length) {
+      const items = [...reminders,...todos], first = items.slice(0,3);
+      const body = `<span class="value">${items.length ? `${items.length}` : '—'}</span><small>${items.length ? T('do zrobienia') : T('Wszystko zrobione')}</small>${first.length ? `<div class="tags">${first.map(i=>`<span class="tag">${escapeHTML(i.summary)}</span>`).join('')}</div>` : ''}`;
+      out.push(this.card('todo',items.length > 0,body,'',true));
+    }
+    return out;
+  }
   ampxNum(id) { const r = id && this.row(id); const v = r ? Number(r.state) : NaN; return Number.isFinite(v) ? v : null; }
   ampxChips() {
     const d = this.ampx(); if (!d) return [];
@@ -992,19 +1040,18 @@ class AmpxHome extends HTMLElement {
     const carAction = sl.reason ? `${sl.action || ''}${sl.action ? ' · ' : ''}${sl.reason}` : '';
     const cards = [
       tile('spark','Taryfa dziś',`${format(e.import_rate,'c/kWh')}`,[['Teraz',String(e.period || '').replace('_',' ')],next && ['Następna',`${String(e.next_period || '').replace('_',' ')} ${T('o')} ${next}`],['Oddawanie',format(e.feed_in_rate,'c/kWh')]],ribbon),
-      tile('sun','Słońce dziś',kwh(made),[['Prognoza dziś',kwh(e.pv_today)],['Prognoza jutro',kwh(e.pv_tomorrow)],['Dzień',T(e.solar_day === 'low' ? 'słaby' : 'dobry')]]),
       tile('power','Bilans dziś',used == null ? '—' : kwh(used),[['Z sieci',kwh(imp)],['Do sieci',kwh(exp)],self != null && ['Samowystarczalność',`${self}%`],e.export_earned != null && ['Zarobek z oddawania',money(e.export_earned)]]),
       tile('bolt','Bateria domu',e.battery_soc != null ? `${Math.round(e.battery_soc)}%` : '—',[['Wystarczy do',lasts],['Do użycia',kwh(e.battery_usable)],plan.summary && ['Plan',plan.summary]]),
       tile('car',(p.names || {}).ev || 'Samochód',sl.soc != null ? `${Math.round(sl.soc)}%` : e.ev_soc != null ? `${Math.round(e.ev_soc)}%` : '—',[['Podłączony',T(e.ev_plugged ? 'tak' : 'nie')],sl.needed_kwh != null && [`${T('Do')} ${Math.round(sl.target || 80)}%`,kwh(sl.needed_kwh)],carAction && ['Ładowanie',carAction]]),
     ].join('');
-    return this.block('AmpX','spark',`<div class="cards">${cards}</div>`);
+    return this.block('Energia słoneczna','sun',this.ampxSolar(d)) + this.block('AmpX','spark',`<div class="cards">${cards}</div>`);
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
     return adv.length ? `<div class="ax-advice">${adv.slice(0,5).map(([c,t])=>`<div class="${c}">${icon(c === 'bad' ? 'shield' : 'spark')}<span>${escapeHTML(t)}</span></div>`).join('')}</div>` : '';
   }
   /* Solar forecast and analysis from Solcast's half-hourly forecast, today's yield and live power. */
-  ampxSolar(d) {
+  ampxSolar(d,compact = false) {
     const p = d.profile || {}, solar = p.solar || {}, e = d.energy || {};
     const fcRow = this.row(solar.today), det = (fcRow && (fcRow.attrs.detailedForecast || fcRow.attrs.detailed_forecast)) || [];
     if (!det.length) return '';
@@ -1024,8 +1071,19 @@ class AmpxHome extends HTMLElement {
     for (let i = 0; i + win <= ahead.length; i++) { const sum = ahead.slice(i,i + win).reduce((a,r)=>a + r.kw,0); if (!best || sum > best.sum) best = {sum,from:ahead[i].t,to:ahead[i + win - 1].t + step * 3600000}; }
     const tomorrow = this.ampxNum(solar.tomorrow), full = ((d.plan || {}).rows || []).find(r=>Date.parse(r.t) > now && r.soc >= 99.5 && new Date(r.t).toDateString() === new Date().toDateString());
     const kwh = v => format(Math.round(v * 10) / 10,'kWh');
+    if (compact) {
+      const verdict = pace == null ? T('Czekam na słońce') : pace >= 1.05 ? T('Lepiej niż prognoza') : pace >= 0.9 ? T('Zgodnie z prognozą') : pace >= 0.7 ? T('Trochę poniżej prognozy') : T('Wyraźnie poniżej prognozy');
+      // sparkline of today's forecast with a dot for now
+      const w = 220, h = 44, x = t => (t - rows[0].t) / (rows[rows.length - 1].t - rows[0].t || 1) * w, top = Math.max(...rows.map(r=>r.kw), live, 0.5);
+      const y = v => h - 3 - v / top * (h - 8);
+      const path = rows.map((r,i)=>`${i ? 'L' : 'M'}${x(r.t).toFixed(1)} ${y(r.kw).toFixed(1)}`).join('');
+      const dot = now > rows[0].t && now < rows[rows.length - 1].t ? `<circle cx="${x(now).toFixed(1)}" cy="${y(live).toFixed(1)}" r="3.4" fill="#E9A23B"/>` : '';
+      const spark = `<svg class="ax-mini" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path}L${w} ${h}L0 ${h}Z" fill="#E9A23B" opacity=".16"/><path d="${path}" fill="none" stroke="#E9A23B" stroke-width="1.8"/>${dot}</svg>`;
+      return {active: live > 0.05, body: `<span class="value">${made == null ? '—' : kwh(made)}</span><small>${T('z')} ${kwh(total)} · ${escapeHTML(verdict)}</small>${spark}
+        <div class="ax-mrows"><span>${T('Teraz')} <b>${format(Math.round(live * 10) / 10,'kW')}</b></span>${best ? `<span>${T('Najlepiej')} <b>${this.time(best.from)}–${this.time(best.to)}</b></span>` : ''}${tomorrow != null ? `<span>${T('Jutro')} <b>${kwh(tomorrow)}</b></span>` : ''}</div>`};
+    }
     // chart: P10–P90 band, forecast line, live power at now
-    const W = 1000, H = 220, L = 8, R = 8, T0 = 12, B = 26, t0 = rows[0].t, t1 = rows[rows.length - 1].t + step * 3600000;
+    const W = 1600, H = 210, L = 8, R = 8, T0 = 12, B = 26, t0 = rows[0].t, t1 = rows[rows.length - 1].t + step * 3600000;
     const mx = Math.max(...rows.map(r=>r.hi), live, 0.5) * 1.1;
     const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T0 + (1 - v / mx) * (H - T0 - B);
     const mid = r => r.t + step * 1800000;
@@ -1050,9 +1108,8 @@ class AmpxHome extends HTMLElement {
   }
   ampxHome() {
     const d = this.ampx(); if (!d) return '';
-    const solar = this.ampxSolar(d), advice = this.ampxAdvice(d);
-    const sec = (title,body,head = '') => body ? `<section class="section"><div class="section-head"><h2>${T(title)}</h2>${head}</div>${body}</section>` : '';
-    return sec('Energia słoneczna',solar,this.tabVisible('energy') ? `<button class="quiet" data-go="energy">${T('Energia')}</button>` : '') + sec('Porady',advice);
+    const advice = this.ampxAdvice(d);
+    return advice ? `<section class="section ax-advice-sec">${advice}</section>` : '';
   }
 
   queue() {
@@ -1075,8 +1132,8 @@ class AmpxHome extends HTMLElement {
         </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"></button><span class="orb-caption"></span></div>
         <div class="stage-foot"><span id="stage-weather" class="weather"></span><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
         <div class="presets" id="presets" role="group" aria-label="${T('Sceny')}" hidden></div>
+        <div id="ax-advice"></div>
         <section class="section" aria-labelledby="now-heading"><div class="section-head"><h2 id="now-heading">${T('Teraz')}</h2></div><div class="overview"></div></section>
-        <div id="ax-home"></div>
         <section class="section" id="home-rooms-section"><div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms"></div></section>
         <section class="section" id="activity" hidden><div class="section-head"><h2>${T('Ostatnie zdarzenia')}</h2></div><div class="activity"></div></section>
       </section>
@@ -1499,6 +1556,7 @@ class AmpxHome extends HTMLElement {
 
     // tiles for tabs turned off (Settings → Menu tabs, or hidden_tabs) stay off the home screen too
     return [
+      ...this.agendaTiles(),
       this.tabVisible('rooms') && this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       this.tabVisible('climate') && this.card('climate',heating,this.climateBody(climateRow),'',false),
       this.tabVisible('energy') && this.card('energy',available(energy),energyBody,'',true),
@@ -1658,7 +1716,7 @@ class AmpxHome extends HTMLElement {
       this.setHTML('#presets',presets);
       this.$('#home-rooms-section').hidden = !this.tabVisible('rooms');
       if (this.tabVisible('rooms')) this.setHTML('#home-rooms',this.roomTiles(named.length ? named : rooms));
-      this.setHTML('#ax-home',this.ampxHome());
+      this.setHTML('#ax-advice',this.ampxHome());
       this.setHTML('#room-signals',this.roomSignals(named));
       this.$('#activity').hidden = this.events.length === 0;
       this.setHTML('.activity',this.events.slice(0,6).map((event,i)=>`<button data-index="${i}"><span class="led"></span><span class="entry">${escapeHTML(event.title)}</span><time>${escapeHTML(this.time(event.at))}</time></button>`).join(''));
@@ -2498,7 +2556,11 @@ class AmpxHome extends HTMLElement {
     return hits.sort((a,b)=>{ const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return A.width * A.height - B.width * B.height; })[0] || null;
   }
 
-  openGroup(group) { this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security'}[group] || 'home'); }
+  openGroup(group) {
+    const ha = {calendar:'/calendar', todo:'/todo'}[group];
+    if (ha) { history.pushState(null,'',ha); window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}})); return; }
+    this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',solar:'energy'}[group] || 'home');
+  }
 
   details(id) {
     if (this.config?.demo) {
