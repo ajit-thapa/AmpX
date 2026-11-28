@@ -18,6 +18,8 @@
     grid: "M8 2 5 22M16 2l3 20M6.5 9h11M5.6 15h12.8M8 2h8M12 2v20",
     home: "M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6",
     batt: "M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM10 2h4M13 8l-3 5h4l-3 5",
+    leaf: "M5 20c-.6-8.8 4.6-15 15-16 .3 10.2-5.6 15.8-15 16Zm0 0 8-8",
+    plug: "M9 2v5M15 2v5M6.5 7h11v4a5.5 5.5 0 0 1-11 0V7ZM12 16.5V22",
     car: "M3 16v-3l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v3M3 16h18v2a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2ZM6.5 13h.01M17.5 13h.01",
   };
   const COL = { solar: "#E9A23B", grid: "#8C93A0", imp: "#E0675A", exp: "#4FA36B", home: "#5B8DEF", batt: "#3FA77A", car: "#9B6BD6" };
@@ -69,6 +71,21 @@
       const u = String(st.attributes.unit_of_measurement || "kW");
       if (u === "W") v /= 1000; else if (u === "MW") v *= 1000;
       return inv ? -v : v;
+    }
+    /** One-line energy status for an at-a-glance chip: what is running the house right now. */
+    status() {
+      const f = this._flows(), soc = this._num(this._opt("soc")), use = f.home + f.ev;
+      const period = (this._hass.states["sensor.ampx_tariff_period"] || {}).state, rate = this._num("sensor.ampx_import_rate");
+      if (f.grid > 0.15) {
+        const cheap = period === "shoulder";
+        return { icon: "plug", color: cheap ? "#C9932B" : COL.imp, kind: cheap ? "grid-cheap" : "grid",
+          text: `Grid ${fmt(f.grid)}${rate !== null ? ` · ${Math.round(rate)}c${cheap ? " cheap" : ""}` : ""}` };
+      }
+      if (f.pv > 0.05 && f.pv >= use - 0.05)
+        return { icon: "leaf", color: COL.batt, kind: "solar", text: f.grid < -0.15 ? `Solar · exporting ${fmt(f.grid)}` : "Solar powered" };
+      if (f.batt < -0.05)
+        return { icon: "batt", color: "#2F9C8F", kind: "battery", text: `On battery${soc !== null ? ` · ${Math.round(soc)}%` : ""}` };
+      return { icon: "leaf", color: COL.batt, kind: "self", text: "Self-powered" };
     }
     _num(id) { const st = id && this._hass.states[id]; const v = st ? parseFloat(st.state) : NaN; return Number.isFinite(v) ? v : null; }
 
@@ -214,16 +231,45 @@ ha-card{container-type:inline-size}
     }
     slot.querySelector("ampx-flow-card").hass = aura._hass;
   };
-  customElements.whenDefined("aura-domu").then(() => {
-    const proto = customElements.get("aura-domu").prototype;
-    if (proto.__ampxFlow || typeof proto.renderEnergy !== "function") return;
-    proto.__ampxFlow = true;
-    const original = proto.renderEnergy;
-    proto.renderEnergy = function (...args) {
+  /* Home screen: one energy chip in front of aura's own chips (leaf = solar or self-powered,
+   * battery = running on the battery, plug = importing; amber in the cheap window, orange otherwise).
+   * Turn off with `energy_page: {status: false}`. */
+  const statusChip = aura => {
+    const ep = aura.config && (aura.config.energy_page || aura.config.energy) || {};
+    const summary = aura.shadowRoot && aura.shadowRoot.querySelector("#summary");
+    if (ep.status === false || !summary || !aura._hass) return;
+    const old = summary.querySelector(".ampx-eco");
+    if (!summary.querySelector(".state-chip:not(.ampx-eco)")) { if (old) old.remove(); return; } // an event text is showing
+    if (!aura.__ampxProbe) {
+      aura.__ampxProbe = document.createElement("ampx-flow-card");
+      aura.__ampxProbe.setConfig({ ...(ep.flow && typeof ep.flow === "object" ? ep.flow : {}), embedded: true });
+    }
+    const probe = aura.__ampxProbe;
+    probe.hass = aura._hass;
+    if (!probe._map) return; // AmpX mapping still loading
+    const st = probe.status(), chip = old || document.createElement("span");
+    chip.className = "state-chip ampx-eco";
+    chip.title = "Home energy (AmpX)";
+    chip.dataset.kind = st.kind;
+    chip.style.cssText = `color:${st.color};box-shadow:inset 0 0 0 1px color-mix(in srgb,${st.color} 45%,transparent),var(--raised-xs,none);font-weight:600`;
+    chip.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="${st.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:${st.color}"><path d="${ICON[st.icon]}"/></svg>${esc(st.text)}`;
+    if (!old) summary.insertBefore(chip, summary.firstChild);
+  };
+  const wrap = (proto, name, after) => {
+    const original = proto[name];
+    if (typeof original !== "function") return;
+    proto[name] = function (...args) {
       const out = original.apply(this, args);
-      try { mountInAura(this); } catch (err) { console.warn("AmpX flow in aura-domu:", err); }
+      try { after(this); } catch (err) { console.warn(`AmpX in aura-domu (${name}):`, err); }
       return out;
     };
+  };
+  customElements.whenDefined("aura-domu").then(() => {
+    const proto = customElements.get("aura-domu").prototype;
+    if (proto.__ampxFlow) return;
+    proto.__ampxFlow = true;
+    wrap(proto, "renderEnergy", mountInAura);
+    wrap(proto, "renderStage", statusChip);
   });
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "ampx-flow-card", name: "AmpX energy flow", description: "Live solar, grid, battery and car flow around the home (works with AmpX or any power sensors).", preview: true });
