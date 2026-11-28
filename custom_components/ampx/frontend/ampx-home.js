@@ -31,6 +31,13 @@
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
+.ax-solar-card{padding:20px 22px;border-radius:30px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised)}
+.ax-solar-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.ax-live-k{display:block;font-size:12px;color:var(--muted)}.ax-live-v{font-size:34px;font-weight:420;letter-spacing:-.05em}
+.ax-verdict{font-size:12px;padding:5px 11px;border-radius:999px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--ink)}
+.ax-solar{width:100%;height:auto;max-height:240px;display:block;margin:8px 0 6px}.ax-band{fill:#E9A23B;opacity:.14}.ax-line{fill:none;stroke:#E9A23B;stroke-width:2.2;vector-effect:non-scaling-stroke}
+.ax-ax{font-size:13px;fill:var(--muted);text-anchor:middle}.ax-now{stroke:var(--accent);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.ax-live{fill:#E9A23B;stroke:var(--base);stroke-width:2}
+.ax-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
+.ax-stat{padding:12px 14px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;gap:2px}.ax-stat span{font-size:11.5px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:500;letter-spacing:-.03em}.ax-stat small{font-size:11px;color:var(--muted)}
 .ax-ribbon{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;width:100%;margin:10px 0 2px}.ax-ribbon i{height:16px;border-radius:4px;opacity:.75}.ax-ribbon i.now{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
 .ax-ticks{display:flex;justify-content:space-between;width:100%;font-size:10px;color:var(--muted);margin-bottom:6px}
 .ax-advice{display:grid;gap:8px}.ax-advice div{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:18px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm);font-size:13px}.ax-advice svg{width:17px;height:17px;flex:none}.ax-advice .good svg{color:var(--good)}.ax-advice .bad svg{color:var(--bad)}
@@ -173,6 +180,7 @@ button svg{flex:none}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .section-head h2{font-weight:500;font-size:29px;letter-spacing:-.055em}
 .overview,.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;padding:3px 0 10px}
+.overview{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .tile{--tilt-x:0deg;--tilt-y:0deg;position:relative;isolation:isolate;overflow:hidden;text-align:left;min-width:0;border-radius:24px;padding:17px 19px 19px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;color:var(--ink);transition:transform .24s ease,box-shadow .24s ease,background .3s}
 .overview .tile{min-height:206px}
 .card[data-card]{cursor:pointer}
@@ -636,6 +644,10 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
+  'Prognoza słońca':'Solar forecast','Czekam na słońce':'Waiting for the sun','Lepiej niż prognoza':'Ahead of forecast','Zgodnie z prognozą':'On forecast',
+  'Trochę poniżej prognozy':'A little under forecast','Wyraźnie poniżej prognozy':'Well under forecast','Wyprodukowano':'Made so far','oczekiwanego do teraz':'of expected so far',
+  'zostało':'left','Szacunek na koniec dnia':'Expected by sunset','Szczyt':'Peak','Najlepsze 2 godziny':'Best 2 hours','na duże odbiorniki':'for big loads',
+  'vs dziś':'vs today','Bateria pełna':'Battery full','według planu AmpX':'per AmpX plan','Jutro':'Tomorrow','Energia słoneczna':'Solar',
   'Bateria na 2+ dni':'Battery 2+ days','Bateria do':'Battery to','sprawa w domu':'house issue','sprawy w domu':'house issues',
   'oddawanie':'feed-in','Taryfa dziś':'Tariff today','Teraz':'Now','Następna':'Next','o':'at','Oddawanie':'Feed-in',
   'Słońce dziś':'Solar today','Prognoza dziś':'Forecast today','Prognoza jutro':'Forecast tomorrow','Dzień':'Day','słaby':'low','dobry':'good',
@@ -985,9 +997,62 @@ class AmpxHome extends HTMLElement {
       tile('bolt','Bateria domu',e.battery_soc != null ? `${Math.round(e.battery_soc)}%` : '—',[['Wystarczy do',lasts],['Do użycia',kwh(e.battery_usable)],plan.summary && ['Plan',plan.summary]]),
       tile('car',(p.names || {}).ev || 'Samochód',sl.soc != null ? `${Math.round(sl.soc)}%` : e.ev_soc != null ? `${Math.round(e.ev_soc)}%` : '—',[['Podłączony',T(e.ev_plugged ? 'tak' : 'nie')],sl.needed_kwh != null && [`${T('Do')} ${Math.round(sl.target || 80)}%`,kwh(sl.needed_kwh)],carAction && ['Ładowanie',carAction]]),
     ].join('');
+    return this.block('AmpX','spark',`<div class="cards">${cards}</div>`);
+  }
+  ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
-    const advice = adv.length ? `<div class="ax-advice">${adv.slice(0,5).map(([c,t])=>`<div class="${c}">${icon(c === 'bad' ? 'shield' : 'spark')}<span>${escapeHTML(t)}</span></div>`).join('')}</div>` : '';
-    return this.block('AmpX','spark',`<div class="cards">${cards}</div>`) + this.block('Porady','shield',advice);
+    return adv.length ? `<div class="ax-advice">${adv.slice(0,5).map(([c,t])=>`<div class="${c}">${icon(c === 'bad' ? 'shield' : 'spark')}<span>${escapeHTML(t)}</span></div>`).join('')}</div>` : '';
+  }
+  /* Solar forecast and analysis from Solcast's half-hourly forecast, today's yield and live power. */
+  ampxSolar(d) {
+    const p = d.profile || {}, solar = p.solar || {}, e = d.energy || {};
+    const fcRow = this.row(solar.today), det = (fcRow && (fcRow.attrs.detailedForecast || fcRow.attrs.detailed_forecast)) || [];
+    if (!det.length) return '';
+    const now = Date.now(), rows = det.map(r=>({t:Date.parse(r.period_start), kw:Number(r.pv_estimate) || 0, lo:Number(r.pv_estimate10 ?? r.pv_estimate) || 0, hi:Number(r.pv_estimate90 ?? r.pv_estimate) || 0})).filter(r=>Number.isFinite(r.t)).sort((a,b)=>a.t - b.t);
+    if (!rows.length) return '';
+    const step = rows.length > 1 ? (rows[1].t - rows[0].t) / 3600000 : 0.5;
+    const total = Number(fcRow.state) || rows.reduce((a,r)=>a + r.kw * step,0);
+    // forecast energy up to now, counting the running period by the part already gone
+    const byNow = rows.reduce((a,r)=>{ const end = r.t + step * 3600000; return a + (end <= now ? r.kw * step : r.t < now ? r.kw * (now - r.t) / 3600000 : 0); },0);
+    const made = this.ampxNum((p.day || {}).pv), live = Math.max(0, (this.ampxNum((d.studio || {}).pv) ?? 0) / (/^W$/i.test(this.row((d.studio || {}).pv)?.attrs.unit_of_measurement || '') ? 1000 : 1));
+    const pace = made != null && byNow >= 2 ? made / byNow : null; // too early in the day to judge below 2 kWh
+    const left = Math.max(total - byNow, 0), expect = made != null ? made + left * Math.min(pace ?? 1, 1.3) : total;
+    const peak = rows.reduce((a,r)=>r.kw > a.kw ? r : a, rows[0]);
+    // best two hours still ahead for big loads
+    const ahead = rows.filter(r=>r.t + step * 3600000 > now), win = Math.max(1, Math.round(2 / step));
+    let best = null;
+    for (let i = 0; i + win <= ahead.length; i++) { const sum = ahead.slice(i,i + win).reduce((a,r)=>a + r.kw,0); if (!best || sum > best.sum) best = {sum,from:ahead[i].t,to:ahead[i + win - 1].t + step * 3600000}; }
+    const tomorrow = this.ampxNum(solar.tomorrow), full = ((d.plan || {}).rows || []).find(r=>Date.parse(r.t) > now && r.soc >= 99.5 && new Date(r.t).toDateString() === new Date().toDateString());
+    const kwh = v => format(Math.round(v * 10) / 10,'kWh');
+    // chart: P10–P90 band, forecast line, live power at now
+    const W = 1000, H = 220, L = 8, R = 8, T0 = 12, B = 26, t0 = rows[0].t, t1 = rows[rows.length - 1].t + step * 3600000;
+    const mx = Math.max(...rows.map(r=>r.hi), live, 0.5) * 1.1;
+    const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T0 + (1 - v / mx) * (H - T0 - B);
+    const mid = r => r.t + step * 1800000;
+    const line = rows.map((r,i)=>`${i ? 'L' : 'M'}${X(mid(r)).toFixed(1)} ${Y(r.kw).toFixed(1)}`).join('');
+    const band = rows.map((r,i)=>`${i ? 'L' : 'M'}${X(mid(r)).toFixed(1)} ${Y(r.hi).toFixed(1)}`).join('') + rows.slice().reverse().map(r=>`L${X(mid(r)).toFixed(1)} ${Y(r.lo).toFixed(1)}`).join('') + 'Z';
+    const hrs = []; for (let h = 6; h <= 20; h += 3) { const t = new Date(); t.setHours(h,0,0,0); if (t.getTime() > t0 && t.getTime() < t1) hrs.push(`<text x="${X(t.getTime()).toFixed(1)}" y="${H - 6}" class="ax-ax">${h}:00</text>`); }
+    const nowMark = now > t0 && now < t1 ? `<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${T0}" y2="${H - B}" class="ax-now"/><circle cx="${X(now).toFixed(1)}" cy="${Y(live).toFixed(1)}" r="5" class="ax-live"/>` : '';
+    const chart = `<svg class="ax-solar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Prognoza słońca')}"><defs><linearGradient id="axsg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9A23B" stop-opacity=".45"/><stop offset="1" stop-color="#E9A23B" stop-opacity="0"/></linearGradient></defs>
+      <path d="${band}" class="ax-band"/><path d="${line}L${X(t1).toFixed(1)} ${Y(0)}L${X(t0).toFixed(1)} ${Y(0)}Z" fill="url(#axsg)"/><path d="${line}" class="ax-line"/>${hrs.join('')}${nowMark}</svg>`;
+    const verdict = pace == null ? T('Czekam na słońce') : pace >= 1.05 ? T('Lepiej niż prognoza') : pace >= 0.9 ? T('Zgodnie z prognozą') : pace >= 0.7 ? T('Trochę poniżej prognozy') : T('Wyraźnie poniżej prognozy');
+    const stat = (k,v,sub = '') => `<div class="ax-stat"><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b>${sub ? `<small>${escapeHTML(sub)}</small>` : ''}</div>`;
+    const stats = [
+      stat('Wyprodukowano',made == null ? '—' : kwh(made),pace != null ? `${Math.round(pace * 100)}% ${T('oczekiwanego do teraz')}` : ''),
+      stat('Prognoza dziś',kwh(total),`${T('zostało')} ${kwh(left)}`),
+      stat('Szacunek na koniec dnia',kwh(expect),verdict),
+      stat('Szczyt',`${format(Math.round(peak.kw * 10) / 10,'kW')}`,this.time(mid(peak))),
+      best && stat('Najlepsze 2 godziny',`${this.time(best.from)}–${this.time(best.to)}`,T('na duże odbiorniki')),
+      tomorrow != null && stat('Jutro',kwh(tomorrow),total ? `${tomorrow >= total ? '+' : ''}${Math.round((tomorrow / total - 1) * 100)}% ${T('vs dziś')}` : ''),
+      full && stat('Bateria pełna',this.time(Date.parse(full.t)),T('według planu AmpX')),
+    ].filter(Boolean).join('');
+    return `<div class="ax-solar-card"><div class="ax-solar-top"><div><span class="ax-live-k">${T('Teraz')}</span><b class="ax-live-v">${format(Math.round(live * 100) / 100,'kW')}</b></div><span class="ax-verdict">${escapeHTML(verdict)}</span></div>${chart}<div class="ax-stats">${stats}</div></div>`;
+  }
+  ampxHome() {
+    const d = this.ampx(); if (!d) return '';
+    const solar = this.ampxSolar(d), advice = this.ampxAdvice(d);
+    const sec = (title,body,head = '') => body ? `<section class="section"><div class="section-head"><h2>${T(title)}</h2>${head}</div>${body}</section>` : '';
+    return sec('Energia słoneczna',solar,this.tabVisible('energy') ? `<button class="quiet" data-go="energy">${T('Energia')}</button>` : '') + sec('Porady',advice);
   }
 
   queue() {
@@ -1011,7 +1076,8 @@ class AmpxHome extends HTMLElement {
         <div class="stage-foot"><span id="stage-weather" class="weather"></span><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
         <div class="presets" id="presets" role="group" aria-label="${T('Sceny')}" hidden></div>
         <section class="section" aria-labelledby="now-heading"><div class="section-head"><h2 id="now-heading">${T('Teraz')}</h2></div><div class="overview"></div></section>
-        <section class="section"><div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms"></div></section>
+        <div id="ax-home"></div>
+        <section class="section" id="home-rooms-section"><div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms"></div></section>
         <section class="section" id="activity" hidden><div class="section-head"><h2>${T('Ostatnie zdarzenia')}</h2></div><div class="activity"></div></section>
       </section>
       <section id="rooms" class="inner" hidden><h1 class="page-title">${T('Pokoje')}</h1><p class="intro" id="rooms-intro"></p><div class="rooms" id="all-rooms"></div></section>
@@ -1392,10 +1458,10 @@ class AmpxHome extends HTMLElement {
     const mood = urgent.length ? 'alert' : (h >= 23 || h < 6) && !lightsOn.length ? 'night' : climateRow?.attrs.hvac_action === 'heating' || (watts ?? 0) > 1500 ? 'active' : 'calm';
     const chips = [];
     if (urgent.length) chips.push(['shield',T('Wykryto alarm')]);
-    if (lights.some(available)) chips.push(['light',`${lightsOn.length} ${T('wł.')}`]);
+    if (this.tabVisible('rooms') && lights.some(available)) chips.push(['light',`${lightsOn.length} ${T('wł.')}`]);
     const mainHeats = climateRow?.attrs.hvac_action === 'heating';
     const roomsCall = !mainHeats && climate.some(row=>row !== climateRow && (row.attrs.hvac_action === 'heating' || Number(row.attrs.valve_open_percent) > 0));
-    if (temperature != null) chips.push(['thermo',`${format(temperature,unit)}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]);
+    if (this.tabVisible('climate') && temperature != null) chips.push(['thermo',`${format(temperature,unit)}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]);
     if (power) chips.push(['bolt',power]);
     chips.push(...this.ampxChips());
     const f1c = this.f1Chip();
@@ -1431,12 +1497,13 @@ class AmpxHome extends HTMLElement {
     const securityValue = urgent.length ? 'Alarm!' : guardName || (alarm ? (alarmShort[alarm.state] ? T(alarmShort[alarm.state]) : this.stateText(alarm)) : security.length ? T('Ochrona') : '—');
     const securityBody = `<span class="value">${escapeHTML(securityValue)}</span><small>${escapeHTML(securityNote)}</small>${missingNote}`;
 
+    // tiles for tabs turned off (Settings → Menu tabs, or hidden_tabs) stay off the home screen too
     return [
-      this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
-      this.card('climate',heating,this.climateBody(climateRow),'',false),
-      this.card('energy',available(energy),energyBody,'',true),
-      this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0,securityBody,drawing('shield'),true),
-    ].join('');
+      this.tabVisible('rooms') && this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
+      this.tabVisible('climate') && this.card('climate',heating,this.climateBody(climateRow),'',false),
+      this.tabVisible('energy') && this.card('energy',available(energy),energyBody,'',true),
+      this.tabVisible('security') && this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0,securityBody,drawing('shield'),true),
+    ].filter(Boolean).join('');
   }
 
   // nazwa z konfiguracji (jak w Home Pulse), a dopiero potem friendly_name
@@ -1589,7 +1656,9 @@ class AmpxHome extends HTMLElement {
       const presets = this.presets(rows);
       this.$('#presets').hidden = !presets;
       this.setHTML('#presets',presets);
-      this.setHTML('#home-rooms',this.roomTiles(named.length ? named : rooms));
+      this.$('#home-rooms-section').hidden = !this.tabVisible('rooms');
+      if (this.tabVisible('rooms')) this.setHTML('#home-rooms',this.roomTiles(named.length ? named : rooms));
+      this.setHTML('#ax-home',this.ampxHome());
       this.setHTML('#room-signals',this.roomSignals(named));
       this.$('#activity').hidden = this.events.length === 0;
       this.setHTML('.activity',this.events.slice(0,6).map((event,i)=>`<button data-index="${i}"><span class="led"></span><span class="entry">${escapeHTML(event.title)}</span><time>${escapeHTML(this.time(event.at))}</time></button>`).join(''));
