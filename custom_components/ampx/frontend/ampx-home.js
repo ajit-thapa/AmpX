@@ -39,6 +39,7 @@ const AURA_CSS = `
 .ax-solar-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.ax-live-k{display:block;font-size:12px;color:var(--muted)}.ax-live-v{font-size:26px;font-weight:420;letter-spacing:-.05em}
 .ax-verdict{font-size:12px;padding:5px 11px;border-radius:999px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--ink)}
 .ax-solar{width:100%;height:auto;max-height:150px;display:block;margin:6px 0 4px}.ax-band{fill:#E9A23B;opacity:.14}.ax-line{fill:none;stroke:#E9A23B;stroke-width:2.2;vector-effect:non-scaling-stroke}
+.ax-hours{position:relative;height:16px;margin:-4px 0 8px;font-size:11px;color:var(--muted)}.ax-hours span{position:absolute;transform:translateX(-50%)}
 .ax-ax{font-size:13px;fill:var(--muted);text-anchor:middle}.ax-now{stroke:var(--accent);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.ax-live{fill:#E9A23B;stroke:var(--base);stroke-width:2}
 .ax-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
 .ax-stat{padding:12px 14px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;gap:2px}.ax-stat span{font-size:11.5px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:500;letter-spacing:-.03em}.ax-stat small{font-size:11px;color:var(--muted)}
@@ -1089,10 +1090,10 @@ class AmpxHome extends HTMLElement {
     const mid = r => r.t + step * 1800000;
     const line = rows.map((r,i)=>`${i ? 'L' : 'M'}${X(mid(r)).toFixed(1)} ${Y(r.kw).toFixed(1)}`).join('');
     const band = rows.map((r,i)=>`${i ? 'L' : 'M'}${X(mid(r)).toFixed(1)} ${Y(r.hi).toFixed(1)}`).join('') + rows.slice().reverse().map(r=>`L${X(mid(r)).toFixed(1)} ${Y(r.lo).toFixed(1)}`).join('') + 'Z';
-    const hrs = []; for (let h = 6; h <= 20; h += 3) { const t = new Date(); t.setHours(h,0,0,0); if (t.getTime() > t0 && t.getTime() < t1) hrs.push(`<text x="${X(t.getTime()).toFixed(1)}" y="${H - 6}" class="ax-ax">${h}:00</text>`); }
+    const hrs = []; for (let h = 6; h <= 20; h += 3) { const t = new Date(); t.setHours(h,0,0,0); if (t.getTime() > t0 && t.getTime() < t1) hrs.push(`<span style="left:${(X(t.getTime()) / W * 100).toFixed(2)}%">${h}:00</span>`); }
     const nowMark = now > t0 && now < t1 ? `<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${T0}" y2="${H - B}" class="ax-now"/><circle cx="${X(now).toFixed(1)}" cy="${Y(live).toFixed(1)}" r="5" class="ax-live"/>` : '';
     const chart = `<svg class="ax-solar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Prognoza słońca')}"><defs><linearGradient id="axsg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9A23B" stop-opacity=".45"/><stop offset="1" stop-color="#E9A23B" stop-opacity="0"/></linearGradient></defs>
-      <path d="${band}" class="ax-band"/><path d="${line}L${X(t1).toFixed(1)} ${Y(0)}L${X(t0).toFixed(1)} ${Y(0)}Z" fill="url(#axsg)"/><path d="${line}" class="ax-line"/>${hrs.join('')}${nowMark}</svg>`;
+      <path d="${band}" class="ax-band"/><path d="${line}L${X(t1).toFixed(1)} ${Y(0)}L${X(t0).toFixed(1)} ${Y(0)}Z" fill="url(#axsg)"/><path d="${line}" class="ax-line"/>${nowMark}</svg><div class="ax-hours">${hrs.join('')}</div>`;
     const verdict = pace == null ? T('Czekam na słońce') : pace >= 1.05 ? T('Lepiej niż prognoza') : pace >= 0.9 ? T('Zgodnie z prognozą') : pace >= 0.7 ? T('Trochę poniżej prognozy') : T('Wyraźnie poniżej prognozy');
     const stat = (k,v,sub = '') => `<div class="ax-stat"><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b>${sub ? `<small>${escapeHTML(sub)}</small>` : ''}</div>`;
     const stats = [
@@ -1557,8 +1558,8 @@ class AmpxHome extends HTMLElement {
     // tiles for tabs turned off (Settings → Menu tabs, or hidden_tabs) stay off the home screen too
     return [
       ...this.agendaTiles(),
-      this.tabVisible('rooms') && this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
-      this.tabVisible('climate') && this.card('climate',heating,this.climateBody(climateRow),'',false),
+      this.tabVisible('rooms') && lights.length > 0 && this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
+      this.tabVisible('climate') && climateRow && this.card('climate',heating,this.climateBody(climateRow),'',false),
       this.tabVisible('energy') && this.card('energy',available(energy),energyBody,'',true),
       this.tabVisible('security') && this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0,securityBody,drawing('shield'),true),
     ].filter(Boolean).join('');
@@ -1665,6 +1666,8 @@ class AmpxHome extends HTMLElement {
   // czy zakładka ma dane w HA (bez tego jest ukryta zawsze)
   tabAvailable(key) {
     switch (key) {
+      case 'rooms': { const m = this.getModel(); return m.rooms.some(r=>r.id !== '__unassigned') || (this._hass && Object.keys(this._hass.states).some(id=>id.startsWith('light.'))); }
+      case 'climate': return Boolean(this.config?.climate_entity || this.config?.climate || (this._hass && Object.keys(this._hass.states).some(id=>id.startsWith('climate.'))));
       case 'heating': return Boolean(this.heatCfg());
       case 'weather': return Boolean(this.weatherRow());
       case 'bins': return Boolean(this.binSource());
