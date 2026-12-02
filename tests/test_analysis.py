@@ -36,3 +36,10 @@ def test_summarise_buckets_by_day_and_cumulative():
     assert days[0]["pv"] == 4 and days[0]["export"] == 2 and days[0]["load"] == 2
     assert total.savings == pytest.approx(4 * (0.30 + 0.10))
     assert cumulative_savings(rows)[-1]["v"] == pytest.approx(1.6)
+
+
+def test_measured_energy_wins_over_power():
+    t = interval(Row(T, 1, energy={"pv": 3, "imp": 1, "exp": 0.5, "chg": 2, "dis": 0.2, "load": 1.7}, buy=40, sell=10))
+    assert (t.pv, t.imp, t.exp, t.load) == (3, 1, 0.5, 1.7)
+    assert t.flows["pv>load"] == pytest.approx(1.7) and t.flows["pv>battery"] == pytest.approx(1.3)
+    assert t.energy_savings == pytest.approx(0.7 * 0.40) and t.feed_in == pytest.approx(0.05)

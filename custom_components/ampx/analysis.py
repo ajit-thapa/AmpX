@@ -33,6 +33,7 @@ class Row:
     soc: float | None = None
     buy: float = 0.0  # c/kWh
     sell: float = 0.0  # c/kWh
+    energy: dict[str, float] | None = None  # measured kWh: pv, imp, exp, chg, dis, load (wins over power)
 
 
 @dataclass
@@ -69,11 +70,17 @@ class Totals:
 
 def interval(row: Row) -> Totals:
     """Energy, source -> sink split and money for one interval."""
-    h = max(row.hours, 0.0)
-    pv = max(row.pv, 0.0) * h
-    imp, exp = max(row.grid, 0.0) * h, max(-row.grid, 0.0) * h
-    dis, chg = max(row.battery, 0.0) * h, max(-row.battery, 0.0) * h
-    load = max(pv + imp + dis - exp - chg, 0.0)
+    if row.energy is not None:
+        e = {k: max(float(row.energy.get(k) or 0.0), 0.0) for k in ("pv", "imp", "exp", "chg", "dis")}
+        pv, imp, exp, chg, dis = e["pv"], e["imp"], e["exp"], e["chg"], e["dis"]
+        load = row.energy.get("load")
+        load = max(float(load), 0.0) if load is not None else max(pv + imp + dis - exp - chg, 0.0)
+    else:
+        h = max(row.hours, 0.0)
+        pv = max(row.pv, 0.0) * h
+        imp, exp = max(row.grid, 0.0) * h, max(-row.grid, 0.0) * h
+        dis, chg = max(row.battery, 0.0) * h, max(-row.battery, 0.0) * h
+        load = max(pv + imp + dis - exp - chg, 0.0)
 
     supply = {"pv": pv, "battery": dis, "grid": imp}
     demand = {"load": load, "battery": chg, "grid": exp}

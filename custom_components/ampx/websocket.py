@@ -586,12 +586,52 @@ def _kw(value: float, unit: str | None) -> float:
     return value / 1000 if (unit or "").lower() == "w" else value
 
 
+def _power_series(hass, o, powers, hist, start, end, step_min: int = 5) -> list[dict[str, Any]]:
+    """Raw state history resampled to one point every ``step_min`` minutes (last known value).
+    kW with AmpX signs flipped to the chart's: grid + import, battery + discharge."""
+    if not hist:
+        return []
+    units = {k: (hass.states.get(v).attributes.get("unit_of_measurement") if hass.states.get(v) else None) for k, v in powers.items()}
+    sign = {"grid": -1 if o.get(CONF_ST_GRID_INVERT) else 1, "battery": 1 if o.get(CONF_ST_BATT_INVERT) else -1, "pv": 1}
+    tracks: dict[str, list[tuple[float, float]]] = {}
+    for key, eid in powers.items():
+        pts = []
+        for st in hist.get(eid, []):
+            try:
+                v = float(st.state)
+            except (TypeError, ValueError):
+                continue
+            pts.append((st.last_changed.timestamp(), v if key == "soc" else _kw(v, units[key]) * sign[key]))
+        tracks[key] = pts
+    out, t, idx = [], start.timestamp(), {k: 0 for k in tracks}
+    last: dict[str, float | None] = {k: None for k in tracks}
+    stop, day_end = end.timestamp(), start.timestamp() + 86400 - step_min * 60
+    while t <= day_end:
+        if t > stop:  # rest of today: empty slots so the chart keeps a 24-hour axis
+            out.append({"t": dt_util.as_local(dt_util.utc_from_timestamp(t)).strftime("%H:%M"),
+                        "pv": None, "grid": None, "battery": None, "load": None, "soc": None})
+            t += step_min * 60
+            continue
+        for k, pts in tracks.items():
+            while idx[k] < len(pts) and pts[idx[k]][0] <= t:
+                last[k] = pts[idx[k]][1]
+                idx[k] += 1
+        pv, grid, bat = last.get("pv"), last.get("grid"), last.get("battery")
+        load = None if pv is None and grid is None and bat is None else max((pv or 0) + (grid or 0) + (bat or 0), 0)
+        rnd = lambda v, n=3: None if v is None else round(v, n)  # noqa: E731
+        out.append({"t": dt_util.as_local(dt_util.utc_from_timestamp(t)).strftime("%H:%M"), "pv": rnd(pv), "grid": rnd(grid),
+                    "battery": rnd(bat), "load": rnd(load), "soc": rnd(last.get("soc"), 1)})
+        t += step_min * 60
+    return out
+
+
 @websocket_api.websocket_command(
     {vol.Required("type"): "ampx/analysis", vol.Required("period"): vol.In(PERIODS), vol.Optional("date"): str}
 )
 @websocket_api.async_response
 async def ws_analysis(hass: HomeAssistant, connection, msg) -> None:
-    """Energy, Sankey flows, savings and (for a day) the power and SoC curves from recorder statistics."""
+    """Energy, Sankey flows and savings from the daily energy counters' hourly statistics;
+    for a day also the power and SoC curves from raw state history."""
     from datetime import datetime as dtm
 
     brain = _brain(hass)
@@ -599,10 +639,13 @@ async def ws_analysis(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
         return
     o = brain.opts
-    ids = {"pv": o.get(CONF_ST_PV), "grid": o.get(CONF_ST_GRID), "battery": o.get(CONF_ST_BATT), "soc": o.get(CONF_SOC)}
-    ids = {k: v for k, v in ids.items() if v}
-    if not {"grid", "battery"} & ids.keys() and "pv" not in ids:
-        connection.send_error(msg["id"], "no_sensors", "Pick the solar, grid and battery power sensors in AmpX options")
+    counters = {k: o.get(c) for k, c in (("pv", "studio_day_pv"), ("imp", "studio_day_import"), ("exp", "studio_day_export"),
+                                          ("chg", "studio_day_charge"), ("dis", "studio_day_discharge"), ("load", "studio_day_load"))}
+    counters = {k: v for k, v in counters.items() if v}
+    powers = {k: o.get(c) for k, c in (("pv", CONF_ST_PV), ("grid", CONF_ST_GRID), ("battery", CONF_ST_BATT), ("soc", CONF_SOC))}
+    powers = {k: v for k, v in powers.items() if v}
+    if not counters and not powers:
+        connection.send_error(msg["id"], "no_sensors", "Pick the energy sensors in AmpX options")
         return
     tz = dt_util.get_default_time_zone()
     try:
@@ -613,37 +656,35 @@ async def ws_analysis(hass: HomeAssistant, connection, msg) -> None:
     first, last = period_range(period, day)
     start = dtm.combine(first, dtm.min.time(), tz)
     end = min(dtm.combine(last, dtm.min.time(), tz), dt_util.now())
-    fine = period == "day" and dt_util.now() - start < timedelta(days=9)
+    tar = brain.energy.plan()
     try:
         from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.history import get_significant_states
         from homeassistant.components.recorder.statistics import statistics_during_period
 
-        stats = await get_instance(hass).async_add_executor_job(
-            statistics_during_period, hass, start, end, set(ids.values()), "5minute" if fine else "hour", None, {"mean"}
-        )
+        rec = get_instance(hass)
+        stats = await rec.async_add_executor_job(
+            statistics_during_period, hass, start, end, set(counters.values()), "hour", None, {"change"}
+        ) if counters else {}
+        hist = await rec.async_add_executor_job(
+            lambda: get_significant_states(hass, start, end, list(powers.values()), None, True, False, True, True)
+        ) if period == "day" and powers and start < end else {}
     except Exception as err:  # noqa: BLE001 - no recorder means no analysis, not a crash
         connection.send_error(msg["id"], "no_history", str(err))
         return
 
-    units = {k: (hass.states.get(v).attributes.get("unit_of_measurement") if hass.states.get(v) else None) for k, v in ids.items()}
-    sign = {"grid": -1 if o.get(CONF_ST_GRID_INVERT) else 1, "battery": 1 if o.get(CONF_ST_BATT_INVERT) else -1, "pv": 1}  # AmpX: battery + = charging; Row: + = discharge
-    hours = 5 / 60 if fine else 1.0
-    by_time: dict[float, dict[str, float]] = {}
-    for key, eid in ids.items():
+    hourly: dict[float, dict[str, float]] = {}
+    for key, eid in counters.items():
         for r in stats.get(eid, []):
-            if r.get("mean") is None:
-                continue
             ts = r["start"] if isinstance(r["start"], (int, float)) else r["start"].timestamp()
-            v = r["mean"] if key == "soc" else _kw(r["mean"], units[key]) * sign[key]
-            by_time.setdefault(ts, {})[key] = v
-    tar = brain.energy.plan()
+            ch = r.get("change")
+            if ch is not None and 0 <= ch < 1000:  # a counter reset reads as a big negative change
+                hourly.setdefault(ts, {})[key] = ch
     rows = []
-    for ts in sorted(by_time):
-        v = by_time[ts]
+    for ts in sorted(hourly):
         at = dt_util.as_local(dtm.fromtimestamp(ts, tz))
         hol = brain.energy.is_holiday(at.date())
-        rows.append(analysis.Row(at, hours, pv=v.get("pv", 0.0), grid=v.get("grid", 0.0), battery=v.get("battery", 0.0),
-                                 soc=v.get("soc"), buy=tariff.import_rate(at, tar, hol), sell=tariff.feed_in_rate(at, tar)))
+        rows.append(analysis.Row(at, 1.0, energy=hourly[ts], buy=tariff.import_rate(at, tar, hol), sell=tariff.feed_in_rate(at, tar)))
 
     bucket = {"day": lambda s: s.strftime("%H:00"), "week": lambda s: s.date().isoformat(),
               "month": lambda s: s.date().isoformat(), "year": lambda s: s.strftime("%Y-%m"),
@@ -652,9 +693,7 @@ async def ws_analysis(hass: HomeAssistant, connection, msg) -> None:
     out: dict[str, Any] = {"period": period, "date": day.isoformat(), "start": first.isoformat(),
                            "end": last.isoformat(), "total": total.as_dict(), "buckets": buckets}
     if period == "day":
-        out["series"] = [{"t": r.start.strftime("%H:%M"), "pv": round(r.pv, 3), "grid": round(r.grid, 3),
-                          "battery": round(r.battery, 3), "load": round(max(r.pv + r.grid + r.battery, 0), 3),
-                          "soc": None if r.soc is None else round(r.soc, 1)} for r in rows]
+        out["series"] = _power_series(hass, o, powers, hist, start, end)
         out["cumulative"] = analysis.cumulative_savings(rows)
         out["prices"] = [{"hour": h, "import": i, "feed_in": f}
                          for h, i, f in tariff.schedule(day, tar, brain.energy.is_holiday(day))]
