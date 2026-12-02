@@ -1,0 +1,117 @@
+"""Energy analysis: where each kWh came from and went, and what the system saved.
+
+Pure Python, no Home Assistant imports. The websocket layer feeds it hourly (or
+5-minute) mean power rows from the recorder; this module turns them into energy,
+a source -> sink split (for the Sankey), and savings against a house with no
+solar or battery:
+
+    total savings  = cost without system - cost with system
+                   = load * buy - (import * buy - export * sell)
+    energy savings = (load - import) * buy      (negative when the grid charges the battery)
+    feed-in income = export * sell
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Callable, Iterable
+
+SOURCES = ("pv", "battery", "grid")
+SINKS = ("load", "battery", "grid")
+
+
+@dataclass
+class Row:
+    """One interval of mean power in kW. grid: + import, - export. battery: + discharge, - charge."""
+
+    start: datetime
+    hours: float
+    pv: float = 0.0
+    grid: float = 0.0
+    battery: float = 0.0
+    soc: float | None = None
+    buy: float = 0.0  # c/kWh
+    sell: float = 0.0  # c/kWh
+
+
+@dataclass
+class Totals:
+    pv: float = 0.0
+    imp: float = 0.0
+    exp: float = 0.0
+    charge: float = 0.0
+    discharge: float = 0.0
+    load: float = 0.0
+    energy_savings: float = 0.0  # dollars
+    feed_in: float = 0.0  # dollars
+    flows: dict[str, float] = field(default_factory=dict)  # "pv>load" -> kWh
+
+    @property
+    def savings(self) -> float:
+        return self.energy_savings + self.feed_in
+
+    def add(self, other: "Totals") -> None:
+        for k in ("pv", "imp", "exp", "charge", "discharge", "load", "energy_savings", "feed_in"):
+            setattr(self, k, getattr(self, k) + getattr(other, k))
+        for k, v in other.flows.items():
+            self.flows[k] = self.flows.get(k, 0.0) + v
+
+    def as_dict(self) -> dict[str, Any]:
+        r = lambda v, n=2: round(v, n)  # noqa: E731
+        return {
+            "pv": r(self.pv), "import": r(self.imp), "export": r(self.exp),
+            "charge": r(self.charge), "discharge": r(self.discharge), "load": r(self.load),
+            "energy_savings": r(self.energy_savings), "feed_in": r(self.feed_in), "savings": r(self.savings),
+            "flows": {k: r(v) for k, v in self.flows.items() if v >= 0.005},
+        }
+
+
+def interval(row: Row) -> Totals:
+    """Energy, source -> sink split and money for one interval."""
+    h = max(row.hours, 0.0)
+    pv = max(row.pv, 0.0) * h
+    imp, exp = max(row.grid, 0.0) * h, max(-row.grid, 0.0) * h
+    dis, chg = max(row.battery, 0.0) * h, max(-row.battery, 0.0) * h
+    load = max(pv + imp + dis - exp - chg, 0.0)
+
+    supply = {"pv": pv, "battery": dis, "grid": imp}
+    demand = {"load": load, "battery": chg, "grid": exp}
+    flows: dict[str, float] = {}
+    # Solar serves the house first, then the battery, then export; the battery serves the
+    # house, then export; the grid serves the house, then the battery.
+    for src, sinks in (("pv", ("load", "battery", "grid")), ("battery", ("load", "grid")), ("grid", ("load", "battery"))):
+        for snk in sinks:
+            take = min(supply[src], demand[snk])
+            if take > 0:
+                flows[f"{src}>{snk}"] = flows.get(f"{src}>{snk}", 0.0) + take
+                supply[src] -= take
+                demand[snk] -= take
+
+    return Totals(
+        pv=pv, imp=imp, exp=exp, charge=chg, discharge=dis, load=load,
+        energy_savings=(load - imp) * row.buy / 100, feed_in=exp * row.sell / 100, flows=flows,
+    )
+
+
+def summarise(rows: Iterable[Row], bucket: Callable[[datetime], str]) -> tuple[Totals, list[dict[str, Any]]]:
+    """Grand total plus one entry per bucket key (hour, day or month), in time order."""
+    total, groups, order = Totals(), {}, []
+    for row in rows:
+        t = interval(row)
+        total.add(t)
+        key = bucket(row.start)
+        if key not in groups:
+            groups[key] = Totals()
+            order.append(key)
+        groups[key].add(t)
+    return total, [{"key": k, **groups[k].as_dict()} for k in order]
+
+
+def cumulative_savings(rows: Iterable[Row]) -> list[dict[str, Any]]:
+    """Running total of savings in dollars through the period, one point per row."""
+    run, out = 0.0, []
+    for row in rows:
+        run += interval(row).savings
+        out.append({"t": row.start.isoformat(), "v": round(run, 3)})
+    return out

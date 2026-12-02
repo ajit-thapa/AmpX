@@ -16,7 +16,14 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
+from . import analysis
 from .const import (
+    CONF_SOC,
+    CONF_ST_BATT,
+    CONF_ST_BATT_INVERT,
+    CONF_ST_GRID,
+    CONF_ST_GRID_INVERT,
+    CONF_ST_PV,
     AP_MODES,
     CONF_AGENT,
     CONF_AI_PER_HOUR,
@@ -129,6 +136,7 @@ def _json_snapshot(snap: dict[str, Any]) -> dict[str, Any]:
 
 def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_overview)
+    websocket_api.async_register_command(hass, ws_analysis)
     websocket_api.async_register_command(hass, ws_memory_add)
     websocket_api.async_register_command(hass, ws_memory_delete)
     websocket_api.async_register_command(hass, ws_hush)
@@ -551,6 +559,106 @@ async def ws_plans_save(hass: HomeAssistant, connection, msg) -> None:
     brain.plans = plans
     brain.save()
     connection.send_result(msg["id"], {"plans": plans})
+
+
+# ---- analysis ----------------------------------------------------------------
+PERIODS = ("day", "week", "month", "year", "total")
+
+
+def period_range(period: str, day):
+    """[start, end) local dates for the period that contains ``day``; weeks start Monday."""
+    from datetime import date
+
+    if period == "day":
+        return day, day + timedelta(days=1)
+    if period == "week":
+        start = day - timedelta(days=day.weekday())
+        return start, start + timedelta(days=7)
+    if period == "month":
+        start = day.replace(day=1)
+        return start, (start + timedelta(days=32)).replace(day=1)
+    if period == "year":
+        return date(day.year, 1, 1), date(day.year + 1, 1, 1)
+    return date(day.year - 4, 1, 1), date(day.year + 1, 1, 1)
+
+
+def _kw(value: float, unit: str | None) -> float:
+    return value / 1000 if (unit or "").lower() == "w" else value
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "ampx/analysis", vol.Required("period"): vol.In(PERIODS), vol.Optional("date"): str}
+)
+@websocket_api.async_response
+async def ws_analysis(hass: HomeAssistant, connection, msg) -> None:
+    """Energy, Sankey flows, savings and (for a day) the power and SoC curves from recorder statistics."""
+    from datetime import datetime as dtm
+
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    o = brain.opts
+    ids = {"pv": o.get(CONF_ST_PV), "grid": o.get(CONF_ST_GRID), "battery": o.get(CONF_ST_BATT), "soc": o.get(CONF_SOC)}
+    ids = {k: v for k, v in ids.items() if v}
+    if not {"grid", "battery"} & ids.keys() and "pv" not in ids:
+        connection.send_error(msg["id"], "no_sensors", "Pick the solar, grid and battery power sensors in AmpX options")
+        return
+    tz = dt_util.get_default_time_zone()
+    try:
+        day = dt_util.parse_date(msg.get("date") or "") or dt_util.now().date()
+    except ValueError:
+        day = dt_util.now().date()
+    period = msg["period"]
+    first, last = period_range(period, day)
+    start = dtm.combine(first, dtm.min.time(), tz)
+    end = min(dtm.combine(last, dtm.min.time(), tz), dt_util.now())
+    fine = period == "day" and dt_util.now() - start < timedelta(days=9)
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        stats = await get_instance(hass).async_add_executor_job(
+            statistics_during_period, hass, start, end, set(ids.values()), "5minute" if fine else "hour", None, {"mean"}
+        )
+    except Exception as err:  # noqa: BLE001 - no recorder means no analysis, not a crash
+        connection.send_error(msg["id"], "no_history", str(err))
+        return
+
+    units = {k: (hass.states.get(v).attributes.get("unit_of_measurement") if hass.states.get(v) else None) for k, v in ids.items()}
+    sign = {"grid": -1 if o.get(CONF_ST_GRID_INVERT) else 1, "battery": 1 if o.get(CONF_ST_BATT_INVERT) else -1, "pv": 1}  # AmpX: battery + = charging; Row: + = discharge
+    hours = 5 / 60 if fine else 1.0
+    by_time: dict[float, dict[str, float]] = {}
+    for key, eid in ids.items():
+        for r in stats.get(eid, []):
+            if r.get("mean") is None:
+                continue
+            ts = r["start"] if isinstance(r["start"], (int, float)) else r["start"].timestamp()
+            v = r["mean"] if key == "soc" else _kw(r["mean"], units[key]) * sign[key]
+            by_time.setdefault(ts, {})[key] = v
+    tar = brain.energy.plan()
+    rows = []
+    for ts in sorted(by_time):
+        v = by_time[ts]
+        at = dt_util.as_local(dtm.fromtimestamp(ts, tz))
+        hol = brain.energy.is_holiday(at.date())
+        rows.append(analysis.Row(at, hours, pv=v.get("pv", 0.0), grid=v.get("grid", 0.0), battery=v.get("battery", 0.0),
+                                 soc=v.get("soc"), buy=tariff.import_rate(at, tar, hol), sell=tariff.feed_in_rate(at, tar)))
+
+    bucket = {"day": lambda s: s.strftime("%H:00"), "week": lambda s: s.date().isoformat(),
+              "month": lambda s: s.date().isoformat(), "year": lambda s: s.strftime("%Y-%m"),
+              "total": lambda s: s.strftime("%Y")}[period]
+    total, buckets = analysis.summarise(rows, bucket)
+    out: dict[str, Any] = {"period": period, "date": day.isoformat(), "start": first.isoformat(),
+                           "end": last.isoformat(), "total": total.as_dict(), "buckets": buckets}
+    if period == "day":
+        out["series"] = [{"t": r.start.strftime("%H:%M"), "pv": round(r.pv, 3), "grid": round(r.grid, 3),
+                          "battery": round(r.battery, 3), "load": round(max(r.pv + r.grid + r.battery, 0), 3),
+                          "soc": None if r.soc is None else round(r.soc, 1)} for r in rows]
+        out["cumulative"] = analysis.cumulative_savings(rows)
+        out["prices"] = [{"hour": h, "import": i, "feed_in": f}
+                         for h, i, f in tariff.schedule(day, tar, brain.energy.is_holiday(day))]
+    connection.send_result(msg["id"], out)
 
 
 # ---- photos ------------------------------------------------------------------
