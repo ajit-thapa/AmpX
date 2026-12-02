@@ -42,7 +42,8 @@ const AURA_CSS = `
 .ax-hours{position:relative;height:16px;margin:-4px 0 8px;font-size:11px;color:var(--muted)}.ax-hours span{position:absolute;transform:translateX(-50%)}
 .ax-ax{font-size:13px;fill:var(--muted);text-anchor:middle}.ax-now{stroke:var(--accent);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.ax-live{fill:#E9A23B;stroke:var(--base);stroke-width:2}
 .ax-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
-.ax-stat{padding:12px 14px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;gap:2px}.ax-stat span{font-size:11.5px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:500;letter-spacing:-.03em}.ax-stat small{font-size:11px;color:var(--muted)}
+.ax-stat{padding:12px 14px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;gap:2px}.ax-stat span{font-size:11.5px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:500;letter-spacing:-.03em}.ax-stat small{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.ax-ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:color-mix(in srgb,var(--t) 18%,transparent);color:var(--t)}.ax-ic svg{width:14px;height:14px}.ax-stat{border-left:3px solid var(--t)}
+.ax-tile .tile-art{top:8px;bottom:auto;right:6px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.ax-stat{position:relative;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);display:flex;flex-direction:column;gap:2px;overflow:hidden}.ax-stat small{font-size:11px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:600}.ax-stat em{font-style:normal;font-size:11px;color:var(--muted)}.ax-stat i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--good)}
 .ax-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ax-chip{font-size:11px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--muted)) 18%,transparent);color:var(--c,var(--ink))}
 .ax-soc{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);margin:6px 0;width:100%}.ax-soc i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:99px;background:#3FA77A}.ax-soc.ev i{background:#9B6BD6}.ax-soc b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.6}
@@ -633,6 +634,10 @@ const glyphs = {
   film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4', out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
 };
 const art = {
+  sun:'M8 78h132 M50 78a24 24 0 0 1 48 0 M74 40V26 M48 50l-9-9 M100 50l9-9 M38 68H24 M124 68h-14 M10 78l22-26h30 M138 78l-18-26H96',
+  price:'M10 80h128 M18 80V58h16v22 M44 80V42h16v38 M70 80V64h16v16 M96 80V30h16v50 M122 80V50h16v30 M14 30c22-16 44 12 66-4s34-14 54-8',
+  battery:'M40 16h68a7 7 0 0 1 7 7v52a7 7 0 0 1-7 7H40a7 7 0 0 1-7-7V23a7 7 0 0 1 7-7z M62 9h24v7 M44 70h60 M44 58h60 M44 46h60 M78 24l-10 11h12l-10 11',
+  car:'M6 70h136 M22 70v-9l12-21c3-5 8-8 14-8h46c6 0 11 3 15 8l13 14 13 3c4 1 6 4 6 8v5 M38 70a11 11 0 1 0 22 0 M102 70a11 11 0 1 0 22 0 M56 41h42 M128 36V22a6 6 0 0 1 12 0v22',
   light:'M12 81a61 61 0 0 1 117 0 M26 81a47 47 0 0 1 89 0 M41 81a31 31 0 0 1 60 0 M56 81a16 16 0 0 1 29 0',
   shield:'M16 69 72 38l59 32-57 31z M16 52l56-32 59 33-57 31z M16 35 72 3l59 33-57 31z',
   rooms:'M10 82V38h33V11h49v26h48v45 M43 38h49v44 M92 60h48 M10 62h33',
@@ -1066,18 +1071,18 @@ class AmpxHome extends HTMLElement {
     const kw = id => { const s = h?.states[id], v = num(id); return v == null ? null : (s.attributes.unit_of_measurement || '').toLowerCase() === 'w' ? v / 1000 : v; };
     const kwh = v => v == null ? '—' : `${(Math.round(v * 10) / 10).toFixed(v >= 100 ? 0 : 1)} kWh`, $ = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
     const row = (k,v) => v == null || v === false ? '' : `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(String(v))}</b></div>`;
-    const tile = (glyph,label,value,body,cls = '') => `<article class="tile ${cls}"><span class="label">${icon(glyph)}${escapeHTML(label)}</span><div class="card-body"><span class="big-value ax-big">${value}</span>${body}</div></article>`;
+    const tile = (glyph,label,value,body,cls = '',artKey = '') => `<article class="tile ax-tile ax-${artKey} ${cls}"><span class="label">${icon(glyph)}${escapeHTML(label)}</span><div class="card-body"><span class="big-value ax-big">${value}</span>${body}</div>${artKey ? drawing(artKey) : ''}</article>`;
     const hhmm = ms => this.time(ms);
 
     // ---- today strip (top of Solar) ----
     const used = num(cfg.used), pv = num(cfg.pv), fc = num(cfg.fc) ?? e.pv_today, chg = num(cfg.chg), dis = num(cfg.dis), imp = num(cfg.imp), exp = num(cfg.exp);
     const pct = fc ? Math.min(100, Math.round(((pv || 0) / fc) * 100)) : null;
-    const stat = (label,val,sub,bar) => `<div class="ax-stat"><small>${escapeHTML(label)}</small><b>${escapeHTML(val)}</b>${sub ? `<em>${escapeHTML(sub)}</em>` : ''}${bar != null ? `<i style="--p:${bar}%"></i>` : ''}</div>`;
+    const stat = (label,val,sub,bar,g = 'bolt',tint = 'var(--muted)') => `<div class="ax-stat" style="--t:${tint}"><small><span class="ax-ic">${icon(g)}</span>${escapeHTML(label)}</small><b>${escapeHTML(val)}</b>${sub ? `<em>${escapeHTML(sub)}</em>` : ''}${bar != null ? `<i style="--p:${bar}%"></i>` : ''}</div>`;
     const today = `<div class="ax-today">
-      ${stat('House used',kwh(used),imp != null ? `grid ${kwh(imp)}` : '')}
-      ${stat('PV produced',kwh(pv),fc ? `of ${kwh(fc)} forecast` : '',pct)}
-      ${stat('NeoESS charged',kwh(chg),dis != null ? `used ${kwh(dis)}` : '')}
-      ${stat('Exported',kwh(exp),e.export_earned != null ? `earned ${$(e.export_earned)}` : '')}</div>`;
+      ${stat('House used',kwh(used),imp != null ? `grid ${kwh(imp)}` : '',null,'home','#6C8EBF')}
+      ${stat('PV produced',kwh(pv),fc ? `of ${kwh(fc)} forecast` : '',pct,'sun','#E9A23B')}
+      ${stat('NeoESS charged',kwh(chg),dis != null ? `used ${kwh(dis)}` : '',null,"bolt","#3FA77A")}
+      ${stat('Exported',kwh(exp),e.export_earned != null ? `earned ${$(e.export_earned)}` : '',null,'power','#C86FB5')}</div>`;
 
     // ---- pricing ----
     const level = c => c <= 12 ? ['var(--good)','cheap'] : c >= 40 ? ['var(--bad)','peak'] : ['var(--warn)','normal'];
@@ -1089,14 +1094,14 @@ class AmpxHome extends HTMLElement {
     const ribbon = sch.length ? `<div class="ax-ribbon">${sch.map(r=>`<i style="background:${level(r.import)[0]}" class="${r.hour === d.hour ? 'now' : ''}" title="${r.hour}:00 · ${r.import}c · export ${r.feed_in}c"></i>`).join('')}</div><div class="ax-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>` : '';
     const price = tile('spark','Price now',`<span style="color:${col};display:inline-flex;align-items:baseline;gap:4px">${e.import_rate != null ? Number(e.import_rate).toFixed(1) : '—'}<small>c/kWh</small></span>`,
       `<div class="ax-chips"><span class="ax-chip" style="--c:${col}">${word} · ${escapeHTML(String(e.period || '').replace('_',' '))}</span>${until ? `<span class="ax-chip">${escapeHTML(String(e.next_period || '').replace('_',' '))} in ${until}</span>` : ''}</div>${ribbon}
-       <div class="device-rows">${row('Feed-in now',e.feed_in_rate != null ? `${e.feed_in_rate}c` : null)}${row('Cheap window',cheapTxt)}${row('Daily supply',e.daily_charge != null ? $(e.daily_charge) : null)}</div>`);
+       <div class="device-rows">${row('Feed-in now',e.feed_in_rate != null ? `${e.feed_in_rate}c` : null)}${row('Cheap window',cheapTxt)}${row('Daily supply',e.daily_charge != null ? $(e.daily_charge) : null)}</div>`,(e.import_rate ?? 99) <= 12 ? 'active' : '','price');
 
     // ---- NeoESS ----
     const soc = e.battery_soc, bkw = kw(cfg.bat_kw), charging = bkw != null && bkw < -0.05, discharging = bkw != null && bkw > 0.05; // NeoESS sensor: + discharge
     const rt = e.battery_runtime, lasts = rt ? (rt.hours >= 48 ? '2+ days' : hhmm(Date.parse(rt.empty_at))) : null;
     const neo = tile('bolt','NeoESS',`${soc != null ? Math.round(soc) : '—'}<small>%</small>`,
       `<div class="ax-soc"><i style="--p:${soc ?? 0}%"></i></div><div class="ax-chips"><span class="ax-chip" style="--c:${charging ? 'var(--good)' : discharging ? 'var(--warn)' : 'var(--muted)'}">${charging ? `charging ${Math.abs(bkw).toFixed(1)} kW` : discharging ? `discharging ${bkw.toFixed(1)} kW` : 'idle'}</span></div>
-       <div class="device-rows">${row('Stored',e.battery_stored != null ? kwh(e.battery_stored) : null)}${row('Usable above reserve',e.battery_usable != null ? kwh(e.battery_usable) : null)}${row('Room to full',e.battery_room != null ? kwh(e.battery_room) : null)}${row('Lasts until',lasts)}${row('Plan',plan.summary || null)}</div>`);
+       <div class="device-rows">${row('Stored',e.battery_stored != null ? kwh(e.battery_stored) : null)}${row('Usable above reserve',e.battery_usable != null ? kwh(e.battery_usable) : null)}${row('Room to full',e.battery_room != null ? kwh(e.battery_room) : null)}${row('Lasts until',lasts)}${row('Plan',plan.summary || null)}</div>`,charging ? 'active' : '','battery');
 
     // ---- SL7 charge ----
     const evSoc = num(cfg.ev_soc) ?? sl.soc ?? e.ev_soc, evKw = Math.max(kw(cfg.ev_kw) ?? 0, 0), plugged = h?.states[cfg.ev_plug]?.state === 'on' || e.ev_plugged || evKw > 0.2;
@@ -1116,7 +1121,7 @@ class AmpxHome extends HTMLElement {
     const charge = tile('car',`${(p.names || {}).ev || 'SL7'} · Charge`,`${evSoc != null ? Math.round(evSoc) : '—'}<small>%</small>`,
       `<div class="ax-soc ev"><i style="--p:${evSoc ?? 0}%"></i><b style="left:${target}%"></b></div><div class="ax-chips"><span class="ax-chip" style="--c:${evKw > 0.2 ? 'var(--good)' : plugged ? 'var(--warn)' : 'var(--muted)'}">${evKw > 0.2 ? `charging ${evKw.toFixed(1)} kW` : plugged ? 'plugged in' : 'unplugged'}</span></div>
        <div class="device-rows">${row(`To ${target}%`,need != null ? `${kwh(need)} · ${hrs < 0.05 ? 'done' : `${Math.floor(hrs)}h ${Math.round((hrs % 1) * 60)}m`}` : null)}${row('Source',src)}${row(`Cost to ${target}%`,costNow != null ? (fromGrid < 0.05 ? '$0.00 (NeoESS/solar)' : `${$(costNow)} at ${cRate}c`) : null)}${row('This session',session != null ? kwh(session) : null)}</div>
-       <p class="ax-advice-line">${escapeHTML(advice)}</p>`);
+       <p class="ax-advice-line">${escapeHTML(advice)}</p>`,evKw > 0.2 ? 'active' : '','car');
 
     return this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.block('Teraz','spark',`<div class="cards">${price}${neo}${charge}</div>`);
   }
