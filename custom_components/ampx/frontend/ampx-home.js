@@ -32,6 +32,7 @@
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
 .ax-mini{width:100%;height:44px;display:block;margin:6px 0 2px}
+.card-body small svg{width:14px;height:14px;vertical-align:-2px;display:inline}
 .ax-mrows{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);position:relative;z-index:1}.ax-mrows b{color:var(--ink);font-weight:500}
 .ax-clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(22px,2.4vw,30px)!important}
 .ax-advice-sec{margin-top:18px}.ax-advice-sec .ax-advice div{padding:10px 14px}
@@ -634,6 +635,7 @@ const glyphs = {
   film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4', out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
 };
 const art = {
+  moon:'M98 12a34 34 0 1 0 30 50 28 28 0 1 1-30-50z M30 24h2 M22 46h2 M44 62h2 M132 18h2',
   sun:'M8 78h132 M50 78a24 24 0 0 1 48 0 M74 40V26 M48 50l-9-9 M100 50l9-9 M38 68H24 M124 68h-14 M10 78l22-26h30 M138 78l-18-26H96',
   price:'M10 80h128 M18 80V58h16v22 M44 80V42h16v38 M70 80V64h16v16 M96 80V30h16v50 M122 80V50h16v30 M14 30c22-16 44 12 66-4s34-14 54-8',
   battery:'M40 16h68a7 7 0 0 1 7 7v52a7 7 0 0 1-7 7H40a7 7 0 0 1-7-7V23a7 7 0 0 1 7-7z M62 9h24v7 M44 70h60 M44 58h60 M44 46h60 M78 24l-10 11h12l-10 11',
@@ -773,7 +775,7 @@ const labels = {light:'Światła',switch:'Przełączniki',climate:'Termostaty i 
 const glyphFor = {light:'light',switch:'power',climate:'thermo',sensor:'sensor',binary_sensor:'sensor',weather:'weather',fan:'fan',lock:'door',cover:'door',camera:'shield',alarm_control_panel:'shield',automation:'bolt',event:'bell',input_boolean:'power',humidifier:'water',water_heater:'water',update:'arrow',button:'power',sun:'sun',scene:'spark'};
 const stateLabels = {unavailable:'Niedostępne',unknown:'Nieznany stan',on:'Wł.',off:'Wył.',heat:'Grzanie',cool:'Chłodzenie',heat_cool:'Grzanie i chłodzenie',auto:'Auto',idle:'Bezczynne',heating:'Grzeje',cooling:'Chłodzi',dry:'Osuszanie',fan_only:'Nawiew',open:'Otwarte',closed:'Zamknięte',locked:'Zamknięty',unlocked:'Odblokowany',disarmed:'Rozbrojony',armed_home:'Uzbrojony w domu',armed_away:'Uzbrojony poza domem',armed_night:'Tryb nocny',triggered:'Alarm',playing:'Odtwarzanie',paused:'Wstrzymane',home:'W domu',not_home:'Poza domem',cloudy:'Pochmurno',partlycloudy:'Częściowe zachmurzenie',rainy:'Deszcz',pouring:'Ulewa',sunny:'Słonecznie','clear-night':'Pogodna noc',snowy:'Śnieg',fog:'Mgła',windy:'Wietrznie',docked:'W stacji',cleaning:'Sprząta',returning:'Wraca',active:'Aktywne',finished:'Zakończone',standby:'Czuwanie',online:'Online',offline:'Offline',excellent:'Doskonała',good:'Dobra',moderate:'Umiarkowana',fair:'Umiarkowana',poor:'Słaba',very_poor:'Bardzo słaba',finish:'Zakończony',failed:'Błąd',running:'Pracuje',printing:'Drukuje',prepare:'Przygotowanie',pause:'Pauza',ready:'Gotowe',recording:'Nagrywa',streaming:'Na żywo'};
 const alarmShort = {disarmed:'Rozbrojony',armed_home:'W domu',armed_away:'Poza domem',armed_night:'Noc',armed_vacation:'Urlop',armed_custom_bypass:'Uzbrojony',arming:'Uzbrajanie',pending:'Oczekuje',triggered:'Alarm!'};
-const groups = {solar:{label:'Energia słoneczna',glyph:'sun'}, calendar:{label:'Kalendarz',glyph:'calendar'}, todo:{label:'Do zrobienia',glyph:'check'}, lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'HoEnX',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
+const groups = {weather:{label:'Pogoda',glyph:'partly'}, solar:{label:'Energia słoneczna',glyph:'sun'}, calendar:{label:'Kalendarz',glyph:'calendar'}, todo:{label:'Do zrobienia',glyph:'check'}, lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'HoEnX',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
@@ -1031,6 +1033,34 @@ class AmpxHome extends HTMLElement {
         .finally(()=>{ this._axTodoBusy = false; });
     }
     return {events:this._axEvents || [], todos:this._axTodos || [], cals, lists};
+  }
+  /* Moon phase from the synodic month (no entity needed). */
+  moonPhase(at = Date.now()) {
+    const syn = 29.530588853, ref = Date.UTC(2000,0,6,18,14) ; // new moon 6 Jan 2000 18:14 UTC
+    const age = (((at - ref) / 864e5) % syn + syn) % syn, f = age / syn;
+    const illum = Math.round((1 - Math.cos(2 * Math.PI * f)) / 2 * 100);
+    const names = [['New moon','🌑'],['Waxing crescent','🌒'],['First quarter','🌓'],['Waxing gibbous','🌔'],['Full moon','🌕'],['Waning gibbous','🌖'],['Last quarter','🌗'],['Waning crescent','🌘']];
+    const [name, emoji] = names[Math.floor(f * 8 + 0.5) % 8];
+    const toFull = ((0.5 - f + 1) % 1) * syn, toNew = (1 - f) * syn;
+    return {name, emoji, illum, next: toFull < toNew ? `Full in ${Math.round(toFull)}d` : `New in ${Math.round(toNew)}d`};
+  }
+  weatherTile() {
+    const w = this.weatherRow(); if (!w) return '';
+    this.subscribeForecast(w);
+    const a = w.attrs, u = a.temperature_unit || '°C', today = (this.forecast?.daily || [])[0] || {};
+    const now = Date.now(), hourly = (this.forecast?.hourly || []).filter(h=>Date.parse(h.datetime) + 3600e3 > now).slice(0,12);
+    const rain = hourly.length ? Math.max(...hourly.map(h=>Number(h.precipitation_probability) || 0)) : today.precipitation_probability;
+    const m = this.moonPhase(), cond = T(weatherLabels[w.state] || w.state);
+    const hi = today.temperature, lo = today.templow;
+    const rows = [
+      ['High / low', hi != null ? `${Math.round(hi)}° / ${lo != null ? Math.round(lo) + '°' : '—'}` : null],
+      ['Rain next 12h', rain != null ? `${Math.round(rain)}%` : null],
+      ['UV · wind', `${a.uv_index != null ? Math.round(a.uv_index) : '—'} · ${a.wind_speed != null ? Math.round(a.wind_speed) + ' ' + (a.wind_speed_unit || '') : '—'}`],
+      ['Moon', `${m.emoji} ${m.name} · ${m.illum}%`],
+    ].filter(r=>r[1] != null);
+    const body = `<span class="value">${a.temperature != null ? Math.round(a.temperature) : '—'}${escapeHTML(u)}</span><small>${icon(weatherGlyph[w.state] || 'weather')} ${escapeHTML(cond)} · ${a.humidity ?? '—'}% RH</small>
+      <div class="ax-mrows">${rows.map(([k,v])=>`<span>${escapeHTML(k)} <b>${escapeHTML(v)}</b></span>`).join('')}</div><small>${escapeHTML(m.next)}</small>`;
+    return this.card('weather', w.state === 'sunny' || w.state === 'clear-night', body, drawing(this.isNight() ? 'moon' : 'sun'), true);
   }
   agendaTiles() {
     const {events, todos, cals, lists} = this.ampxAgenda(), d = this._ampxData || {}, out = [];
@@ -1634,6 +1664,7 @@ class AmpxHome extends HTMLElement {
 
     // tiles for tabs turned off (Settings → Menu tabs, or hidden_tabs) stay off the home screen too
     return [
+      this.weatherTile(),
       ...this.agendaTiles(),
       this.tabVisible('rooms') && lights.length > 0 && this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       this.tabVisible('climate') && climateRow && this.card('climate',heating,this.climateBody(climateRow),'',false),
@@ -2640,7 +2671,7 @@ class AmpxHome extends HTMLElement {
   openGroup(group) {
     const ha = {calendar:'/calendar', todo:'/todo'}[group];
     if (ha) { history.pushState(null,'',ha); window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}})); return; }
-    this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',solar:'energy'}[group] || 'home');
+    this.navigate({weather:this.tabVisible('weather') ? 'weather' : 'home',lights:'rooms',climate:'climate',energy:'energy',security:'security',solar:'energy'}[group] || 'home');
   }
 
   details(id) {
