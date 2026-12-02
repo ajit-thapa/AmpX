@@ -597,11 +597,14 @@ def _power_series(hass, o, powers, hist, start, end, step_min: int = 5) -> list[
     for key, eid in powers.items():
         pts = []
         for st in hist.get(eid, []):
+            # minimal_response: the first row is a State, later rows are {"state", "last_changed"} dicts
+            raw, when = (st.get("state"), st.get("last_changed")) if isinstance(st, dict) else (st.state, st.last_changed)
             try:
-                v = float(st.state)
+                v = float(raw)
             except (TypeError, ValueError):
                 continue
-            pts.append((st.last_changed.timestamp(), v if key == "soc" else _kw(v, units[key]) * sign[key]))
+            ts = when.timestamp() if hasattr(when, "timestamp") else (dt_util.parse_datetime(str(when)) or start).timestamp()
+            pts.append((ts, v if key == "soc" else _kw(v, units[key]) * sign[key]))
         tracks[key] = pts
     out, t, idx = [], start.timestamp(), {k: 0 for k in tracks}
     last: dict[str, float | None] = {k: None for k in tracks}

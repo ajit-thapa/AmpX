@@ -77,7 +77,8 @@ async def test_analysis_day_from_energy_counters_and_raw_history(hass: HomeAssis
              "sensor.chg_today": ch(3.0), "sensor.dis_today": ch(0.0), "sensor.load_today": ch(1.0)}
     hist = {"sensor.pv": [SimpleNamespace(state="5000", last_changed=t0)],
             "sensor.batt": [SimpleNamespace(state="-3000", last_changed=t0)],  # LEGACY: + discharging
-            "sensor.soc": [SimpleNamespace(state="60", last_changed=t0)]}
+            "sensor.soc": [SimpleNamespace(state="50", last_changed=t0 - timedelta(hours=1)),
+                           {"state": "60", "last_changed": t0.isoformat()}]}
     calls = iter([stats, hist])
     inst = MagicMock()
 
