@@ -60,7 +60,7 @@ const dayLabel = (key, long) => long ? key.slice(8) + "/" + key.slice(5, 7) : ne
 const TABS = [["now", "Now", "bolt"], ["energy", "Energy", "chart"], ["devices", "Devices", "battery"], ["house", "House", "home"], ["assistant", "Assistant", "spark"]];
 // Second level: one home for each thing, so nothing is shown twice.
 const SUBS = {
-  energy: [["today", "Today"], ["plan", "Plan"], ["history", "History"], ["compare", "Compare plans"]],
+  energy: [["today", "Today"], ["analysis", "Analysis"], ["plan", "Plan"], ["history", "History"], ["compare", "Compare plans"]],
   devices: [["battery", "Battery"], ["ev", "EV"], ["charger", "Charger"], ["all", "All devices"]],
   assistant: [["memory", "Memory"], ["reminders", "Reminders"], ["routines", "Routines"], ["suggestions", "Suggestions"], ["tools", "Tools"]],
 };
@@ -347,7 +347,7 @@ class AmpXStudio extends HTMLElement {
     const view = r.querySelector("#view"), k = this._key(), subs = SUBS[this._tab];
     const views = {
       now: () => this._viewNow(), house: () => this._viewHouse(), settings: () => this._viewSettings(),
-      "energy/today": () => this._viewToday(), "energy/plan": () => this._viewPlan(), "energy/history": () => this._viewAnalytics(), "energy/compare": () => this._viewCompare(),
+      "energy/today": () => this._viewToday(), "energy/analysis": () => `<div id="ana-slot"></div>`, "energy/plan": () => this._viewPlan(), "energy/history": () => this._viewAnalytics(), "energy/compare": () => this._viewCompare(),
       "devices/battery": () => this._viewBattery(), "devices/ev": () => this._viewEv(), "devices/charger": () => this._viewCharger(), "devices/all": () => this._viewDevices(),
     };
     const sn = subs && this._tab !== "assistant" ? `<nav class="subnav" aria-label="${esc(this._tab)} sections">${subs.map(([s2, l]) => `<button data-sub="${s2}" class="${this._subOf(this._tab) === s2 ? "on" : ""}">${l}</button>`).join("")}</nav>` : "";
@@ -359,6 +359,12 @@ class AmpXStudio extends HTMLElement {
     const wires = {
       now: () => this._paintLive(), house: () => this._wireHouse(), settings: () => this._wireSettings(),
       "energy/today": () => { this._paintVisuals(); this._paintChart(); if (this._en) this._paintSplit(); },
+      "energy/analysis": () => {
+        if (!customElements.get("ampx-analysis")) { view.querySelector("#ana-slot").innerHTML = `<p class="muted">Loading the analysis card…</p>`; return; }
+        if (!this._ana) { this._ana = document.createElement("ampx-analysis"); this._ana.setConfig({ embedded: true }); }
+        view.querySelector("#ana-slot").appendChild(this._ana);
+        this._ana.hass = this._hass;
+      },
       "energy/plan": () => { this._wirePlan(); this._paintEarn(); },
       "energy/history": () => this._paintMore("analytics"),
       "energy/compare": () => { this._wirePlans(); if (this._en) this._paintCompare(); },

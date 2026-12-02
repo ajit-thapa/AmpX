@@ -1,8 +1,7 @@
 /* AmpX analysis card: daily bars, SoC, Sankey, power chart, savings, prices, battery and plan.
  * Data: websocket `ampx/analysis` (recorder statistics + tariff) and `ampx/overview` (live + plan).
  * Standalone:  type: custom:ampx-analysis   (view: overview | analysis | savings | battery)
- * Inside ampx-home it mounts itself on the Energy page (all views as tabs) and on Home (overview only).
- * Turn off with energy_page: {analysis: false}. */
+ * The AmpX panel shows it under Energy > Analysis. */
 (() => {
   if (customElements.get("ampx-analysis")) return;
   const C = { pv: "#14B8A6", battery: "#60A5FA", grid: "#EC4899", load: "#8B5CF6", soc: "#22C55E", sell: "#22D3EE", neg: "#EF4444" };
@@ -281,38 +280,4 @@
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "ampx-analysis", name: "AmpX analysis", description: "Energy analysis, savings, prices, battery and plan from AmpX." });
 
-  /* ---- mount inside ampx-home / aura-domu --------------------------------- */
-  const mount = (aura, where) => {
-    const ep = (aura.config && (aura.config.energy_page || aura.config.energy)) || {};
-    const root = aura.shadowRoot;
-    if (ep.analysis === false || !root || !aura._hass) return;
-    const anchor = where === "energy" ? root.querySelector("#energy-body") : root.querySelector("#ax-advice");
-    if (!anchor) return;
-    const id = `ampx-analysis-${where}`;
-    let slot = root.querySelector(`#${id}`);
-    if (!slot) {
-      slot = document.createElement("section");
-      slot.id = id;
-      slot.className = "block";
-      slot.innerHTML = `<div class="block-head"><h2>${where === "energy" ? "Analysis" : "Energy today"}</h2></div>`;
-      const card = document.createElement("ampx-analysis");
-      card.setConfig({ ...(typeof ep.analysis === "object" ? ep.analysis : {}), embedded: true, ...(where === "home" ? { view: "overview" } : {}) });
-      slot.appendChild(card);
-      if (where === "energy") anchor.parentNode.insertBefore(slot, anchor);
-      else anchor.parentNode.insertBefore(slot, anchor.nextSibling);
-    }
-    slot.querySelector("ampx-analysis").hass = aura._hass;
-  };
-  const wrap = (proto, name, fn) => {
-    const orig = proto[name];
-    if (!orig || orig.__ampxAnalysis) return;
-    proto[name] = function (...a) { const r = orig.apply(this, a); try { fn(this); } catch (e) { console.warn("ampx-analysis", e); } return r; };
-    proto[name].__ampxAnalysis = true;
-  };
-  for (const tag of ["ampx-home", "aura-domu"])
-    customElements.whenDefined(tag).then(() => {
-      const proto = customElements.get(tag).prototype;
-      wrap(proto, "renderEnergy", a => mount(a, "energy"));
-      wrap(proto, "renderStage", a => mount(a, "home"));
-    });
 })();
