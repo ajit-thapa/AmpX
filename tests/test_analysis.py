@@ -19,6 +19,7 @@ def test_grid_charging_battery_is_negative_saving():
     t = interval(Row(T, 1, pv=0, grid=5.0, battery=-4.8, buy=11, sell=0))
     assert t.flows == {"grid>load": pytest.approx(0.2), "grid>battery": pytest.approx(4.8)}
     assert t.energy_savings == pytest.approx((0.2 - 5.0) * 0.11)
+    assert t.import_cost == pytest.approx(5.0 * 0.11)
 
 
 def test_battery_export_earns_feed_in():

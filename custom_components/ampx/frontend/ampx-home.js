@@ -222,6 +222,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .round{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:18px;line-height:1;color:var(--ink);flex:none}
 .spark{width:100%;height:56px;overflow:visible}
 .spark .line{fill:none;stroke:var(--hot);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.hoenx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin:8px 0 6px}.hoenx span{display:flex;flex-direction:column;min-width:0}.hoenx small{font-size:10.5px;opacity:.65}.hoenx b{font-size:13px;font-weight:600;white-space:nowrap}
 .price{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500}
 .price i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 
@@ -664,7 +665,7 @@ const EN = {
   'Samochód':'Car','Podłączony':'Plugged in','tak':'yes','nie':'no','Do':'To','Ładowanie':'Charging','Porady':'Advice',
   // menu i ekran główny
   'Widoki dashboardu':'Dashboard views','Dom':'Home','Pokoje':'Rooms','Klimat':'Climate','Ogrzewanie':'Heating','Pogoda':'Weather','Energia':'Energy','Ochrona':'Security','Kosze':'Bins','Ustawienia':'Settings','Formuła 1':'Formula 1',
-  'Status domu':'Home status','Aktualny czas':'Current time','Pokaż zdarzenie lub stan domu':'Show event or home status','Pobór prądu':'Power draw','Zamknij podgląd':'Close preview','Zamknij podgląd zdarzenia':'Close event preview',
+  'Status domu':'Home status','Aktualny czas':'Current time','Pokaż zdarzenie lub stan domu':'Show event or home status','Pobór prądu':'HoEnX','Zamknij podgląd':'Close preview','Zamknij podgląd zdarzenia':'Close event preview',
   'Sceny':'Scenes','Teraz':'Now','Wszystkie pokoje':'All rooms','Ostatnie zdarzenia':'Recent events','Przełącz pokój':'Switch room','Zamknij':'Close',
   'Spokojnej nocy':'Good night','Dzień dobry':'Good morning','Miłego popołudnia':'Good afternoon','Dobry wieczór':'Good evening','Bez pokoju':'No room',
   'Wykryto alarm':'Alarm detected','wł.':'on','grzeje':'heating','Kosze dziś':'Bins today','Kosze jutro':'Bins tomorrow','Światła':'Lights','Ogrzewanie pracuje':'Heating is on','Stan urządzeń i pomieszczeń':'Devices and rooms',
@@ -763,7 +764,7 @@ const labels = {light:'Światła',switch:'Przełączniki',climate:'Termostaty i 
 const glyphFor = {light:'light',switch:'power',climate:'thermo',sensor:'sensor',binary_sensor:'sensor',weather:'weather',fan:'fan',lock:'door',cover:'door',camera:'shield',alarm_control_panel:'shield',automation:'bolt',event:'bell',input_boolean:'power',humidifier:'water',water_heater:'water',update:'arrow',button:'power',sun:'sun',scene:'spark'};
 const stateLabels = {unavailable:'Niedostępne',unknown:'Nieznany stan',on:'Wł.',off:'Wył.',heat:'Grzanie',cool:'Chłodzenie',heat_cool:'Grzanie i chłodzenie',auto:'Auto',idle:'Bezczynne',heating:'Grzeje',cooling:'Chłodzi',dry:'Osuszanie',fan_only:'Nawiew',open:'Otwarte',closed:'Zamknięte',locked:'Zamknięty',unlocked:'Odblokowany',disarmed:'Rozbrojony',armed_home:'Uzbrojony w domu',armed_away:'Uzbrojony poza domem',armed_night:'Tryb nocny',triggered:'Alarm',playing:'Odtwarzanie',paused:'Wstrzymane',home:'W domu',not_home:'Poza domem',cloudy:'Pochmurno',partlycloudy:'Częściowe zachmurzenie',rainy:'Deszcz',pouring:'Ulewa',sunny:'Słonecznie','clear-night':'Pogodna noc',snowy:'Śnieg',fog:'Mgła',windy:'Wietrznie',docked:'W stacji',cleaning:'Sprząta',returning:'Wraca',active:'Aktywne',finished:'Zakończone',standby:'Czuwanie',online:'Online',offline:'Offline',excellent:'Doskonała',good:'Dobra',moderate:'Umiarkowana',fair:'Umiarkowana',poor:'Słaba',very_poor:'Bardzo słaba',finish:'Zakończony',failed:'Błąd',running:'Pracuje',printing:'Drukuje',prepare:'Przygotowanie',pause:'Pauza',ready:'Gotowe',recording:'Nagrywa',streaming:'Na żywo'};
 const alarmShort = {disarmed:'Rozbrojony',armed_home:'W domu',armed_away:'Poza domem',armed_night:'Noc',armed_vacation:'Urlop',armed_custom_bypass:'Uzbrojony',arming:'Uzbrajanie',pending:'Oczekuje',triggered:'Alarm!'};
-const groups = {solar:{label:'Energia słoneczna',glyph:'sun'}, calendar:{label:'Kalendarz',glyph:'calendar'}, todo:{label:'Do zrobienia',glyph:'check'}, lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
+const groups = {solar:{label:'Energia słoneczna',glyph:'sun'}, calendar:{label:'Kalendarz',glyph:'calendar'}, todo:{label:'Do zrobienia',glyph:'check'}, lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'HoEnX',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
@@ -974,6 +975,31 @@ class AmpxHome extends HTMLElement {
         .catch(()=>{ this._ampxAt = Date.now(); }).finally(()=>{ this._ampxBusy = false; });
     }
     return this._ampxData || null;
+  }
+  ampxDay() {
+    const now = Date.now();
+    if (this._hass && !this._dayBusy && (!this._dayAt || now - this._dayAt > 300000)) {
+      this._dayBusy = true;
+      this._hass.callWS({type:'ampx/analysis',period:'day'}).then(d=>{ this._dayData = d; this._dayAt = Date.now(); this.invalidate(); this.queue(); })
+        .catch(()=>{ this._dayAt = Date.now(); }).finally(()=>{ this._dayBusy = false; });
+    }
+    return this._dayData || null;
+  }
+  /* HoEnX: the home's energy at a glance (overridable with `hoenx:` in the card config). */
+  hoenxRows() {
+    const h = this._hass; if (!h) return '';
+    const c = {pv_forecast:'sensor.solcast_pv_forecast_forecast_today',pv_today:'sensor.neoess_pv_generated_today',ess_soc:'sensor.neoess_battery_percentage',
+      ev_soc:'sensor.byd_sealion_7_battery_level',used_today:'sensor.neoess_consumed_today',...(this.config?.hoenx || {})};
+    const num = id => { const v = parseFloat(h.states[id]?.state); return isFinite(v) ? v : null; };
+    const kwh = v => v == null ? '—' : `${v.toFixed(v >= 10 ? 0 : 1)} kWh`, pct = v => v == null ? '—' : `${Math.round(v)}%`;
+    const d = this.ampxDay(), o = this.ampx(), t = d && d.total;
+    const cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) - t.feed_in : null;
+    const rows = [
+      ['PV forecast',kwh(num(c.pv_forecast))],['Produced',kwh(num(c.pv_today))],
+      ['NeoESS',pct(num(c.ess_soc))],['SL7',pct(num(c.ev_soc))],
+      ['Used',kwh(num(c.used_today))],['Cost',cost == null ? '—' : `${cost < 0 ? '-' : ''}$${Math.abs(cost).toFixed(2)}`],
+    ];
+    return `<div class="hoenx">${rows.map(([k,v])=>`<span><small>${k}</small><b>${escapeHTML(v)}</b></span>`).join('')}</div>`;
   }
   ampxAgenda() {
     const now = Date.now(), hass = this._hass; if (!hass) return {events:this._axEvents || [], todos:this._axTodos || []};
@@ -1542,7 +1568,7 @@ class AmpxHome extends HTMLElement {
     const pence = this.priceInPence(price);
     const cheap = this.config?.price_cheap ?? 15, dear = this.config?.price_expensive ?? 25;
     const priceLevel = pence != null && pence < cheap ? ['var(--good)',T('tanio')] : pence != null && pence < dear ? ['var(--warn)',T('średnio')] : ['var(--bad)',T('drogo')];
-    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${price && pence != null ? `<span class="price" style="color:${priceLevel[0]}"><i></i>${escapeHTML(format(pence,'c/kWh'))} · ${priceLevel[1]}</span>` : `<small>${escapeHTML(energy?.name || T('Brak czujnika mocy'))}</small>`}`;
+    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${this.hoenxRows()}${price && pence != null ? `<span class="price" style="color:${priceLevel[0]}"><i></i>${escapeHTML(format(pence,'c/kWh'))} · ${priceLevel[1]}</span>` : `<small>${escapeHTML(energy?.name || T('Brak czujnika mocy'))}</small>`}`;
 
     const missing = security.filter(row=>!available(row));
     const openingsMissing = openings.filter(row=>!available(row)).length;

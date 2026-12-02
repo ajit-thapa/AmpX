@@ -46,6 +46,7 @@ class Totals:
     load: float = 0.0
     energy_savings: float = 0.0  # dollars
     feed_in: float = 0.0  # dollars
+    import_cost: float = 0.0  # dollars paid for grid energy (no supply charge)
     flows: dict[str, float] = field(default_factory=dict)  # "pv>load" -> kWh
 
     @property
@@ -53,7 +54,7 @@ class Totals:
         return self.energy_savings + self.feed_in
 
     def add(self, other: "Totals") -> None:
-        for k in ("pv", "imp", "exp", "charge", "discharge", "load", "energy_savings", "feed_in"):
+        for k in ("pv", "imp", "exp", "charge", "discharge", "load", "energy_savings", "feed_in", "import_cost"):
             setattr(self, k, getattr(self, k) + getattr(other, k))
         for k, v in other.flows.items():
             self.flows[k] = self.flows.get(k, 0.0) + v
@@ -63,7 +64,7 @@ class Totals:
         return {
             "pv": r(self.pv), "import": r(self.imp), "export": r(self.exp),
             "charge": r(self.charge), "discharge": r(self.discharge), "load": r(self.load),
-            "energy_savings": r(self.energy_savings), "feed_in": r(self.feed_in), "savings": r(self.savings),
+            "energy_savings": r(self.energy_savings), "feed_in": r(self.feed_in), "import_cost": r(self.import_cost), "savings": r(self.savings),
             "flows": {k: r(v) for k, v in self.flows.items() if v >= 0.005},
         }
 
@@ -97,7 +98,8 @@ def interval(row: Row) -> Totals:
 
     return Totals(
         pv=pv, imp=imp, exp=exp, charge=chg, discharge=dis, load=load,
-        energy_savings=(load - imp) * row.buy / 100, feed_in=exp * row.sell / 100, flows=flows,
+        energy_savings=(load - imp) * row.buy / 100, feed_in=exp * row.sell / 100,
+        import_cost=imp * row.buy / 100, flows=flows,
     )
 
 
