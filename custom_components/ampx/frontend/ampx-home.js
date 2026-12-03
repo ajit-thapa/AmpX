@@ -54,10 +54,15 @@ const AURA_CSS = `
 .ax-panel h4{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:500}.ax-rows{display:flex;flex-wrap:wrap;gap:8px}.ax-r{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--muted) 10%,transparent)}
 .ax-panel footer{display:flex;align-items:center;gap:10px;margin-top:16px}.ax-panel footer [data-save]{margin-left:auto;padding:9px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg,#fff);font-weight:600;cursor:pointer}.ax-msg{font-size:12px;color:var(--muted)}.ax-note{font-size:11px;color:var(--muted);margin:10px 0 0}
 @keyframes axfade{from{opacity:0}}
-.ax-flowgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:16px;align-items:start}@media(max-width:900px){.ax-flowgrid{grid-template-columns:1fr}}
-.ax-now{display:grid;gap:10px}.ax-now .tile.ax-dd{display:block;padding:0;min-height:0;align-items:stretch}.ax-now .ax-dd>summary .label{white-space:nowrap}.ax-now .ax-dd .card-body{width:100%;align-items:stretch}.ax-now .ax-dd .ax-soc{max-width:none}.ax-dd>summary{list-style:none;cursor:pointer;padding:14px 16px 12px;display:block;position:relative}.ax-dd>summary::-webkit-details-marker{display:none}
-.ax-dd .card-body{margin-top:4px}.ax-dd .big-value{font-size:30px}.ax-ddb{padding:0 16px 14px;position:relative;z-index:2}.ax-dd>summary{z-index:2}.ax-chev{position:absolute;right:12px;top:44px;width:22px;height:22px;display:grid;place-items:center;color:var(--muted);transition:transform .2s}.ax-chev svg{width:14px;height:14px;transform:rotate(90deg)}.ax-dd[open] .ax-chev{transform:rotate(180deg)}
-.ax-dd .ax-gear{top:10px;right:10px}.ax-dd .tile-art{top:6px;right:40px;width:96px;height:56px}
+.ax-flowgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:stretch}@media(max-width:900px){.ax-flowgrid{grid-template-columns:1fr}}
+.ax-nowcol{display:flex}.ax-now{flex:1;display:flex;flex-direction:column;border-radius:24px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised);overflow:hidden}
+.ax-row{border-bottom:1px solid color-mix(in srgb,var(--muted) 16%,transparent);flex:1;display:flex;flex-direction:column;justify-content:center}.ax-row:last-child{border-bottom:0}
+.ax-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:4px 10px;padding:14px 18px}.ax-row>summary::-webkit-details-marker{display:none}
+.ax-ri{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--axc,var(--muted)) 16%,transparent);color:var(--axc,var(--muted))}.ax-ri svg{width:16px;height:16px}
+.ax-rn{font-size:13px;font-weight:500;color:var(--muted)}.ax-rv{font-size:24px;font-weight:600;display:inline-flex;align-items:baseline;gap:3px;justify-self:end}.ax-rv small{font-size:11px;opacity:.6;font-weight:500}
+.ax-rh{grid-column:2/4;display:flex;flex-direction:column;gap:2px}.ax-rh .ax-chips{margin:2px 0 0}.ax-rh .ax-soc{margin:4px 0 2px}.ax-rh .ax-ribbon{margin:6px 0 0}.ax-rh .ax-ribbon i{height:10px}.ax-rh .ax-ticks{font-size:9.5px}
+.ax-row[open]>summary{background:color-mix(in srgb,var(--muted) 6%,transparent)}.ax-ddb{padding:4px 18px 12px 58px}.ax-rf{display:flex;justify-content:flex-end}.ax-rf .ax-gear{position:static;opacity:.7}
+.ax-row.active .ax-ri{background:var(--axc);color:#fff}.ax-row .ax-advice-line{margin-top:6px}
 .ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.ax-stat{position:relative;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);display:flex;flex-direction:column;gap:2px;overflow:hidden}.ax-stat small{font-size:11px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:600}.ax-stat em{font-style:normal;font-size:11px;color:var(--muted)}.ax-stat i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--good)}
 .ax-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ax-chip{font-size:11px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--muted)) 18%,transparent);color:var(--c,var(--ink))}
@@ -1227,10 +1232,10 @@ class AmpxHome extends HTMLElement {
     const kwh = v => v == null ? '—' : `${(Math.round(v * 10) / 10).toFixed(v >= 100 ? 0 : 1)} kWh`, $ = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
     const row = (k,v,tile = '') => v == null || v === false || (tile && !this.shown(tile,k)) ? '' : `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(String(v))}</b></div>`;
     const tile = (glyph,label,value,body,cls = '',artKey = '',gt = '') => {
-      // compact: headline + chips always visible, the detail rows fold away (state kept per tile)
+      // one row of the live panel: name + value on top, chips/bar under, details fold open
       const cut = body.indexOf('<div class="device-rows">'), head = cut < 0 ? body : body.slice(0,cut), more = cut < 0 ? '' : body.slice(cut);
       const open = (this._ddOpen || new Set()).has(gt) ? ' open' : '';
-      return `<details class="tile ax-tile ax-dd ax-${artKey} ${cls}" data-dd="${gt}"${open}><summary><span class="label">${icon(glyph)}${escapeHTML(label)}</span>${gt ? this.gear(gt) : ''}<div class="card-body"><span class="big-value ax-big">${value}</span>${head}</div><span class="ax-chev">${icon('arrow')}</span></summary>${more ? `<div class="ax-ddb">${more}</div>` : ''}${artKey ? drawing(artKey) : ''}</details>`;
+      return `<details class="ax-row ax-${artKey} ${cls}" data-dd="${gt}"${open}><summary><span class="ax-ri">${icon(glyph)}</span><span class="ax-rn">${escapeHTML(label)}</span><span class="ax-rv">${value}</span><div class="ax-rh">${head}</div></summary><div class="ax-ddb">${more}<div class="ax-rf">${gt ? this.gear(gt) : ''}</div></div></details>`;
     };
     const hhmm = ms => this.time(ms);
 
