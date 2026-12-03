@@ -30,7 +30,7 @@
   };
 
   /* ---- tiny SVG charts ---------------------------------------------------- */
-  const W = 480;
+  let W = 480; // drawing width = real pixel width of the chart, so text and heights stay true size
   function lineChart(series, { h = 200, min, max, xLabels = [], zero = false, step = false, fmt = v => v } = {}) {
     const all = series.flatMap(s => s.data.filter(v => v != null));
     if (!all.length) return `<p class="empty">No data for this period yet.</p>`;
@@ -59,20 +59,20 @@
     const lab = xLabels.map(([i, t]) => `<text x="${X(i)}" y="${h - 4}" class="ax" text-anchor="${i === 0 ? "start" : i >= len - 1 ? "end" : "middle"}">${esc(t)}</text>`).join("");
     return `<svg viewBox="0 0 ${W} ${h}" class="chart" role="img">${out}${lab}</svg>`;
   }
-  function bars(values, labels, { h = 120, color = "#8a8f98", hi = -1, hiColor = C.load, fmt = v => n(v, 1) } = {}) {
-    const max = Math.max(...values.map(v => v || 0), 0.1), bw = W / values.length;
+  function bars(values, labels, { h = 120, color = "#8a8f98", hi = -1, hiColor = C.load, fmt = v => n(v, 1), w = W } = {}) {
+    const max = Math.max(...values.map(v => v || 0), 0.1), bw = w / values.length;
     const body = values.map((v, i) => {
       const bh = ((v || 0) / max) * (h - 34), x = i * bw + bw * 0.3;
       return `<rect x="${x}" y="${h - 18 - bh}" width="${bw * 0.4}" height="${Math.max(bh, 1)}" rx="4" fill="${i === hi ? hiColor : color}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>
         <text x="${x + bw * 0.2}" y="${h - 4}" class="ax" text-anchor="middle">${esc(labels[i])}</text>`;
     }).join("");
-    return `<svg viewBox="0 0 ${W} ${h}" class="chart">${body}</svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" class="chart">${body}</svg>`;
   }
   function sankey(flows, totals) {
     const src = [["pv", "Solar", C.pv, totals.pv], ["battery", "Battery discharge", C.battery, totals.discharge], ["grid", "Grid import", C.grid, totals.import]];
     const dst = [["grid", "Grid export", C.grid, totals.export], ["load", "Load", C.load, totals.load], ["battery", "Battery charge", C.battery, totals.charge]];
     const sum = Math.max(src.reduce((a, s) => a + s[3], 0), dst.reduce((a, s) => a + s[3], 0), 0.01);
-    const H = 380, gap = 10, colW = 140, inner = H - gap * 2, scale = v => (v / sum) * inner;
+    const H = W < 420 ? 340 : 360, gap = 10, colW = W < 420 ? 120 : 150, inner = H - gap * 2, scale = v => (v / sum) * inner;
     const place = list => { let y = 0; return list.map(([k, name, col, v]) => { const hgt = Math.max(scale(v), 34); const r = { k, name, col, v, y, h: Math.max(hgt, 48), off: 0 }; y += r.h + gap; return r; }); };
     const L = place(src), R = place(dst);
     const fit = (arr) => { const tot = arr.at(-1).y + arr.at(-1).h; const f = H / tot; arr.forEach(r => { r.y *= f; r.h *= f; }); };
@@ -140,7 +140,7 @@
     overview() {
       const { week, last, day, year, over } = this.data || {};
       if (!week) return "";
-      const days = [...(last?.buckets || []), ...(week.buckets || [])].slice(-7);
+      const days = [...(last?.buckets || []), ...(week.buckets || [])].slice(-7), half = W >= 500 ? Math.round((W - 12) / 2) - 28 : W - 28;
       const lbl = days.map(b => String(Number(b.key.slice(8))));
       const tile = (title, v, unit, chart) => `<div class="tile"><div class="t-head">${esc(title)}<span>Today</span></div><div class="big">${v}<small> ${unit}</small></div>${chart}</div>`;
       const t = day?.total || {}, s = day?.series || [], soc = s.map(r => r.soc);
@@ -148,8 +148,8 @@
       const charging = s.map(r => (r.battery < 0 ? r.soc : null)), dis = s.map(r => (r.battery >= 0 ? r.soc : null));
       const pv = year?.total?.pv || 0, co2 = pv * 0.66, fuel = 0; // NSW grid ~0.66 kg CO2/kWh
       return `<div class="grid2">
-        ${tile("Daily production", n(t.pv), "kWh", bars(days.map(b => b.pv), lbl, { hi: lbl.length - 1, hiColor: C.load }))}
-        ${tile("Daily consumption", n(t.load), "kWh", bars(days.map(b => b.load), lbl, { hi: lbl.length - 1, hiColor: C.pv }))}
+        ${tile("Daily production", n(t.pv), "kWh", bars(days.map(b => b.pv), lbl, { hi: lbl.length - 1, hiColor: C.load, w: half }))}
+        ${tile("Daily consumption", n(t.load), "kWh", bars(days.map(b => b.load), lbl, { hi: lbl.length - 1, hiColor: C.pv, w: half }))}
       </div>
       <div class="tile"><div class="t-head">Battery SoC<span><i style="background:${C.soc}"></i>Charging <i style="background:${C.battery}"></i>Discharging</span></div>
         <div class="big">${n(nowSoc, 0)}<small> %</small></div>
@@ -239,11 +239,15 @@
 
     render() {
       if (!this.shadowRoot) return;
+      const inner = Math.min(this.clientWidth || 480, 960) - (this.config?.embedded ? 0 : 32);
+      W = Math.max(300, Math.round(inner));
+      this._w = this.clientWidth;
+      if (!this._ro && window.ResizeObserver) { this._ro = new ResizeObserver(() => { if (Math.abs((this.clientWidth || 0) - (this._w || 0)) > 40) this.render(); }); this._ro.observe(this); }
       const emb = this.config?.embedded, tabs = this.config?.view ? "" : `<div class="tabs">${VIEWS.map(([k, l]) => `<button data-view="${k}" class="${k === this.state.view ? "on" : ""}">${l}</button>`).join("")}</div>`;
       const body = this.err ? `<p class="empty">${esc(this.err)}</p>` : !this.data ? `<p class="empty">Loading…</p>` : this[this.state.view]();
       this.shadowRoot.innerHTML = `<style>
         :host{display:block;--bg:${emb ? "var(--surface,#1c1c1f)" : "var(--ha-card-background,var(--card-background-color,#1c1c1f))"};--fg:var(--ink,var(--primary-text-color,#f4f4f5));--mut:var(--muted,var(--secondary-text-color,#a1a1aa));--line:var(--line,rgba(127,127,127,.2));--acc:#3B82F6;color:var(--fg);font:14px/1.4 var(--font,system-ui,-apple-system,sans-serif)}
-        .wrap{${emb ? "" : "background:var(--bg);border-radius:16px;padding:16px;"}}
+        .wrap{max-width:960px;margin:0 auto;${emb ? "" : "background:var(--bg);border-radius:16px;padding:16px;"}}
         button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         .tabs,.pills{display:flex;gap:4px;background:rgba(127,127,127,.14);border-radius:999px;padding:4px;margin:0 0 12px}
         .tabs button,.pills button{flex:1;padding:7px 4px;border-radius:999px;color:var(--mut)}
@@ -252,9 +256,9 @@
         .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:12px}
         .tile{background:rgba(127,127,127,.1);border-radius:14px;padding:14px;margin-bottom:12px}.grid2 .tile{margin:0}
         .t-head{display:flex;justify-content:space-between;gap:8px;color:var(--mut);align-items:center}.t-head span{font-size:12px;display:flex;gap:6px;align-items:center}
-        .big{font-size:26px;font-weight:700;margin:4px 0}.big small{font-size:14px;font-weight:500;color:var(--mut)}.sub,.note{color:var(--mut);font-size:12px}
+        .big{font-size:22px;font-weight:700;margin:4px 0}.big small{font-size:14px;font-weight:500;color:var(--mut)}.sub,.note{color:var(--mut);font-size:12px}
         i{display:inline-block;width:10px;height:10px;border-radius:3px}
-        .chart{width:100%;height:auto;display:block}.grid{stroke:var(--line);stroke-dasharray:3 4}.zero{stroke:var(--mut);stroke-width:1}.ax{fill:var(--mut);font-size:14px}
+        .chart{width:100%;height:auto;display:block;max-width:100%}.grid{stroke:var(--line);stroke-dasharray:3 4}.zero{stroke:var(--mut);stroke-width:1}.ax{fill:var(--mut);font-size:14px}
         .sk-l{fill:#fff;font-size:14px}.sk-v{fill:#fff;font-size:17px;font-weight:700}
         h3{font-size:15px;margin:16px 0 8px}
         .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.leg{border:1px solid var(--line);border-radius:8px;padding:4px 10px;display:flex;gap:6px;align-items:center}.leg.off{opacity:.35}
