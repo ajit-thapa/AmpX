@@ -636,6 +636,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 `;
 
 const glyphs = {
+  wifi:'M2 9a15 15 0 0 1 20 0 M5 12.5a10.5 10.5 0 0 1 14 0 M8.5 16a5.5 5.5 0 0 1 7 0 M12 19.5h.01',
   calendar:'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5', check:'M4 7h2 M4 12h2 M4 17h2 M9 7h11 M9 12h11 M9 17h7',
   car:'M3 16v-3l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v3H3z M3 16v2h3v-2 M18 16v2h3v-2 M6.5 13h.01 M17.5 13h.01',
   home:'M3 11 12 3l9 8v9H3z M9 20v-6h6v6', rooms:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -800,7 +801,7 @@ const labels = {light:'Światła',switch:'Przełączniki',climate:'Termostaty i 
 const glyphFor = {light:'light',switch:'power',climate:'thermo',sensor:'sensor',binary_sensor:'sensor',weather:'weather',fan:'fan',lock:'door',cover:'door',camera:'shield',alarm_control_panel:'shield',automation:'bolt',event:'bell',input_boolean:'power',humidifier:'water',water_heater:'water',update:'arrow',button:'power',sun:'sun',scene:'spark'};
 const stateLabels = {unavailable:'Niedostępne',unknown:'Nieznany stan',on:'Wł.',off:'Wył.',heat:'Grzanie',cool:'Chłodzenie',heat_cool:'Grzanie i chłodzenie',auto:'Auto',idle:'Bezczynne',heating:'Grzeje',cooling:'Chłodzi',dry:'Osuszanie',fan_only:'Nawiew',open:'Otwarte',closed:'Zamknięte',locked:'Zamknięty',unlocked:'Odblokowany',disarmed:'Rozbrojony',armed_home:'Uzbrojony w domu',armed_away:'Uzbrojony poza domem',armed_night:'Tryb nocny',triggered:'Alarm',playing:'Odtwarzanie',paused:'Wstrzymane',home:'W domu',not_home:'Poza domem',cloudy:'Pochmurno',partlycloudy:'Częściowe zachmurzenie',rainy:'Deszcz',pouring:'Ulewa',sunny:'Słonecznie','clear-night':'Pogodna noc',snowy:'Śnieg',fog:'Mgła',windy:'Wietrznie',docked:'W stacji',cleaning:'Sprząta',returning:'Wraca',active:'Aktywne',finished:'Zakończone',standby:'Czuwanie',online:'Online',offline:'Offline',excellent:'Doskonała',good:'Dobra',moderate:'Umiarkowana',fair:'Umiarkowana',poor:'Słaba',very_poor:'Bardzo słaba',finish:'Zakończony',failed:'Błąd',running:'Pracuje',printing:'Drukuje',prepare:'Przygotowanie',pause:'Pauza',ready:'Gotowe',recording:'Nagrywa',streaming:'Na żywo'};
 const alarmShort = {disarmed:'Rozbrojony',armed_home:'W domu',armed_away:'Poza domem',armed_night:'Noc',armed_vacation:'Urlop',armed_custom_bypass:'Uzbrojony',arming:'Uzbrajanie',pending:'Oczekuje',triggered:'Alarm!'};
-const groups = {weather:{label:'Pogoda',glyph:'partly'}, solar:{label:'Energia słoneczna',glyph:'sun'}, calendar:{label:'Kalendarz',glyph:'calendar'}, todo:{label:'Do zrobienia',glyph:'check'}, lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
+const groups = {internet:{label:'Internet',glyph:'wifi'}, weather:{label:'Pogoda',glyph:'partly'}, solar:{label:'Energia słoneczna',glyph:'sun'}, calendar:{label:'Kalendarz',glyph:'calendar'}, todo:{label:'Do zrobienia',glyph:'check'}, lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
@@ -1086,6 +1087,10 @@ class AmpxHome extends HTMLElement {
         e('ev_kw','Charger power','sensor','charger.power',{dc:'power',unit:PW,re:/(charger|wall.?connector|evse|wallbox|zappi|easee|juice)/i}),e('ev_session','Session energy','sensor',null,{unit:KWH,re:/session|added/i}),
         e('grid_kw','Grid power','sensor','grid',{dc:'power',unit:PW,re:/grid/i,not:/(today|daily|total|energy)/i}),
         n('target','Target',80,'%'),n('ev_kwh','EV battery size',60,'kWh','ev.capacity'),n('charger_kw','Charger max',7,'kW','ev.charger_kw')],rows:['To target','Source','Cost','This session','Advice']},
+      internet:{title:'Internet',fields:[e('download','Download speed test','sensor',null,{dc:'data_rate',re:/(fast_com|speedtest|internet).*down/i,also:/fast_com/i}),e('ping','Ping','sensor',null,{unit:/^ms$/,re:/(starlink|speedtest|internet|wan).*(ping|latency)/i}),
+        e('drop','Packet loss / ping drop','sensor',null,{unit:/%/,re:/(drop|loss)/i}),e('online','Connected','binary_sensor',null,{dc:'connectivity',re:/(starlink|internet|wan|router|modem)/i}),
+        e('obstructed','Obstructed','binary_sensor',null,{re:/obstruct/i}),e('in_use','Live throughput (down)','sensor',null,{re:/(downlink|download).*(throughput|rate)/i}),e('power','Dish / router power','sensor',null,{dc:'power',re:/(starlink|router|dish)/i}),
+        n('good_mbps','Good download',100,'Mbps')],rows:['Ping','Packet loss','In use','Power']},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
         e('download','Internet download','sensor',null,{re:/(speedtest|internet|wan).*down/i}),e('ping','Internet ping','sensor',null,{re:/(speedtest|internet|wan).*ping/i}),
         n('good_solar_kwh','Good solar day',30,'kWh'),n('good_mbps','Good internet',100,'Mbps')],rows:['Batteries','Solar','Weather','Internet','Health'],rowsLabel:'Count in score'},
@@ -1193,6 +1198,22 @@ class AmpxHome extends HTMLElement {
     const body = `<span class="value">${a.temperature != null ? Math.round(a.temperature) : '—'}${escapeHTML(u)}</span><small>${icon(weatherGlyph[w.state] || 'weather')} ${escapeHTML(cond)} · ${a.humidity ?? '—'}% RH</small>
       <div class="ax-mrows">${rows.map(([k,v])=>`<span>${escapeHTML(k)} <b>${escapeHTML(v)}</b></span>`).join('')}</div><small>${escapeHTML(m.next)}</small>`;
     return this.card('weather', w.state === 'sunny' || w.state === 'clear-night', body, drawing(this.isNight() ? 'moon' : 'sun'), true, 'weather');
+  }
+  internetTile() {
+    const S = this._hass?.states || {}, c = this.tcfg('internet');
+    if (!S[c.download] && !S[c.online] && !S[c.ping]) return '';
+    const num = id => { const v = parseFloat(S[id]?.state); return isFinite(v) ? v : null; };
+    const dl = num(c.download), ping = num(c.ping), drop = num(c.drop), use = num(c.in_use), pw = num(c.power);
+    const offline = c.online && S[c.online]?.state === 'off', blocked = c.obstructed && S[c.obstructed]?.state === 'on';
+    const status = offline ? 'Offline' : blocked ? 'Obstructed' : 'Online';
+    const tested = S[c.download] ? this.time(Date.parse(S[c.download].last_updated)) : null;
+    const rows = [
+      ['Ping', ping != null ? `${Math.round(ping)} ms` : null], ['Packet loss', drop != null ? `${drop.toFixed(drop < 1 ? 1 : 0)}%` : null],
+      ['In use', use != null ? `${use.toFixed(use < 10 ? 1 : 0)} Mbps` : null], ['Power', pw != null ? `${Math.round(pw)} W` : null]
+    ].filter(r => r[1] != null && this.shown('internet', r[0]));
+    const body = `<span class="value" style="display:flex;align-items:baseline;gap:5px">${dl != null ? Math.round(dl) : '—'}<small style="font-size:.38em;opacity:.65">Mbps</small></span><small>${escapeHTML(status)}${tested ? ` · tested ${tested}` : ''}</small>
+      <div class="ax-mrows">${rows.map(([k, v]) => `<span>${escapeHTML(k)} <b>${escapeHTML(v)}</b></span>`).join('')}</div>`;
+    return this.card('internet', !offline && !blocked, body, '', false, 'internet');
   }
   agendaTiles() {
     const {events, todos, cals, lists} = this.ampxAgenda(), d = this._ampxData || {}, out = [];
@@ -1822,6 +1843,7 @@ class AmpxHome extends HTMLElement {
     // tiles for tabs turned off (Settings → Menu tabs, or hidden_tabs) stay off the home screen too
     return [
       this.weatherTile(),
+      this.internetTile(),
       ...this.agendaTiles(),
       this.tabVisible('rooms') && lights.length > 0 && this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       this.tabVisible('climate') && climateRow && this.card('climate',heating,this.climateBody(climateRow),'',false),
@@ -2038,8 +2060,11 @@ class AmpxHome extends HTMLElement {
       const t = Number(w.attrs.temperature), comfy = isFinite(t) ? clamp(1 - Math.max(0, Math.abs(t - 23) - 5) / 12) : 1;
       parts.push({k:'Weather', w:15, v:good * .7 + comfy * .3, t:`${T(weatherLabels[w.state] || w.state)}${isFinite(t) ? ` ${Math.round(t)}°` : ''}`});
     }
-    const dl = num(c.download), ping = num(c.ping);
-    if (on('Internet') && dl != null) parts.push({k:'Internet', w:15, v:clamp(dl / (c.good_mbps || 100)) * (ping != null && ping > 60 ? .7 : 1), t:`${Math.round(dl)} Mbps${ping != null ? ` · ${Math.round(ping)} ms` : ''}`});
+    const ic = this.tcfg('internet'), dl = num(ic.download ?? c.download), ping = num(ic.ping ?? c.ping), drop = num(ic.drop);
+    const offline = ic.online && S[ic.online]?.state === 'off', blocked = ic.obstructed && S[ic.obstructed]?.state === 'on';
+    if (on('Internet') && (dl != null || ic.online)) parts.push({k:'Internet', w:15,
+      v: offline ? 0 : clamp((dl ?? (ic.good_mbps || 100)) / (ic.good_mbps || 100)) * (ping != null && ping > 60 ? .7 : 1) * (drop != null && drop > 2 ? .6 : 1) * (blocked ? .6 : 1),
+      t: offline ? 'offline' : `${dl != null ? Math.round(dl) + ' Mbps' : 'online'}${ping != null ? ` · ${Math.round(ping)} ms` : ''}${blocked ? ' · obstructed' : ''}`});
     const ids = Object.keys(S).filter(id => /^(sensor|binary_sensor|switch|light|climate|camera)\./.test(id));
     const down = ids.filter(id => S[id].state === 'unavailable').length, issues = (this._ampxData?.health || []).length;
     if (on('Health') && ids.length) parts.push({k:'Health', w:20, v:clamp(1 - down / Math.max(ids.length * .08, 1)) * (issues ? Math.max(.3, 1 - issues * .25) : 1), t:`${down} offline${issues ? ` · ${issues} issue${issues > 1 ? 's' : ''}` : ''}`});
