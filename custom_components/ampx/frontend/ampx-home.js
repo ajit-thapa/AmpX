@@ -1349,8 +1349,8 @@ class AmpxHome extends HTMLElement {
   mount() {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Home</span></div>
-        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="energy">${T('Energia')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="f1" hidden>F1</button><button data-go="settings">${T('Ustawienia')}</button></nav>
-        <div class="top-right"><span class="connection" id="connection"></span><button class="theme" data-act="theme"></button></div>
+        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="energy">${T('Energia')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="f1" hidden>F1</button></nav>
+        <div class="top-right"><span class="connection" id="connection"></span><button class="theme ax-settings" data-go="settings" aria-label="${T('Ustawienia')}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
         <div class="orb-zone"><div class="orbit-halo" aria-hidden="true"></div><svg class="orbit" viewBox="0 0 360 360" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".65">
@@ -1943,8 +1943,8 @@ class AmpxHome extends HTMLElement {
     const online = Boolean(this._hass && this._hass.connected !== false);
     this.$('#connection').toggleAttribute('data-offline',!online);
     this.setHTML('#connection',`<span class="led"></span>${T(this.config?.demo ? 'Dane demonstracyjne' : online ? 'Połączono z HA' : 'Brak połączenia')}`);
-    this.setHTML('.theme',icon(this.theme === 'dark' ? 'sun' : 'moon'));
-    this.$('.theme').setAttribute('aria-label',T(this.theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'));
+    this.setHTML('[data-act=theme]',icon(this.theme === 'dark' ? 'sun' : 'moon'));
+    this.$('[data-act=theme]').setAttribute('aria-label',T(this.theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'));
     const tab = page === 'room' ? 'rooms' : page;
     this.shadowRoot.querySelectorAll('.nav [data-go]').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
     for (const section of ['home','rooms','room','climate','heating','weather','energy','security','bins','f1','settings']) this.$(`#${section}`).hidden = section !== page;
