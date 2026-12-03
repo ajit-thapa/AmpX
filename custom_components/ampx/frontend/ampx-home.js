@@ -1044,7 +1044,7 @@ class AmpxHome extends HTMLElement {
     const cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) - t.feed_in : null;
     const rows = [
       ['PV forecast',kwh(num(c.pv_forecast))],['Produced',kwh(num(c.pv_today))],
-      ['Battery',pct(num(c.ess_soc)),this.tcfg('neoess').name],['EV',pct(num(c.ev_soc)),this.tcfg('charge').name],
+      ['Battery',`${pct(num(c.ess_soc))}${(()=>{ const rt = o && o.energy && o.energy.battery_runtime; return !rt || !(rt.hours > 0) ? '' : rt.hours >= 48 ? ' · 2+ days' : ` · ${Math.floor(rt.hours)}h ${Math.round((rt.hours % 1) * 60)}m left`; })()}`,this.tcfg('neoess').name],['EV',pct(num(c.ev_soc)),this.tcfg('charge').name],
       ['Used',kwh(num(c.used_today))],['Cost',cost == null ? '—' : `${cost < 0 ? '-' : ''}$${Math.abs(cost).toFixed(2)}`],
     ];
     return `<div class="hoenx">${rows.filter(([k])=>this.shown('hoenx',k)).map(([k,v,lab])=>`<span><small>${escapeHTML(lab || k)}</small><b>${escapeHTML(v)}</b></span>`).join('')}</div>`;
@@ -1250,11 +1250,7 @@ class AmpxHome extends HTMLElement {
   ampxChips() {
     const d = this.ampx(); if (!d) return [];
     const out = [], e = d.energy || {}, rt = e.battery_runtime;
-    const bn = this.tcfg('neoess').name || 'Battery', soc = e.battery_soc;
-    if (soc != null) {
-      const left = !rt || !(rt.hours > 0) ? '' : rt.hours >= 48 ? ' · 2+ days left' : rt.hours >= 1 ? ` · ${Math.floor(rt.hours)}h ${Math.round((rt.hours % 1) * 60)}m left` : ` · ${Math.round(rt.hours * 60)}m left`;
-      out.push(['bolt', `${bn} ${Math.round(soc)}%${left}`]);
-    }
+
     if ((d.health || []).length) out.push(['shield', `${d.health.length} ${T(d.health.length === 1 ? 'sprawa w domu' : 'sprawy w domu')}`]);
     return out;
   }
@@ -1812,7 +1808,6 @@ class AmpxHome extends HTMLElement {
     const mainHeats = climateRow?.attrs.hvac_action === 'heating';
     const roomsCall = !mainHeats && climate.some(row=>row !== climateRow && (row.attrs.hvac_action === 'heating' || Number(row.attrs.valve_open_percent) > 0));
     if (this.tabVisible('climate') && temperature != null) chips.push(['thermo',`${format(temperature,unit)}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]);
-    if (power) chips.push(['bolt',power]);
     chips.push(...this.ampxChips());
     const f1c = this.f1Chip();
     if (f1c) chips.push(['flag',f1c]);
@@ -2114,7 +2109,7 @@ class AmpxHome extends HTMLElement {
     this.$('.headline').textContent = evt?.livePower ? s.power || T('Brak odczytu') : evt?.title || this.greeting();
     const status = evt?.text || (this._hass?.connected === false ? T('Brak połączenia z Home Assistantem') : '');
     const chips = s.chips.map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
-    this.setHTML('#summary',status ? escapeHTML(status) : chips || escapeHTML(s.brief));
+    this.setHTML('#summary',status ? escapeHTML(status) : chips || escapeHTML(s.vibe ? `${s.vibe.label} · ${s.vibe.why}` : s.brief));
     this.setHTML('#stage-weather',s.weather ? `${icon('weather')}${escapeHTML(s.weather)}` : '');
     if (evt) this.$('.date').textContent = evt.at ? `${T('Zdarzenie')} · ${this.time(evt.at)}` : T(evt.kind === 'energy' ? 'Energia · na żywo' : 'Stan domu');
     const progress = this.$('.signal-progress');
