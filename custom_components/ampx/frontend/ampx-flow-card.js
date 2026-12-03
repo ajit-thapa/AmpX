@@ -24,7 +24,7 @@
   };
   const COL = { solar: "#E9A23B", grid: "#8C93A0", imp: "#E0675A", exp: "#4FA36B", home: "#5B8DEF", batt: "#3FA77A", car: "#9B6BD6" };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const fmt = kw => (Math.abs(kw) >= 1 ? `${Math.abs(kw).toFixed(2)} kW` : `${Math.round(Math.abs(kw) * 1000)} W`);
+  const fmt = kw => (Math.abs(kw) >= 1 ? `${Math.abs(kw).toFixed(Math.abs(kw) >= 10 ? 0 : 1)} kW` : `${Math.round(Math.abs(kw) * 1000)} W`);
 
   class AmpxFlowCard extends HTMLElement {
     setConfig(config) {

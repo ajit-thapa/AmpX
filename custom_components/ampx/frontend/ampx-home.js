@@ -69,7 +69,9 @@ const AURA_CSS = `
 .ax-builder{max-width:520px}.ax-tabs{display:flex;gap:6px;margin:4px 0 8px}.ax-tabs button{flex:1;padding:8px;border-radius:12px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-tabs button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);font-weight:600}
 .ax-wl{display:grid;gap:6px}.ax-wi{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:12.5px}.ax-wi>label,.ax-wi>span{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.ax-wi svg{width:15px;height:15px}.ax-wi button{border:0;background:var(--convex);box-shadow:var(--raised-xs);border-radius:8px;min-width:28px;height:26px;color:inherit;font:inherit;font-size:12px;cursor:pointer}.ax-wi button:disabled{opacity:.3}
 .ax-f select{font:inherit;padding:7px 9px;border-radius:10px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit}.ax-f input[type=color]{width:48px;height:30px;padding:0;border:0;background:none}
-.ax-alerts .section-head{display:flex;align-items:center;justify-content:space-between}.ax-al-list{display:grid;gap:10px}.ax-al{display:flex;gap:12px;padding:13px 15px;border-radius:18px;background:var(--convex);box-shadow:var(--raised-sm);border-left:4px solid var(--ac)}.ax-al.warn{--ac:#E26D5A}.ax-al.info{--ac:#E9A23B}.ax-al-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}.ax-al-ic svg{width:18px;height:18px}.ax-al b{font-size:14px;font-weight:600}.ax-al p{margin:2px 0 0;font-size:12px;color:var(--muted)}.ax-al .ax-al-adv{color:var(--ink);display:flex;gap:6px;align-items:flex-start;margin-top:6px}.ax-al-adv svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--ac)}
+.ax-al{position:relative}.ax-al-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:17px;cursor:pointer;opacity:.6}.ax-al-x:hover{opacity:1;background:color-mix(in srgb,var(--muted) 14%,transparent)}.ax-al>div{padding-right:22px}
+.ax-al-sum{border-radius:18px;background:var(--convex);box-shadow:var(--raised-sm);padding:0}.ax-al-sum>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;min-width:0}.ax-al-sum>summary::-webkit-details-marker{display:none}.ax-al-sum b{font-size:14px;font-weight:600;flex:none}.ax-al-peek{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ax-al-dot{width:9px;height:9px;border-radius:50%;flex:none;background:#E9A23B}.ax-al-dot.warn{background:#E26D5A;box-shadow:0 0 0 4px color-mix(in srgb,#E26D5A 20%,transparent)}.ax-al-sum[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}.ax-al-sum .ax-al-list{padding:12px}.ax-al-sum .ax-al{box-shadow:none;background:var(--concave)}
+.section-head .ax-gear,.block-head .ax-gear,.ax-al-sum>summary .ax-gear{position:static;flex:none}.block-head>.count{margin-left:auto}.ax-alerts .section-head{display:flex;align-items:center;justify-content:space-between}.ax-al-list{display:grid;gap:10px}.ax-al{display:flex;gap:12px;padding:13px 15px;border-radius:18px;background:var(--convex);box-shadow:var(--raised-sm);border-left:4px solid var(--ac)}.ax-al.warn{--ac:#E26D5A}.ax-al.info{--ac:#E9A23B}.ax-al-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}.ax-al-ic svg{width:18px;height:18px}.ax-al b{font-size:14px;font-weight:600}.ax-al p{margin:2px 0 0;font-size:12px;color:var(--muted)}.ax-al .ax-al-adv{color:var(--ink);display:flex;gap:6px;align-items:flex-start;margin-top:6px}.ax-al-adv svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--ac)}
 .cv{display:grid;gap:16px}.cv-card{position:relative;padding:16px 18px;border-radius:22px;background:var(--convex);box-shadow:var(--raised-sm);min-width:0}.cv-card h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}.cv-card>p,.cv-h p{margin:2px 0 12px;font-size:11.5px;color:var(--muted)}
 .cv-hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:20px 22px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#1FA67A 14%,transparent),transparent 55%),var(--convex)}
 .cv-hero-l{display:flex;align-items:center;gap:18px;min-width:0}.cv-hero-l img{width:min(46%,260px);max-height:130px;object-fit:contain;filter:drop-shadow(0 12px 14px #0003)}.cv-carsvg{width:96px;height:96px;display:grid;place-items:center;border-radius:28px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted)}.cv-carsvg svg{width:46px;height:46px}
@@ -1082,7 +1084,7 @@ class AmpxHome extends HTMLElement {
     const dmd = o && o.energy && o.energy.demand, cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) + (dmd ? dmd.max_kw * dmd.rate / 100 : 0) - t.feed_in : null;
     const rows = [
       ['PV forecast',kwh(num(c.pv_forecast))],['Produced',kwh(num(c.pv_today))],
-      ['Battery',`${pct(num(c.ess_soc))}${(()=>{ const rt = o && o.energy && o.energy.battery_runtime; return !rt || !(rt.hours > 0) ? '' : rt.hours >= 48 ? ' · 2+ days' : ` · ${Math.floor(rt.hours)}h ${Math.round((rt.hours % 1) * 60)}m left`; })()}`,this.tcfg('neoess').name],['EV',pct(num(c.ev_soc)),this.tcfg('charge').name],
+      ['Battery',`${num(c.ess_soc) == null ? '' : pct(num(c.ess_soc))}${(()=>{ const rt = o && o.energy && o.energy.battery_runtime; return !rt || !(rt.hours > 0) ? '' : (num(c.ess_soc) == null ? '' : ' · ') + (rt.hours >= 48 ? '2+ days' : `${Math.floor(rt.hours)}h ${Math.round((rt.hours % 1) * 60)}m left`); })() || '—'}`,this.tcfg('neoess').name],['EV',pct(num(c.ev_soc)),this.tcfg('charge').name],
       ['Used',kwh(num(c.used_today))],['Cost',cost == null ? '—' : `${cost < 0 ? '-' : ''}$${Math.abs(cost).toFixed(2)}`],
     ];
     return `<div class="hoenx">${rows.filter(([k])=>this.shown('hoenx',k)).map(([k,v,lab])=>`<span><small>${escapeHTML(lab || k)}</small><b>${escapeHTML(v)}</b></span>`).join('')}</div>`;
@@ -1197,7 +1199,7 @@ class AmpxHome extends HTMLElement {
     return {...def,...legacy,...((this.uiPrefs || {})[tile] || {})};
   }
   shown(tile,row) { return !(((this.uiPrefs || {})[tile] || {}).hide || []).includes(row); }
-  gear(tile) { return `<button class="ax-gear" data-gear="${tile}" aria-label="Settings">${icon('settings')}</button>`; }
+  gear(tile) { return `<button class="ax-gear" data-gear="${tile}" aria-label="${escapeHTML((this.tileSchema()[tile] || {}).title || tile)} settings">${icon('settings')}</button>`; }
   openSettings(tile) {
     const sc = this.tileSchema()[tile]; if (!sc) return;
     const saved = (this.uiPrefs || {})[tile]; if (this.uiPrefs) this.uiPrefs[tile] = undefined;
@@ -1679,15 +1681,19 @@ class AmpxHome extends HTMLElement {
     ].filter(Boolean).join('');
     return `<div class="ax-solar-card"><div class="ax-solar-top"><div><span class="ax-live-k">${T('Teraz')}</span><b class="ax-live-v">${format(Math.round(live * 100) / 100,'kW')}</b></div><span class="ax-verdict">${escapeHTML(verdict)}</span></div>${chart}<div class="ax-stats">${stats}</div></div>`;
   }
-  ampxAlerts(d) {
-    const list = d.alerts || [];
+  ampxAlerts(d,compact = false) {
+    let snoozed = {}; try { snoozed = JSON.parse(localStorage.getItem('aura-alert-snooze') || '{}'); } catch (e) { snoozed = {}; }
+    const now = Date.now(), list = (d.alerts || []).filter(a => !(snoozed[a.id] > now));
     if (!list.length) return '';
     const glyph = id => id === 'soc_ev' ? 'car' : id === 'soc_devices' ? 'sensor' : id.startsWith('grid') ? 'power' : 'bolt';
-    return `<section class="section ax-alerts"><div class="section-head"><h2>Alerts</h2>${this.gear('alerts')}</div><div class="ax-al-list">${list.map(a => `<article class="ax-al ${a.level}"><span class="ax-al-ic">${icon(glyph(a.id))}</span><div><b>${escapeHTML(a.title)}</b><p>${escapeHTML(a.text)}</p><p class="ax-al-adv">${icon('spark')}${escapeHTML(a.advice)}</p></div></article>`).join('')}</div></section>`;
+    const card = a => `<article class="ax-al ${a.level}"><span class="ax-al-ic">${icon(glyph(a.id))}</span><div><b>${escapeHTML(a.title)}</b><p>${escapeHTML(a.text)}</p><p class="ax-al-adv">${icon('spark')}${escapeHTML(a.advice)}</p></div><button class="ax-al-x" data-act="snooze" data-id="${escapeHTML(a.id)}" aria-label="Hide for 4 hours" title="Hide for 4 hours">×</button></article>`;
+    const warn = list.filter(a => a.level === 'warn').length;
+    if (compact) return `<section class="section ax-alerts"><details class="ax-al-sum"${this._alOpen ? ' open' : ''}><summary><span class="ax-al-dot ${warn ? 'warn' : 'info'}"></span><b>${list.length} alert${list.length > 1 ? 's' : ''}</b><span class="ax-al-peek">${escapeHTML(list.map(a => a.title).join(' · '))}</span>${this.gear('alerts')}</summary><div class="ax-al-list">${list.map(card).join('')}</div></details></section>`;
+    return `<section class="section ax-alerts"><div class="section-head"><h2>Alerts</h2>${this.gear('alerts')}</div><div class="ax-al-list">${list.map(card).join('')}</div></section>`;
   }
   ampxHome() {
     const d = this.ampx(); if (!d) return '';
-    const advice = this.ampxAdvice(d), al = this.ampxAlerts(d);
+    const advice = this.ampxAdvice(d), al = this.ampxAlerts(d,true);
     return al + (advice ? `<section class="section ax-advice-sec">${advice}</section>` : '');
   }
 
@@ -3145,6 +3151,7 @@ class AmpxHome extends HTMLElement {
   click(ev) {
     const g = ev.target.closest('[data-gear]');
     if (g) { ev.stopPropagation(); ev.preventDefault(); this.openSettings(g.dataset.gear); return; }
+    const sum = ev.target.closest('.ax-al-sum > summary'); if (sum) { this._alOpen = !sum.parentElement.open; return; }
     const button = ev.target.closest('button') || this.hitDuringEnter(ev);
     if (!button) {
       const card = ev.target.closest('[data-card]');
@@ -3157,6 +3164,7 @@ class AmpxHome extends HTMLElement {
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
     if (act === 'builder') { this.openBuilder(); return; }
+    if (act === 'snooze') { try { const m = JSON.parse(localStorage.getItem('aura-alert-snooze') || '{}'); m[button.dataset.id] = Date.now() + 4 * 3600e3; localStorage.setItem('aura-alert-snooze', JSON.stringify(m)); } catch (e) { /* storage blocked: hide until reload */ this._snoozeMem = {...(this._snoozeMem || {}), [button.dataset.id]: 1}; button.closest('.ax-al')?.remove(); } this.invalidate?.(); this.render(); return; }
     if (act === 'theme' || act === 'theme-mode') {
       this.themeMode = act === 'theme' ? (this.theme === 'dark' ? 'light' : 'dark') : button.dataset.mode;
       try { localStorage.setItem('ampx-home:theme',this.themeMode); } catch {}
