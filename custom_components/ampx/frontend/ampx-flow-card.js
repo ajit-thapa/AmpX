@@ -51,7 +51,7 @@
         const d = await this._hass.callWS({ type: "ampx/overview" });
         const s = d.studio || {}, p = d.profile || {};
         this._map = { pv: s.pv, grid: s.grid, battery: s.battery, load: p.load, soc: s.soc, ev_soc: s.ev_soc,
-          ev_power: s.ev && !/placeholder/.test(s.ev) ? s.ev : (p.charger || {}).energy,
+          ev_power: [s.ev, (p.charger || {}).power].find(id => id && !/placeholder/.test(id)) || null, // power only, never the kWh counter
           grid_invert: !!s.grid_invert, battery_invert: !!s.battery_invert,
           names: p.names || {}, pv_today: (p.day || {}).pv, solar_fc: (p.solar || {}).today,
           battery_kwh: (p.battery || {}).capacity, ev_kwh: (p.ev || {}).capacity };
@@ -69,6 +69,7 @@
       let v = parseFloat(st.state);
       if (!Number.isFinite(v)) return null;
       const u = String(st.attributes.unit_of_measurement || "kW");
+      if (/h$/i.test(u)) return null; // energy counter, not power
       if (u === "W") v /= 1000; else if (u === "MW") v *= 1000;
       return inv ? -v : v;
     }
@@ -228,7 +229,8 @@ ha-card{container-type:inline-size}
       slot.className = "block";
       slot.innerHTML = `<div class="block-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>Energy flow</h2><span class="count">live</span></div>`;
       const card = document.createElement("ampx-flow-card");
-      card.setConfig({ ...(flow && typeof flow === "object" ? flow : {}), embedded: true, ...(aura.localName === "ampx-home" ? { side: false, slot: true } : {}) });
+      const evkw = typeof aura.tcfg === "function" ? (aura.tcfg("charge") || {}).ev_kw : null;
+      card.setConfig({ ...(evkw ? { ev_power: evkw } : {}), ...(flow && typeof flow === "object" ? flow : {}), embedded: true, ...(aura.localName === "ampx-home" ? { side: false, slot: true } : {}) });
       slot.appendChild(card);
       body.parentNode.insertBefore(slot, body);
     }
