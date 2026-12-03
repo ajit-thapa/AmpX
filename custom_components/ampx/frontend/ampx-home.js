@@ -65,6 +65,11 @@ const AURA_CSS = `
 .ax-row.active .ax-ri{background:var(--axc);color:#fff}.ax-row .ax-advice-line{margin-top:6px}
 .ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-binchip{gap:4px}.ax-bin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--b);color:#fff;margin-left:2px}.ax-bin svg{width:14px;height:14px;stroke:#fff}
+.ax-cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.ax-cw{padding:14px 16px;border-radius:20px;background:var(--convex);box-shadow:var(--raised-sm);display:flex;flex-direction:column;gap:6px;min-width:0}.ax-cw>svg{width:20px;height:20px;color:var(--muted)}.ax-cw-t{font-size:12px;color:var(--muted)}.ax-cw-v{font-size:26px;font-weight:600;letter-spacing:-.03em}.ax-cw .cv-ring{align-self:center;margin:4px 0}.ax-cw-l{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid color-mix(in srgb,var(--muted) 15%,transparent);padding-top:5px}.ax-cw-l span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-builder{max-width:520px}.ax-tabs{display:flex;gap:6px;margin:4px 0 8px}.ax-tabs button{flex:1;padding:8px;border-radius:12px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-tabs button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);font-weight:600}
+.ax-wl{display:grid;gap:6px}.ax-wi{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:12.5px}.ax-wi>label,.ax-wi>span{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.ax-wi svg{width:15px;height:15px}.ax-wi button{border:0;background:var(--convex);box-shadow:var(--raised-xs);border-radius:8px;min-width:28px;height:26px;color:inherit;font:inherit;font-size:12px;cursor:pointer}.ax-wi button:disabled{opacity:.3}
+.ax-f select{font:inherit;padding:7px 9px;border-radius:10px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit}.ax-f input[type=color]{width:48px;height:30px;padding:0;border:0;background:none}
+.ax-alerts .section-head{display:flex;align-items:center;justify-content:space-between}.ax-al-list{display:grid;gap:10px}.ax-al{display:flex;gap:12px;padding:13px 15px;border-radius:18px;background:var(--convex);box-shadow:var(--raised-sm);border-left:4px solid var(--ac)}.ax-al.warn{--ac:#E26D5A}.ax-al.info{--ac:#E9A23B}.ax-al-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}.ax-al-ic svg{width:18px;height:18px}.ax-al b{font-size:14px;font-weight:600}.ax-al p{margin:2px 0 0;font-size:12px;color:var(--muted)}.ax-al .ax-al-adv{color:var(--ink);display:flex;gap:6px;align-items:flex-start;margin-top:6px}.ax-al-adv svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--ac)}
 .cv{display:grid;gap:16px}.cv-card{position:relative;padding:16px 18px;border-radius:22px;background:var(--convex);box-shadow:var(--raised-sm);min-width:0}.cv-card h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}.cv-card>p,.cv-h p{margin:2px 0 12px;font-size:11.5px;color:var(--muted)}
 .cv-hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:20px 22px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#1FA67A 14%,transparent),transparent 55%),var(--convex)}
 .cv-hero-l{display:flex;align-items:center;gap:18px;min-width:0}.cv-hero-l img{width:min(46%,260px);max-height:130px;object-fit:contain;filter:drop-shadow(0 12px 14px #0003)}.cv-carsvg{width:96px;height:96px;display:grid;place-items:center;border-radius:28px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted)}.cv-carsvg svg{width:46px;height:46px}
@@ -79,7 +84,7 @@ const AURA_CSS = `
 .cv-bars{display:grid;gap:12px}.cv-bars>div{display:grid;grid-template-columns:70px 1fr 54px;gap:10px;align-items:center;font-size:12px}.cv-bars b{text-align:right;font-weight:600}.cv-bt{height:14px;border-radius:99px;background:var(--concave);box-shadow:var(--sunken-sm);overflow:hidden}.cv-bt i{display:block;height:100%;border-radius:99px}
 .cv-save{display:flex;align-items:center;gap:8px;margin-top:16px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#1FA67A 12%,transparent);color:#1FA67A;font-size:12px}.cv-save svg{width:16px;height:16px}.cv-save b{font-weight:700}
 .cv-donut-row{display:flex;align-items:center;gap:16px}.cv-legend{display:grid;gap:12px}.cv-legend div{display:grid;grid-template-columns:10px 1fr;column-gap:8px}.cv-legend i{width:10px;height:10px;border-radius:3px;margin-top:4px;grid-row:span 2}.cv-legend b{font-size:15px;font-weight:600}.cv-legend span{font-size:11px;color:var(--muted)}
-.cv-gauge{width:100%;max-width:240px;display:block;margin:0 auto}.cv-gauge .gv{font-size:28px;font-weight:600;fill:var(--ink);letter-spacing:-.03em}.cv-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cv-mini div{padding:8px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);text-align:center}.cv-mini span{display:block;font-size:10px;color:var(--muted)}.cv-mini b{font-size:13px;font-weight:600}
+.cv-foot{margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.4}.cv-gauge{width:100%;max-width:240px;display:block;margin:0 auto}.cv-gauge .gv{font-size:28px;font-weight:600;fill:var(--ink);letter-spacing:-.03em}.cv-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cv-mini div{padding:8px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);text-align:center}.cv-mini span{display:block;font-size:10px;color:var(--muted)}.cv-mini b{font-size:13px;font-weight:600}
 .cv-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:14px}.cv-ins>div{display:flex;align-items:center;gap:10px}.cv-ins p{margin:0;font-size:12.5px;line-height:1.35}.cv-ic{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}.cv-ic svg{width:17px;height:17px}
 @media(max-width:560px){.cv-hero{grid-template-columns:1fr}.cv-hero-r{justify-self:center}.cv-hero-l img{width:44%}}
 .car-dash{display:grid;gap:14px}.car-hero{padding:18px 20px;border-radius:18px;background:#16283A;color:#fff}.car-hero h2{margin:0;font-size:clamp(19px,2.4vw,26px);font-weight:600;letter-spacing:-.02em}.car-hero p{margin:6px 0 0;font-size:12px;opacity:.7}
@@ -1141,6 +1146,15 @@ class AmpxHome extends HTMLElement {
       car:{title:'Car',fields:[e('odometer','Odometer','sensor',null,{dc:'distance',re:/odometer|mileage/i,not:/service/i}),e('soc','Battery level','sensor','ev.soc',{unit:/%/,re:/(car|ev_|vehicle|tesla|byd|sealion|sl7|model_).*(batt|soc|level)/i}),
         e('range','Range (car estimate)','sensor',null,{dc:'distance',re:/range|endurance/i}),e('charger_energy','Home charger energy (lifetime kWh)','sensor','charger.energy',{dc:'energy',re:/(charger|wall.?connector|evse|wallbox).*energy/i,not:/session/i}),
         n('l_per_100','Petrol car to compare (L/100 km)',7,'L/100km'),n('fuel_price','Petrol price',1.8,'$/L'),n('public_spend','Public charging spent (not measured)',0,'$'),n('days','Period',365,'days')],rows:['Costs','Monthly','Efficiency']},
+      flow:{title:'Energy flow',fields:[e('pv','Solar power','sensor','solar.power',{dc:'power',unit:PW,re:/(pv|solar)/i,not:/(forecast|today|total)/i}),
+        e('grid','Grid power (+ import)','sensor','grid',{dc:'power',unit:PW,re:/grid/i,not:/(today|daily|total|energy)/i}),
+        e('battery','Battery power','sensor','battery.power',{dc:'power',unit:PW,re:/batt/i}),e('load','House power','sensor','load',{dc:'power',unit:PW,re:/(house|home|load|consum)/i,not:/(today|daily|total)/i}),
+        e('ev_power','EV charger power','sensor',null,{dc:'power',unit:PW,re:/(charger|wall.?connector|evse|wallbox|zappi|easee|juice)/i}),
+        e('soc','Home battery SoC','sensor','battery.soc',bsoc),e('ev_soc','EV SoC','sensor','ev.soc',evsoc),
+        n('grid_invert','Flip grid sign (1 = export is positive)',0,''),n('battery_invert','Flip battery sign (1 = charging is negative)',1,'')]},
+      alerts:{title:'Energy alerts',fields:[n('soc_low','Alert when any SoC is below',30,'%'),n('ev_target','EV charge target for advice',80,'%'),
+        n('import_kw','Grid import outside the cheap window above',0.3,'kW'),n('export_kw','Feed-in outside the cheap window above',0.3,'kW'),
+        n('export_ok_c','Feed-in is fine at or above',20,'c/kWh'),n('push','Phone push for warnings (1 on, 0 off)',1,'')],rows:['Home battery low','EV low','Grid import','Cheap feed-in','Device batteries'],rowsLabel:'Alert on'},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
         e('download','Internet download','sensor',null,{re:/(speedtest|internet|wan).*down/i}),e('ping','Internet ping','sensor',null,{re:/(speedtest|internet|wan).*ping/i}),
         n('good_solar_kwh','Good solar day',30,'kWh'),n('good_mbps','Good internet',100,'Mbps')],rows:['Batteries','Solar','Weather','Internet','Health'],rowsLabel:'Count in score'},
@@ -1220,6 +1234,132 @@ class AmpxHome extends HTMLElement {
     };
     this.root.appendChild(sheet);
     sheet.querySelector('input')?.focus();
+  }
+  /* ---- Widget builder: hide / reorder any section on Home, Energy and the car tab, plus custom entity widgets ---- */
+  layoutItems(page) {
+    const root = this.$(`#${page}`); if (!root) return [];
+    const sel = {home:':scope > .section, :scope > #ax-advice, :scope .overview > *', energy:'#ampx-flow-slot, #energy-body > *', car:'#car-body .cv > *, #car-body .cv-grid3 > *'}[page];
+    if (!sel) return [];
+    const els = [...root.querySelectorAll(sel)].filter(el => !el.matches('.cv-grid3, #ax-now-fallback, .ax-custom-wrap') && !el.closest('.ax-custom-wrap'));
+    return els.map(el => {
+      const h = el.querySelector('h2, h3, .label, .ax-name, b');
+      let name = (h?.textContent || el.id || '').replace(/\s+/g,' ').trim().slice(0,40);
+      if (el.matches('.cv-hero')) name = 'Car status'; else if (el.matches('.cv-kpis')) name = 'Headline numbers'; else if (el.matches('.cv-ins')) name = 'Insights'; else if (el.id === 'ax-advice') name = 'Advice';
+      const key = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || null;
+      return key && {el, key, name};
+    }).filter(Boolean);
+  }
+  applyLayout(page) {
+    if (!['home','energy','car'].includes(page)) return;
+    const L = ((this.uiPrefs || {}).layout || {})[page] || {}, hide = L.hide || [], order = L.order || [];
+    const items = this.layoutItems(page);
+    items.forEach(({el,key}) => { el.style.display = hide.includes(key) ? 'none' : ''; });
+    if (order.length) {
+      const byParent = new Map();
+      items.forEach(it => { const p = it.el.parentNode; if (!byParent.has(p)) byParent.set(p,[]); byParent.get(p).push(it); });
+      byParent.forEach((list,parent) => {
+        const rank = k => { const i = order.indexOf(k); return i < 0 ? 999 : i; };
+        const sorted = [...list].sort((a,b) => rank(a.key) - rank(b.key));
+        if (sorted.every((it,i) => it === list[i])) return;
+        const anchor = list[list.length - 1].el.nextSibling;
+        sorted.forEach(it => parent.insertBefore(it.el, anchor));
+      });
+    }
+    this.renderCustom(page);
+  }
+  renderCustom(page) {
+    const root = this.$(`#${page}`); if (!root) return;
+    const list = (((this.uiPrefs || {}).custom || {}).list || []).filter(w => w.page === page), S = this._hass?.states || {};
+    let wrap = root.querySelector(':scope > .ax-custom-wrap');
+    if (!list.length) { wrap?.remove(); return; }
+    if (!wrap) { wrap = document.createElement('section'); wrap.className = 'section ax-custom-wrap'; root.appendChild(wrap); }
+    const fmt = id => { const st = S[id]; if (!st) return ['—','not found']; const u = st.attributes.unit_of_measurement; const v = parseFloat(st.state); return [isFinite(v) && st.state.trim() !== '' && !/[a-z]/i.test(st.state.replace(/e[+-]?\d+$/i,'')) ? `${Math.round(v * 100) / 100}${u ? ' ' + u : ''}` : st.state, st.attributes.friendly_name || id]; };
+    const html = `<div class="section-head"><h2>My widgets</h2></div><div class="ax-cw-grid">${list.map(w => {
+      const ents = (w.entities || []).filter(Boolean), [v] = fmt(ents[0]), pct = parseFloat(S[ents[0]]?.state);
+      const big = w.style === 'gauge' && isFinite(pct) ? `<div class="cv-ring" style="--p:${Math.max(0,Math.min(100,pct))};--c:${w.color || '#1FA67A'};width:92px;height:92px"><div><b style="font-size:20px">${escapeHTML(v)}</b></div></div>` : `<b class="ax-cw-v" style="color:${w.color || 'var(--ink)'}">${escapeHTML(v)}</b>`;
+      return `<article class="ax-cw">${icon(w.icon || 'sensor')}<span class="ax-cw-t">${escapeHTML(w.title || fmt(ents[0])[1])}</span>${big}${ents.slice(1).map(id => { const [vv,nn] = fmt(id); return `<div class="ax-cw-l"><span>${escapeHTML(nn)}</span><b>${escapeHTML(vv)}</b></div>`; }).join('')}</article>`; }).join('')}</div>`;
+    if (wrap.__h !== html) { wrap.innerHTML = html; wrap.__h = html; }
+  }
+  async saveUi(tile, settings) {
+    const r = await this._hass.callWS({type:'ampx/ui_set', tile, settings});
+    this.uiPrefs = r.ui || {};
+  }
+  openBuilder() {
+    const pageNow = ['home','energy','car'].includes(this.ui.page) ? this.ui.page : 'home';
+    const names = {home:'Home', energy:'Energy', car:this.tcfg('charge').name || 'Car'};
+    const glyphOpts = ['sensor','bolt','power','spark','car','home','sun','water','thermo','wifi','fan','light','shield','bin','clock','calendar','weather'];
+    const S = this._hass?.states || {};
+    const sheet = document.createElement('div'); sheet.className = 'ax-sheet';
+    const allIds = Object.keys(S).sort();
+    let page = pageNow, editing = null;
+    const draw = () => {
+      if (this.ui.page !== page) { /* list items come from the rendered page */ }
+      const L = ((this.uiPrefs || {}).layout || {})[page] || {}, hide = L.hide || [];
+      let items = this.ui.page === page ? this.layoutItems(page).map(({key,name}) => ({key,name})) : (L.known || []);
+      const order = L.order || [], rank = k => { const i = order.indexOf(k); return i < 0 ? 999 : i; };
+      items = [...items].sort((a,b) => rank(a.key) - rank(b.key));
+      const custom = (((this.uiPrefs || {}).custom || {}).list || []);
+      const mine = custom.filter(w => w.page === page);
+      const w = editing || {page, title:'', entities:[''], icon:'sensor', style:'stat', color:''};
+      sheet.innerHTML = `<div class="ax-panel ax-builder" role="dialog" aria-label="Widget builder"><header><b>${icon('rooms')} Widgets</b><button data-x aria-label="Close">×</button></header>
+        <div class="ax-tabs">${Object.entries(names).map(([k,n]) => `<button data-pg="${k}" aria-pressed="${k === page}">${escapeHTML(n)}</button>`).join('')}</div>
+        <h4>On this page</h4>${items.length ? `<div class="ax-wl">${items.map((it,i) => `<div class="ax-wi" data-key="${escapeHTML(it.key)}"><label><input type="checkbox" data-show ${hide.includes(it.key) ? '' : 'checked'}><span>${escapeHTML(it.name)}</span></label><button data-up ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button data-down ${i < items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button></div>`).join('')}</div>` : `<p class="ax-note">Open the ${escapeHTML(names[page])} tab once to list its sections here.</p>`}
+        <h4>My widgets</h4>${mine.length ? `<div class="ax-wl">${mine.map(m => `<div class="ax-wi" data-id="${escapeHTML(m.id)}"><span>${icon(m.icon || 'sensor')} ${escapeHTML(m.title || m.entities[0])}</span><button data-edit>Edit</button><button data-del aria-label="Remove">✕</button></div>`).join('')}</div>` : '<p class="ax-note">None yet.</p>'}
+        <h4>${editing ? 'Edit widget' : 'Add a widget'}</h4>
+        <datalist id="axl-all">${allIds.map(id => `<option value="${id}">${escapeHTML(S[id].attributes.friendly_name || '')}</option>`).join('')}</datalist>
+        <div class="ax-fields">
+          <label class="ax-f"><span>Title</span><input data-w="title" value="${escapeHTML(w.title || '')}" placeholder="from the first entity"></label>
+          ${[0,1,2,3].map(i => `<label class="ax-f"><span>${i ? `Extra line ${i}` : 'Main entity'}</span><input data-w="e${i}" list="axl-all" spellcheck="false" value="${escapeHTML((w.entities || [])[i] || '')}"></label>`).join('')}
+          <label class="ax-f"><span>Style</span><select data-w="style"><option value="stat"${w.style === 'stat' ? ' selected' : ''}>Number</option><option value="gauge"${w.style === 'gauge' ? ' selected' : ''}>Ring (0–100%)</option></select></label>
+          <label class="ax-f"><span>Icon</span><select data-w="icon">${glyphOpts.map(g => `<option${g === w.icon ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
+          <label class="ax-f"><span>Colour</span><input data-w="color" type="color" value="${w.color || '#1FA67A'}"></label>
+        </div>
+        <footer>${editing ? '<button data-cancel class="quiet">Cancel</button>' : '<button data-resetpg class="quiet">Reset page</button>'}<span class="ax-msg"></span><button data-add>${editing ? 'Save widget' : 'Add widget'}</button></footer>
+        <p class="ax-note">Saved in AmpX — applies on every screen. Entity settings for each section are under its own gear.</p></div>`;
+    };
+    const msg = t => { const m = sheet.querySelector('.ax-msg'); if (m) m.textContent = t; };
+    const commitLayout = async mutate => {
+      const all = {...((this.uiPrefs || {}).layout || {})}, L = {hide:[], order:[], ...(all[page] || {})};
+      mutate(L); L.known = this.ui.page === page ? this.layoutItems(page).map(({key,name}) => ({key,name})) : (L.known || []);
+      all[page] = L;
+      try { await this.saveUi('layout', all); this.applyLayout(this.ui.page); draw(); } catch (e) { msg(e?.message || 'Could not save (admin only)'); }
+    };
+    sheet.addEventListener('click', async ev => {
+      const t = ev.target;
+      if (t === sheet || t.closest('[data-x]')) { sheet.remove(); this.render(); return; }
+      const pg = t.closest('[data-pg]'); if (pg) { page = pg.dataset.pg; editing = null; draw(); return; }
+      const wi = t.closest('.ax-wi');
+      if (wi && wi.dataset.key && (t.closest('[data-up]') || t.closest('[data-down]'))) {
+        const keys = [...sheet.querySelectorAll('.ax-wi[data-key]')].map(x => x.dataset.key), i = keys.indexOf(wi.dataset.key), j = t.closest('[data-up]') ? i - 1 : i + 1;
+        [keys[i], keys[j]] = [keys[j], keys[i]];
+        return commitLayout(L => { L.order = keys; });
+      }
+      if (wi && wi.dataset.id) {
+        const custom = [...(((this.uiPrefs || {}).custom || {}).list || [])], idx = custom.findIndex(c => c.id === wi.dataset.id);
+        if (t.closest('[data-del]')) { custom.splice(idx,1); try { await this.saveUi('custom', {list:custom}); } catch (e) { return msg(e?.message || 'Could not save'); } this.applyLayout(this.ui.page); draw(); return; }
+        if (t.closest('[data-edit]')) { editing = {...custom[idx]}; draw(); return; }
+      }
+      if (t.closest('[data-cancel]')) { editing = null; draw(); return; }
+      if (t.closest('[data-resetpg]')) return commitLayout(L => { L.order = []; L.hide = []; });
+      if (t.closest('[data-add]')) {
+        const v = k => sheet.querySelector(`[data-w=${k}]`)?.value.trim() || '';
+        const entities = [0,1,2,3].map(i => v('e' + i)).filter(Boolean);
+        if (!entities.length) return msg('Pick a main entity');
+        if (!S[entities[0]]) return msg(`${entities[0]} not found`);
+        const custom = [...(((this.uiPrefs || {}).custom || {}).list || [])];
+        const item = {id: editing?.id || Math.random().toString(36).slice(2,9), page, title:v('title'), entities, style:v('style'), icon:v('icon'), color:v('color')};
+        const idx = custom.findIndex(c => c.id === item.id); if (idx >= 0) custom[idx] = item; else custom.push(item);
+        try { await this.saveUi('custom', {list:custom}); } catch (e) { return msg(e?.message || 'Could not save (admin only)'); }
+        editing = null; this.applyLayout(this.ui.page); draw();
+      }
+    });
+    sheet.addEventListener('change', ev => {
+      const cb = ev.target.closest('[data-show]'); if (!cb) return;
+      const key = cb.closest('.ax-wi').dataset.key;
+      commitLayout(L => { L.hide = (L.hide || []).filter(k => k !== key); if (!cb.checked) L.hide.push(key); });
+    });
+    draw();
+    this.root.appendChild(sheet);
   }
   /* ---- Car: efficiency, running cost vs petrol (AmpX ampx/car) ---- */
   renderCar() {
@@ -1309,7 +1449,7 @@ class AmpxHome extends HTMLElement {
       <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#cvg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(gpct * 251.3).toFixed(1)} 400"/>
       <circle cx="${(100 + 80 * Math.cos(ang)).toFixed(1)}" cy="${(100 - 80 * Math.sin(ang)).toFixed(1)}" r="8" fill="var(--high,#fff)" stroke="var(--ink)" stroke-width="2"/>
       <text x="100" y="88" text-anchor="middle" class="gv">${k100 ?? '—'}</text><text x="100" y="106" text-anchor="middle" class="a">kWh/100 km</text></svg>
-      <div class="cv-mini">${[['km/kWh', d.km_per_kwh ?? '—'], ['Full charge', d.full_range != null ? `${d.full_range} km` : '—'], ['Parked drain', d.drain_kwh_day != null ? `${d.drain_kwh_day} kWh/d` : '—']].map(([l,v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div></div>`;
+      <div class="cv-mini">${[['km/kWh', d.km_per_kwh ?? '—'], ['Full charge', d.full_range != null ? `${d.full_range} km` : '—'], ['Parked drain', d.drain_kwh_day != null ? `${d.drain_kwh_day} kWh/d` : '—']].map(([l,v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>${(() => { const cap = d.capacity || Number(ch.ev_kwh) || 0, dp = d.drain_kwh_day != null && cap ? d.drain_kwh_day / cap * 100 : null, wk = dp != null && kpp != null ? dp * 7 * kpp : null; return `<p class="cv-foot">${k100 != null ? `${k100} kWh/100 km over ${Math.round(d.km).toLocaleString()} km in ${daily.length} d` : 'Needs a few drives'}${dp != null ? ` · parked ${dp.toFixed(2)}%/day${wk != null ? ` ≈ ${Math.round(wk)} km range/week` : ''}` : ''}</p>`; })()}</div>`;
     /* insights */
     const notes = [];
     if (d.cost_per_100 != null && d.petrol_per_100) notes.push(['spark', C.ev, `Home charging is ${Math.round((1 - d.cost_per_100 / d.petrol_per_100) * 100)}% cheaper than petrol`]);
@@ -1323,6 +1463,7 @@ class AmpxHome extends HTMLElement {
       ${show('Monthly') && buckets.length ? drive : ''}
       <div class="cv-grid3">${show('Costs') ? costs : ''}${show('Costs') ? donut : ''}${show('Efficiency') ? gauge : ''}</div>
       ${show('Costs') ? cum : ''}</div>`);
+    this.applyLayout('car');
   }
 
   /* Moon phase from the synodic month (no entity needed). */
@@ -1466,7 +1607,7 @@ class AmpxHome extends HTMLElement {
        ${this.shown('charge','Advice') ? `<p class="ax-advice-line">${escapeHTML(advice)}</p>` : ''}`,evKw > 0.2 ? 'active' : '','car','charge');
 
     this._nowHTML = `<div class="ax-now">${price}${neo}${charge}</div>`;
-    return this.block('Energia słoneczna','sun',today + this.ampxSolar(d));
+    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d));
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
@@ -1538,10 +1679,16 @@ class AmpxHome extends HTMLElement {
     ].filter(Boolean).join('');
     return `<div class="ax-solar-card"><div class="ax-solar-top"><div><span class="ax-live-k">${T('Teraz')}</span><b class="ax-live-v">${format(Math.round(live * 100) / 100,'kW')}</b></div><span class="ax-verdict">${escapeHTML(verdict)}</span></div>${chart}<div class="ax-stats">${stats}</div></div>`;
   }
+  ampxAlerts(d) {
+    const list = d.alerts || [];
+    if (!list.length) return '';
+    const glyph = id => id === 'soc_ev' ? 'car' : id === 'soc_devices' ? 'sensor' : id.startsWith('grid') ? 'power' : 'bolt';
+    return `<section class="section ax-alerts"><div class="section-head"><h2>Alerts</h2>${this.gear('alerts')}</div><div class="ax-al-list">${list.map(a => `<article class="ax-al ${a.level}"><span class="ax-al-ic">${icon(glyph(a.id))}</span><div><b>${escapeHTML(a.title)}</b><p>${escapeHTML(a.text)}</p><p class="ax-al-adv">${icon('spark')}${escapeHTML(a.advice)}</p></div></article>`).join('')}</div></section>`;
+  }
   ampxHome() {
     const d = this.ampx(); if (!d) return '';
-    const advice = this.ampxAdvice(d);
-    return advice ? `<section class="section ax-advice-sec">${advice}</section>` : '';
+    const advice = this.ampxAdvice(d), al = this.ampxAlerts(d);
+    return al + (advice ? `<section class="section ax-advice-sec">${advice}</section>` : '');
   }
 
   queue() {
@@ -1553,7 +1700,7 @@ class AmpxHome extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Home</span></div>
         <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="energy">${T('Energia')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="car" hidden>Car</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="f1" hidden>F1</button></nav>
-        <div class="top-right"><span class="connection" id="connection"></span><button class="theme ax-settings" data-go="settings" aria-label="${T('Ustawienia')}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
+        <div class="top-right"><span class="connection" id="connection"></span><button class="theme ax-settings" data-act="builder" aria-label="Widgets">${icon('rooms')}</button><button class="theme ax-settings" data-go="settings" aria-label="${T('Ustawienia')}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
         <div class="orb-zone"><div class="orbit-halo" aria-hidden="true"></div><svg class="orbit" viewBox="0 0 360 360" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".65">
@@ -2187,6 +2334,7 @@ class AmpxHome extends HTMLElement {
     if (page === 'bins') this.renderBins();
     if (page === 'car') this.renderCar();
     if (page === 'f1') this.renderF1();
+    this.applyLayout(page);
     if (this.playEnter) { this.playEnter = false; this.playSectionEnter(page); }
     this.revealTab();
   }
@@ -3008,6 +3156,7 @@ class AmpxHome extends HTMLElement {
     if (room) this.navigate('room',room);
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
+    if (act === 'builder') { this.openBuilder(); return; }
     if (act === 'theme' || act === 'theme-mode') {
       this.themeMode = act === 'theme' ? (this.theme === 'dark' ? 'light' : 'dark') : button.dataset.mode;
       try { localStorage.setItem('ampx-home:theme',this.themeMode); } catch {}

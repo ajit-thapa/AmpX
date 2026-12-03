@@ -229,12 +229,21 @@ ha-card{container-type:inline-size}
       slot.className = "block";
       slot.innerHTML = `<div class="block-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>Energy flow</h2><span class="count">live</span></div>`;
       const card = document.createElement("ampx-flow-card");
-      const evkw = typeof aura.tcfg === "function" ? (aura.tcfg("charge") || {}).ev_kw : null;
-      card.setConfig({ ...(evkw ? { ev_power: evkw } : {}), ...(flow && typeof flow === "object" ? flow : {}), embedded: true, ...(aura.localName === "ampx-home" ? { side: false, slot: true } : {}) });
+      card.setConfig({ embedded: true });
       slot.appendChild(card);
       body.parentNode.insertBefore(slot, body);
     }
-    slot.querySelector("ampx-flow-card").hass = aura._hass;
+    /* per-house overrides from the gear (AmpX ui prefs, tile "flow") win over the card config and AmpX defaults */
+    const evkw = typeof aura.tcfg === "function" ? (aura.tcfg("charge") || {}).ev_kw : null;
+    const saved = Object.assign({}, (aura.uiPrefs || {}).flow || {});
+    delete saved.hide;
+    ["grid_invert", "battery_invert"].forEach(k => { if (k in saved) saved[k] = !!Number(saved[k]); });
+    const cfg = { ...(evkw ? { ev_power: evkw } : {}), ...(flow && typeof flow === "object" ? flow : {}), ...saved, embedded: true, ...(aura.localName === "ampx-home" ? { side: false, slot: true } : {}) };
+    const sig = JSON.stringify(cfg), card = slot.querySelector("ampx-flow-card");
+    if (slot.__cfg !== sig) { card.setConfig(cfg); slot.__cfg = sig; }
+    const head = slot.querySelector(".block-head");
+    if (head && typeof aura.gear === "function" && !head.querySelector("[data-gear]")) head.insertAdjacentHTML("beforeend", aura.gear("flow"));
+    card.hass = aura._hass;
     if (typeof aura.placeNow === "function") aura.placeNow();
   };
   /* Home screen: one energy chip in front of aura's own chips (leaf = solar or self-powered,

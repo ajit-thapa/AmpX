@@ -269,6 +269,7 @@ async def ws_overview(hass: HomeAssistant, connection, msg) -> None:
                 "decisions": brain.autopilot.decisions[-6:][::-1],
             },
             "advice": brain.advice(),
+            "alerts": list(getattr(brain, "alerts", [])),
             "plan": brain.energy.plan_result,
             "plans": brain.plans,
             "optimiser": _emhass(hass),

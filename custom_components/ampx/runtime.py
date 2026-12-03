@@ -69,7 +69,7 @@ from .const import (
     SIGNAL_UPDATE,
     STORAGE_VERSION,
 )
-from . import advisor, ladder
+from . import advisor, alerts as alerts_mod, ladder
 from .gateway import GatewayClient
 from .autopilot import Autopilot
 from .backup import Backup
@@ -118,6 +118,8 @@ class AmpX:
         self.reminders: list[dict[str, Any]] = []
         self.plans: list[dict[str, Any]] = []
         self.ui: dict[str, Any] = {}  # dashboard tile settings, shared by every screen
+        self.alerts: list[dict[str, Any]] = []
+        self._alert_hold = alerts_mod.Sustain()
         self._load_at = False  # other tariffs to compare against, edited in the panel
         self.gate = SpeechGate()
         self.speaker = Speaker(hass, self, self.gate)
@@ -385,6 +387,47 @@ class AmpX:
             return mode
         return "timers" if self.opts.get(CONF_AUTO_TOPUP) or self.opts.get(CONF_AUTO_EXPORT) else "off"
 
+    def _batteries(self) -> list[alerts_mod.Battery]:
+        """Home battery, EV and every other battery-level sensor in the house."""
+        from .const import CONF_BATTERY_KWH, CONF_EV_CHARGER_KW, CONF_EV_KWH, CONF_NAME_EV, CONF_BATT_MAX_KW
+        snap, o = self.snapshot or {}, self.opts
+        f = lambda k, d: float(o.get(k) or d)  # noqa: E731
+        out = [alerts_mod.Battery("battery", o.get(CONF_NAME_BATTERY) or "Home battery", snap.get("battery_soc"),
+                                  f(CONF_BATTERY_KWH, 13.5), f(CONF_BATT_MAX_KW, 5.0), 100.0),
+               alerts_mod.Battery("ev", o.get(CONF_NAME_EV) or "EV", snap.get("ev_soc"), f(CONF_EV_KWH, 60.0),
+                                  f(CONF_EV_CHARGER_KW, 7.0), float((self.ui.get("alerts") or {}).get("ev_target") or 80))]
+        skip = {o.get(CONF_SOC), o.get(CONF_EV_SOC), *(o.get(CONF_HEALTH_IGNORE) or [])}
+        for st in self.hass.states.async_all("sensor"):
+            a = st.attributes
+            if st.entity_id in skip or a.get("device_class") != "battery" or a.get("unit_of_measurement") != "%":
+                continue
+            try:
+                out.append(alerts_mod.Battery("device", a.get("friendly_name") or st.entity_id, float(st.state)))
+            except (TypeError, ValueError):
+                continue
+        return out
+
+    async def check_alerts(self, now: datetime) -> None:
+        """Low SoC anywhere, grid import or cheap export outside the cheap window; new warnings go to the phone."""
+        from .const import CONF_SHOULDER_END, CONF_SHOULDER_START
+        c = self.ui.get("alerts") or {}
+        num = lambda k, d: float(c[k]) if c.get(k) not in (None, "") else d  # noqa: E731
+        hour = lambda v, d: int(str(v or d).split(":")[0])  # noqa: E731
+        hide = {"Home battery low": "soc_battery", "EV low": "soc_ev", "Grid import": "grid_import",
+                "Cheap feed-in": "grid_export", "Device batteries": "soc_devices"}
+        skip = tuple(v for k, v in hide.items() if k in (c.get("hide") or []))
+        live = self.live_flows()
+        new = alerts_mod.evaluate(self.snapshot or {}, live, now, self._batteries(),
+                                  window=(hour(self.opts.get(CONF_SHOULDER_START), 10), hour(self.opts.get(CONF_SHOULDER_END), 14)),
+                                  soc_low=num("soc_low", 30.0), import_kw=num("import_kw", 0.3), export_kw=num("export_kw", 0.3),
+                                  export_ok_c=num("export_ok_c", 20.0), sustain=self._alert_hold, skip=skip)
+        before = {a["id"] for a in self.alerts}
+        self.alerts = new
+        if num("push", 1.0) >= 1:
+            for a in new:
+                if a["level"] == "warn" and a["id"] not in before:
+                    await self.speaker.push(f"{a['title']}. {a['advice']}", title="AmpX energy alert")
+
     def advice(self) -> list[dict[str, str]]:
         """Instant rule-based tips for right now (no AI call)."""
         return advisor.tips(self.snapshot, self.live_flows(), dt_util.now(), mode="face" if self.face() else self.control_mode(),
@@ -432,6 +475,10 @@ class AmpX:
             self.save()
         if self.energy.track_demand():
             self.save()
+        try:
+            await self.check_alerts(_now)
+        except Exception as err:  # noqa: BLE001 - alerts are advisory
+            _LOGGER.warning("Energy alerts failed: %s", err)
         try:
             await self.energy.house_guard()
         except Exception as err:  # noqa: BLE001 - a failed guard must not stop the minute tick
