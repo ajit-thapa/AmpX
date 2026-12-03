@@ -157,6 +157,12 @@ button svg{flex:none}
 .orb::before{inset:6% 10% 16% 6%;border-top-color:#fff9;border-left-color:#fff4;transform:rotate(-14deg)}
 .orb::after{inset:8% 4% 2% 20%;border-bottom-color:#ffead777;border-right-color:#e8e5d850;transform:rotate(15deg)}
 .orb:hover{--orb-size:1.05;filter:brightness(1.06)}
+.stage[data-persona=thriving] .orb{animation:vb-glow 2.4s ease-in-out infinite}.stage[data-persona=happy] .orb{animation:vb-bob 3.4s ease-in-out infinite}
+.stage[data-persona=tired] .orb{filter:saturate(.55) brightness(.92);animation:vb-sag 6.8s ease-in-out infinite}.stage[data-persona=worried] .orb{animation:vb-wobble 3s ease-in-out infinite}
+@keyframes vb-glow{0%,100%{box-shadow:0 0 0 0 hsla(var(--orb-hue),90%,60%,.0)}50%{box-shadow:0 0 38px 8px hsla(var(--orb-hue),90%,60%,.45)}}
+@keyframes vb-bob{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes vb-sag{0%,100%{scale:1}50%{scale:.96 .93}}@keyframes vb-wobble{0%,100%{rotate:0deg}25%{rotate:-4deg}75%{rotate:4deg}}
+.orb-caption[data-why]:not([data-why=""])::after{content:attr(data-why);display:block;font-size:10.5px;opacity:.7;font-weight:400;margin-top:2px;text-transform:none;letter-spacing:0}
+@media (prefers-reduced-motion:reduce){.stage[data-persona] .orb{animation:none}}
 .stage[data-mood=alert] .orb{outline:1px solid var(--bad);outline-offset:12px}
 .stage[data-mood=night] .orb{filter:brightness(.82) saturate(.7)}
 .stage[data-awake=true] .orb{--orb-x:-83%;--orb-y:38%;--orb-size:.24;animation:glow 2s ease-in-out infinite;outline:1px solid var(--signal);outline-offset:12px}
@@ -1640,6 +1646,15 @@ class AmpxHome extends HTMLElement {
       tempo:mood === 'alert' ? 1.6 : watts == null ? 6.5 : Math.round(Math.max(2.2,Math.min(6.5,6.5 - watts / 700)) * 4) / 4,
       caption:T({alert:'Uwaga',night:'Dom odpoczywa',active:'Dom pracuje',calm:'Spokojnie'}[mood]),
     };
+    const vb = this.vibe();
+    if (vb && mood !== 'alert') {
+      Object.assign(this.snapshot, {
+        persona: mood === 'night' ? 'night' : vb.persona, vibe: vb,
+        hue: mood === 'night' ? this.snapshot.hue : Math.round(vb.score < 50 ? 10 + vb.score * .7 : vb.score < 85 ? 120 + (vb.score - 50) * 1.6 : 42),
+        tempo: {thriving:2.4, happy:3.4, calm:5, tired:6.8, worried:3}[vb.persona] ?? this.snapshot.tempo,
+        caption: mood === 'night' ? `${T('Dom odpoczywa')} · ${vb.score}` : `${vb.label} · ${vb.score}`,
+      });
+    }
 
     const roomsOn = [...new Set(lightsOn.map(row=>row.roomName).filter(name=>name !== T('Bez pokoju')))];
     const lightsBody = `<span class="value">${lights.some(available) ? `${lightsOn.length} ${T('wł.')}` : '—'}</span><small>${T('{n} w pokojach',{n:plN(lights.length,'światło','światła','świateł')})}</small>
@@ -1863,6 +1878,36 @@ class AmpxHome extends HTMLElement {
 
   time(at) { return new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',timeZone:this._hass?.config?.time_zone}).format(at); }
 
+  /* House "vibe" 0–100 → the orb's personality. Each part scores 0..1; missing parts drop out. */
+  vibe() {
+    const h = this._hass; if (!h) return null;
+    const S = h.states, c = this.config?.vibe || {};
+    const num = id => { const v = parseFloat(S[id]?.state); return isFinite(v) ? v : null; };
+    const find = re => Object.keys(S).find(id => re.test(id) && num(id) != null);
+    const clamp = v => Math.max(0, Math.min(1, v));
+    const parts = [];
+    const ess = num(c.ess || 'sensor.neoess_battery_percentage'), ev = num(c.ev || 'sensor.byd_sealion_7_battery_level');
+    if (ess != null || ev != null) parts.push({k:'Batteries', w:30, v:clamp(((ess ?? ev) * 2 + (ev ?? ess)) / 300 * 1.15), t:`NeoESS ${ess != null ? Math.round(ess) + '%' : '—'} · SL7 ${ev != null ? Math.round(ev) + '%' : '—'}`});
+    const fc = num(c.forecast || 'sensor.solcast_pv_forecast_forecast_today'), made = num(c.produced || 'sensor.neoess_pv_generated_today');
+    if (fc != null) parts.push({k:'Solar', w:20, v:clamp(fc / (c.good_solar_kwh || 45)), t:`${Math.round(made ?? 0)} of ${Math.round(fc)} kWh`});
+    const w = this.weatherRow();
+    if (w) {
+      const good = {sunny:1,'clear-night':1,partlycloudy:.75,cloudy:.5,windy:.5,'windy-variant':.45,fog:.4,rainy:.3,snowy:.3,'snowy-rainy':.25,pouring:.1,hail:.05,lightning:.05,'lightning-rainy':0,exceptional:0}[w.state] ?? .5;
+      const t = Number(w.attrs.temperature), comfy = isFinite(t) ? clamp(1 - Math.max(0, Math.abs(t - 23) - 5) / 12) : 1;
+      parts.push({k:'Weather', w:15, v:good * .7 + comfy * .3, t:`${T(weatherLabels[w.state] || w.state)}${isFinite(t) ? ` ${Math.round(t)}°` : ''}`});
+    }
+    const dl = num(c.download || find(/^sensor\.speedtest.*download/)), ping = num(c.ping || find(/^sensor\.speedtest.*ping/));
+    if (dl != null) parts.push({k:'Internet', w:15, v:clamp(dl / (c.good_mbps || 100)) * (ping != null && ping > 60 ? .7 : 1), t:`${Math.round(dl)} Mbps${ping != null ? ` · ${Math.round(ping)} ms` : ''}`});
+    const ids = Object.keys(S).filter(id => /^(sensor|binary_sensor|switch|light|climate|camera)\./.test(id));
+    const down = ids.filter(id => S[id].state === 'unavailable').length, issues = (this._ampxData?.health || []).length;
+    if (ids.length) parts.push({k:'Health', w:20, v:clamp(1 - down / Math.max(ids.length * .08, 1)) * (issues ? Math.max(.3, 1 - issues * .25) : 1), t:`${down} offline${issues ? ` · ${issues} issue${issues > 1 ? 's' : ''}` : ''}`});
+    if (!parts.length) return null;
+    const tw = parts.reduce((a, p) => a + p.w, 0), score = Math.round(parts.reduce((a, p) => a + p.v * p.w, 0) / tw * 100);
+    const persona = score >= 85 ? ['thriving','Thriving'] : score >= 70 ? ['happy','Happy'] : score >= 50 ? ['calm','All calm'] : score >= 30 ? ['tired','A bit tired'] : ['worried','Worried'];
+    const best = [...parts].sort((a, b) => b.v - a.v)[0], worst = [...parts].sort((a, b) => a.v - b.v)[0];
+    return {score, persona:persona[0], label:persona[1], parts, best, worst,
+      why: worst.v < .5 ? `${worst.k} low · ${worst.t}` : `${best.k} · ${best.t}`};
+  }
   renderStage() {
     const evt = this.ui.event;
     const stage = this.$('.stage');
@@ -1871,6 +1916,9 @@ class AmpxHome extends HTMLElement {
     stage.dataset.awake = awake;
     stage.dataset.kind = evt?.kind || (awake ? 'status' : 'idle');
     stage.dataset.mood = s.mood;
+    stage.dataset.persona = s.persona || '';
+    this.$('.orb').title = s.vibe ? `${s.vibe.label} ${s.vibe.score}/100\n${s.vibe.parts.map(p=>`${p.k}: ${Math.round(p.v * 100)} — ${p.t}`).join('\n')}` : '';
+    const vc = this.$('.orb-caption'); if (vc) vc.dataset.why = s.vibe ? s.vibe.why : '';
     stage.style.setProperty('--orb-hue',s.hue);
     stage.style.setProperty('--orb-tempo',`${s.tempo}s`);
     this.$('.orb').setAttribute('aria-pressed',String(awake));
