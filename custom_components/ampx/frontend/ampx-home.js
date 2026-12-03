@@ -48,7 +48,7 @@ const AURA_CSS = `
 .ax-today-head{display:flex;justify-content:flex-end;margin:-38px 0 8px;height:30px;position:relative}.ax-today-head .ax-gear{position:static}
 .ax-vibe-gear{display:inline-flex;align-items:center;gap:4px}.ax-vibe-gear svg{width:14px;height:14px}
 .ax-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.42);display:grid;place-items:end center;animation:axfade .18s}@media(min-width:700px){.ax-sheet{place-items:center}}
-.ax-panel{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--surface,var(--bg,#fff));color:var(--ink);border-radius:20px 20px 0 0;padding:16px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}@media(min-width:700px){.ax-panel{border-radius:20px}}
+.ax-panel{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--low,#fff);background-image:var(--convex);color:var(--ink);border-radius:20px 20px 0 0;padding:16px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}@media(min-width:700px){.ax-panel{border-radius:20px}}
 .ax-panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ax-panel header b{display:flex;gap:8px;align-items:center;font-size:16px}.ax-panel header svg{width:18px;height:18px}.ax-panel header button{font-size:24px;background:none;border:0;color:inherit;cursor:pointer}
 .ax-fields{display:grid;gap:10px}.ax-f{display:grid;grid-template-columns:1fr;gap:4px;font-size:12px}.ax-f span{color:var(--muted)}.ax-f input{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);background:color-mix(in srgb,var(--muted) 7%,transparent);color:var(--ink);width:100%;box-sizing:border-box}.ax-f em{font-style:normal;font-size:11px}
 .ax-panel h4{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:500}.ax-rows{display:flex;flex-wrap:wrap;gap:8px}.ax-r{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--muted) 10%,transparent)}
@@ -65,6 +65,17 @@ const AURA_CSS = `
 .ax-row.active .ax-ri{background:var(--axc);color:#fff}.ax-row .ax-advice-line{margin-top:6px}
 .ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-binchip{gap:4px}.ax-bin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--b);color:#fff;margin-left:2px}.ax-bin svg{width:14px;height:14px;stroke:#fff}
+.ax-domu{max-width:560px;display:flex;flex-direction:column;gap:12px}.ax-domu header{display:flex;align-items:center;gap:8px}.ax-domu header b{flex:1;display:flex;align-items:center;gap:10px;font-size:17px}.ax-domu header button{border:0;background:var(--convex);box-shadow:var(--raised-xs);border-radius:10px;width:32px;height:32px;color:inherit;cursor:pointer;display:grid;place-items:center;font-size:18px}.ax-domu header button svg{width:16px;height:16px}
+.dm-orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--m) 60%,color-mix(in srgb,var(--m) 60%,#000));box-shadow:0 0 14px var(--m);animation:dm-breathe 3.2s ease-in-out infinite}@keyframes dm-breathe{50%{transform:scale(1.12);box-shadow:0 0 22px var(--m)}}@media(prefers-reduced-motion:reduce){.dm-orb,.dm-typing i{animation:none}}
+.dm-src{font-size:10.5px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--m) 15%,transparent);color:var(--m);font-weight:600;letter-spacing:.04em}
+.dm-hero{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--m) 16%,transparent),transparent 70%),var(--concave);box-shadow:var(--sunken-sm)}.dm-hero h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em}.dm-hero p{margin:4px 0 0;font-size:13px;line-height:1.45}
+.dm-score{flex:none;width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,var(--low,#fff) 80%,transparent 82%),conic-gradient(var(--m) calc(var(--s,70)*1%),color-mix(in srgb,var(--muted) 20%,transparent) 0);box-shadow:var(--raised-xs)}.dm-score b{font-size:22px;font-weight:600;line-height:1}.dm-score span{font-size:9px;color:var(--muted);text-align:center}
+.dm-acts{display:grid;gap:8px}.dm-act{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--convex);box-shadow:var(--raised-xs)}.dm-act svg{width:16px;height:16px;color:var(--m);flex:none;margin-top:2px}.dm-act b{display:block;font-size:13px;font-weight:600}.dm-act span{font-size:11.5px;color:var(--muted)}
+.dm-parts summary{cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:8px}.dm-p{display:grid;grid-template-columns:72px 1fr;column-gap:10px;align-items:center;margin:6px 0;font-size:12px}.dm-pb{height:7px;border-radius:99px;background:var(--concave);box-shadow:var(--sunken-sm);overflow:hidden}.dm-pb i{display:block;height:100%;background:var(--m);border-radius:99px}.dm-p em{grid-column:2;font-style:normal;font-size:10.5px;color:var(--muted)}
+.dm-chat{display:flex;flex-direction:column;gap:8px;max-height:36vh;overflow:auto}.dm-chat:empty{display:none}.dm-msg{max-width:85%;padding:9px 12px;border-radius:16px;font-size:13px;line-height:1.45;white-space:pre-wrap}.dm-msg.me{align-self:flex-end;background:var(--m);color:#fff;border-bottom-right-radius:5px}.dm-msg.ai{align-self:flex-start;background:var(--concave);box-shadow:var(--sunken-sm);border-bottom-left-radius:5px}
+.dm-typing{display:flex;gap:4px}.dm-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dm-dot 1s infinite}.dm-typing i:nth-child(2){animation-delay:.15s}.dm-typing i:nth-child(3){animation-delay:.3s}@keyframes dm-dot{50%{opacity:.25;transform:translateY(-2px)}}
+.dm-chips{display:flex;flex-wrap:wrap;gap:6px}.dm-chips button{border:0;padding:7px 11px;border-radius:99px;background:var(--convex);box-shadow:var(--raised-xs);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.dm-ask{display:flex;gap:8px}.dm-ask input{flex:1;padding:11px 14px;border-radius:14px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:14px;outline:none}.dm-ask button{width:44px;border:0;border-radius:14px;background:var(--m);color:#fff;cursor:pointer;display:grid;place-items:center}.dm-ask button svg{width:18px;height:18px}
 .ax-cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.ax-cw{padding:14px 16px;border-radius:20px;background:var(--convex);box-shadow:var(--raised-sm);display:flex;flex-direction:column;gap:6px;min-width:0}.ax-cw>svg{width:20px;height:20px;color:var(--muted)}.ax-cw-t{font-size:12px;color:var(--muted)}.ax-cw-v{font-size:26px;font-weight:600;letter-spacing:-.03em}.ax-cw .cv-ring{align-self:center;margin:4px 0}.ax-cw-l{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid color-mix(in srgb,var(--muted) 15%,transparent);padding-top:5px}.ax-cw-l span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ax-builder{max-width:520px}.ax-tabs{display:flex;gap:6px;margin:4px 0 8px}.ax-tabs button{flex:1;padding:8px;border-radius:12px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-tabs button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);font-weight:600}
 .ax-wl{display:grid;gap:6px}.ax-wi{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:12.5px}.ax-wi>label,.ax-wi>span{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.ax-wi svg{width:15px;height:15px}.ax-wi button{border:0;background:var(--convex);box-shadow:var(--raised-xs);border-radius:8px;min-width:28px;height:26px;color:inherit;font:inherit;font-size:12px;cursor:pointer}.ax-wi button:disabled{opacity:.3}
@@ -1237,6 +1248,57 @@ class AmpxHome extends HTMLElement {
     this.root.appendChild(sheet);
     sheet.querySelector('input')?.focus();
   }
+  /* ---- Domu: the orb's AI mind (AmpX ampx/orb, ampx/orb_ask) ---- */
+  vibeBrief(vb) { return vb ? {score: vb.score, label: vb.label, parts: vb.parts.map(p => `${p.k} ${Math.round(p.v * 100)} (${p.t})`)} : undefined; }
+  loadOrb(vb, force = false) {
+    if (!this._hass || !this.ampx() || this._orbBusy) return;
+    if (!force && this._orbAt && Date.now() - this._orbAt < 300000) return;
+    this._orbBusy = true;
+    return this._hass.callWS({type:'ampx/orb', vibe:this.vibeBrief(vb), force})
+      .then(d => { this._orb = d; }).catch(() => {})
+      .finally(() => { this._orbBusy = false; this._orbAt = Date.now(); this.invalidate?.(); this.queue?.(); if (this._domu) this.drawDomu(); });
+  }
+  openDomu() {
+    this._domu?.remove();
+    const sheet = document.createElement('div'); sheet.className = 'ax-sheet ax-domu-sheet';
+    this._domu = sheet; this._domuChat = this._domuChat || [];
+    sheet.addEventListener('click', ev => {
+      const t = ev.target;
+      if (t === sheet || t.closest('[data-x]')) { sheet.remove(); this._domu = null; return; }
+      if (t.closest('[data-refresh]')) { this._orbAt = 0; this.loadOrb(this.vibe(), true); this.drawDomu(true); return; }
+      const q = t.closest('[data-q]'); if (q) this.askDomu(q.dataset.q);
+    });
+    sheet.addEventListener('submit', ev => { ev.preventDefault(); const i = sheet.querySelector('.dm-ask input'); const v = i.value.trim(); if (v) { i.value = ''; this.askDomu(v); } });
+    this.root.appendChild(sheet);
+    this.drawDomu();
+  }
+  drawDomu(loading = false) {
+    const sheet = this._domu; if (!sheet) return;
+    const o = this._orb, vb = this.vibe(), ev = this.tcfg('charge').name || 'EV', bat = this.tcfg('neoess').name || 'battery';
+    const moodCol = {thriving:'#1FA67A', happy:'#3FA77A', calm:'#6C8EBF', tired:'#E9A23B', worried:'#E26D5A'}[o?.mood || vb?.persona] || '#6C8EBF';
+    const parts = vb ? vb.parts.map(p => `<div class="dm-p"><span>${escapeHTML(p.k)}</span><div class="dm-pb"><i style="width:${Math.round(p.v * 100)}%"></i></div><em>${escapeHTML(p.t)}</em></div>`).join('') : '';
+    const chat = (this._domuChat || []).map(m => `<div class="dm-msg ${m.who}">${escapeHTML(m.text)}</div>`).join('');
+    const prompts = [`When should I charge ${ev}?`, `Will the ${bat} last tonight?`, 'What is using power now?', 'How can I cut my bill this week?'];
+    const keep = sheet.querySelector('.dm-ask input')?.value || '';
+    sheet.innerHTML = `<div class="ax-panel ax-domu" role="dialog" aria-label="Domu" style="--m:${moodCol}">
+      <header><b><span class="dm-orb"></span>Domu</b><span class="dm-src">${o ? (o.source === 'ai' ? 'AI' : 'rules') : ''}</span><button data-refresh aria-label="Refresh">${icon('arrow')}</button><button data-x aria-label="Close">×</button></header>
+      <div class="dm-hero">${vb ? `<div class="dm-score" style="--s:${vb.score}"><b>${vb.score}</b><span>${escapeHTML(vb.label)}</span></div>` : ''}<div><h3>${escapeHTML(o?.headline || (loading || this._orbBusy ? 'Thinking…' : vb?.label || 'All calm'))}</h3><p>${escapeHTML(o?.insight || '')}</p></div></div>
+      ${o?.actions?.length ? `<div class="dm-acts">${o.actions.map(a => `<div class="dm-act">${icon('spark')}<div><b>${escapeHTML(a.label)}</b>${a.why ? `<span>${escapeHTML(a.why)}</span>` : ''}</div></div>`).join('')}</div>` : ''}
+      ${parts ? `<details class="dm-parts"><summary>What shapes the mood</summary>${parts}</details>` : ''}
+      <div class="dm-chat">${chat}${this._domuBusy ? '<div class="dm-msg ai dm-typing"><i></i><i></i><i></i></div>' : ''}</div>
+      ${(this._domuChat || []).length ? '' : `<div class="dm-chips">${prompts.map(p => `<button data-q="${escapeHTML(p)}">${escapeHTML(p)}</button>`).join('')}</div>`}
+      <form class="dm-ask"><input placeholder="Ask your home…" maxlength="500" value="${escapeHTML(keep)}" aria-label="Ask your home"><button type="submit" aria-label="Send">${icon('arrow')}</button></form>
+      <p class="ax-note">Answers come from your AmpX assistant with live home data; it can also act (lights, charging) if you ask.</p></div>`;
+    const c = sheet.querySelector('.dm-chat'); if (c) c.scrollTop = c.scrollHeight;
+  }
+  async askDomu(q) {
+    if (this._domuBusy) return;
+    this._domuChat = [...(this._domuChat || []), {who:'me', text:q}].slice(-12);
+    this._domuBusy = true; this.drawDomu();
+    try { const r = await this._hass.callWS({type:'ampx/orb_ask', question:q, vibe:this.vibeBrief(this.vibe())}); this._domuChat.push({who:'ai', text:r.answer}); }
+    catch (e) { this._domuChat.push({who:'ai', text:e?.message || 'No answer right now.'}); }
+    this._domuBusy = false; this.drawDomu();
+  }
   /* ---- Widget builder: hide / reorder any section on Home, Energy and the car tab, plus custom entity widgets ---- */
   layoutItems(page) {
     const root = this.$(`#${page}`); if (!root) return [];
@@ -2127,6 +2189,10 @@ class AmpxHome extends HTMLElement {
         caption: mood === 'night' ? `${T('Dom odpoczywa')} · ${vb.score}` : `${vb.label} · ${vb.score}`,
       });
     }
+    this.loadOrb(vb);
+    const ai = this._orb;
+    if (ai) this.snapshot.ai = ai;
+    if (ai && mood !== 'alert' && mood !== 'night') Object.assign(this.snapshot, {persona: ai.mood, caption: ai.headline});
 
     const roomsOn = [...new Set(lightsOn.map(row=>row.roomName).filter(name=>name !== T('Bez pokoju')))];
     const lightsBody = `<span class="value">${lights.some(available) ? `${lightsOn.length} ${T('wł.')}` : '—'}</span><small>${T('{n} w pokojach',{n:plN(lights.length,'światło','światła','świateł')})}</small>
@@ -2411,7 +2477,7 @@ class AmpxHome extends HTMLElement {
     this.$('.headline').textContent = evt?.livePower ? s.power || T('Brak odczytu') : evt?.title || this.greeting();
     const status = evt?.text || (this._hass?.connected === false ? T('Brak połączenia z Home Assistantem') : '');
     const chips = s.chips.map(([glyph,text,html])=>html ? `<span class="state-chip ax-binchip">${escapeHTML(text)}${html}</span>` : `<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
-    this.setHTML('#summary',status ? escapeHTML(status) : chips || escapeHTML(s.vibe ? `${s.vibe.label} · ${s.vibe.why}` : s.brief));
+    this.setHTML('#summary',status ? escapeHTML(status) : chips || escapeHTML(s.ai ? s.ai.headline : s.vibe ? `${s.vibe.label} · ${s.vibe.why}` : s.brief));
     this.setHTML('#stage-weather',s.weather ? `${icon('weather')}${escapeHTML(s.weather)}` : '');
     if (evt) this.$('.date').textContent = evt.at ? `${T('Zdarzenie')} · ${this.time(evt.at)}` : T(evt.kind === 'energy' ? 'Energia · na żywo' : 'Stan domu');
     const progress = this.$('.signal-progress');
@@ -3182,7 +3248,9 @@ class AmpxHome extends HTMLElement {
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
     if (act === 'orb') {
       if (this.ui.event) { this.showEvent(null); return; }
-      // the orb explains itself: mood, score and each part of the vibe (a fresh event still wins)
+      // the orb opens Domu: its AI read of the home, the vibe parts and an ask box (a fresh event still wins)
+      const fresh0 = this.events[0] && Date.now() - (this.events[0].at || this.events[0].time || 0) < 15 * 60000;
+      if (!fresh0 && this.ampx()) { this.openDomu(); return; }
       const vb = this.vibe(), fresh = this.events[0] && Date.now() - (this.events[0].at || this.events[0].time || 0) < 15 * 60000 ? this.events[0] : null;
       if (fresh || !vb) { this.showEvent(fresh || this.events[0] || {title:T('Stan domu'),text:this.snapshot.brief,kind:'status'}); return; }
       const parts = vb.parts.map(p => `${p.k} ${Math.round(p.v * 100)}`).join(' · ');

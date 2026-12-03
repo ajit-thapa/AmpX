@@ -140,6 +140,8 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_ui_get)
     websocket_api.async_register_command(hass, ws_car)
     websocket_api.async_register_command(hass, ws_ui_set)
+    websocket_api.async_register_command(hass, ws_orb)
+    websocket_api.async_register_command(hass, ws_orb_ask)
     websocket_api.async_register_command(hass, ws_memory_add)
     websocket_api.async_register_command(hass, ws_memory_delete)
     websocket_api.async_register_command(hass, ws_hush)
@@ -858,3 +860,32 @@ async def ws_upload(hass: HomeAssistant, connection, msg) -> None:
     entry = brain.entry
     hass.config_entries.async_update_entry(entry, options={**entry.options, key: url})
     connection.send_result(msg["id"], {"url": url})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "ampx/orb", vol.Optional("vibe"): dict, vol.Optional("force", default=False): bool}
+)
+@websocket_api.async_response
+async def ws_orb(hass: HomeAssistant, connection, msg) -> None:
+    """The orb's current read of the home (AI when available)."""
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    connection.send_result(msg["id"], await brain.orb_read(msg.get("vibe"), msg["force"]))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "ampx/orb_ask", vol.Required("question"): vol.All(str, vol.Length(min=1, max=500)), vol.Optional("vibe"): dict}
+)
+@websocket_api.async_response
+async def ws_orb_ask(hass: HomeAssistant, connection, msg) -> None:
+    """Ask the home a question; the answer comes from the conversation agent with live context."""
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    try:
+        connection.send_result(msg["id"], {"answer": await brain.orb_ask(msg["question"], msg.get("vibe"))})
+    except Exception as err:  # noqa: BLE001 - surface to the panel
+        connection.send_error(msg["id"], "orb_failed", str(err))

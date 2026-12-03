@@ -69,7 +69,7 @@ from .const import (
     SIGNAL_UPDATE,
     STORAGE_VERSION,
 )
-from . import advisor, alerts as alerts_mod, ladder
+from . import advisor, alerts as alerts_mod, ladder, orb as orb_mod
 from .gateway import GatewayClient
 from .autopilot import Autopilot
 from .backup import Backup
@@ -119,6 +119,7 @@ class AmpX:
         self.plans: list[dict[str, Any]] = []
         self.ui: dict[str, Any] = {}  # dashboard tile settings, shared by every screen
         self.alerts: list[dict[str, Any]] = []
+        self.orb_cache: dict[str, Any] = {}
         self._alert_hold = alerts_mod.Sustain()
         self._load_at = False  # other tariffs to compare against, edited in the panel
         self.gate = SpeechGate()
@@ -298,6 +299,49 @@ class AmpX:
             return False
         self._ai_calls.append(now)
         return True
+
+    def _orb_context(self, vibe: dict[str, Any] | None) -> str:
+        from .const import CONF_NAME_EV
+        return orb_mod.context(self.snapshot or {}, self.live_flows(), self.alerts, dt_util.now(), vibe=vibe,
+                               names={"battery": self.opts.get(CONF_NAME_BATTERY) or "", "ev": self.opts.get(CONF_NAME_EV) or ""})
+
+    async def orb_read(self, vibe: dict[str, Any] | None = None, force: bool = False) -> dict[str, Any]:
+        """The orb's take on the home: AI when available and in budget, rules otherwise. Cached 20 min."""
+        from .const import CONF_GW_MODEL
+        now = dt_util.now()
+        c = self.orb_cache
+        alert_ids = sorted(a["id"] for a in self.alerts)
+        fresh = c.get("at") and now - c["at"] < timedelta(minutes=20) and c.get("alerts") == alert_ids
+        if fresh and not force:
+            return c["data"]
+        ctx = self._orb_context(vibe)
+        data = None
+        if (self.gateway or self.opts.get(CONF_AGENT) or self.gateway_agent) and self.ai_allowed():
+            try:
+                if self.gateway:
+                    r = await self.gateway.async_chat({"model": self.opts.get(CONF_GW_MODEL) or "auto", "temperature": 0.4, "max_tokens": 300,
+                                                       "messages": [{"role": "system", "content": orb_mod.SYSTEM}, {"role": "user", "content": ctx}]})
+                    text = ((r.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+                else:
+                    text = await self.ask_agent(orb_mod.SYSTEM + "\n\n" + ctx)
+                data = orb_mod.parse(text)
+                if data:
+                    data["source"] = "ai"
+            except Exception as err:  # noqa: BLE001 - fall back to rules
+                _LOGGER.debug("Orb AI read failed: %s", err)
+        if not data:
+            data = orb_mod.fallback(self.snapshot or {}, self.alerts, vibe, now)
+        data["at"] = now.isoformat(timespec="seconds")
+        self.orb_cache = {"at": now, "alerts": alert_ids, "data": data}
+        return data
+
+    async def orb_ask(self, question: str, vibe: dict[str, Any] | None = None) -> str:
+        """Ask the home anything; the agent gets the live picture first and can act through its tools."""
+        if not self.ai_allowed():
+            raise HomeAssistantError("AI call budget used up for this hour")
+        prompt = ("Live state of my home (use it, do not repeat it back):\n" + self._orb_context(vibe)
+                  + "\n\nAnswer briefly and practically, with times and numbers where useful.\nQuestion: " + question.strip()[:500])
+        return await self.ask_agent(prompt) or "I could not get an answer just now."
 
     async def ask_agent(self, prompt: str) -> str:
         data: dict[str, Any] = {"text": prompt}
