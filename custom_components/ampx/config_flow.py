@@ -161,6 +161,8 @@ SECTIONS: dict[str, dict[str, Any]] = {
         CONF_FIT_EVENING: _num(0, 200, 0.001, "c/kWh"),
         CONF_FIT_MORNING: _num(0, 200, 0.001, "c/kWh"),
         CONF_FIT_OTHER: _num(0, 200, 0.001, "c/kWh"),
+        CONF_DEMAND_HIGH: _num(0, 500, 0.001, "c/kW/day"),
+        CONF_DEMAND_LOW: _num(0, 500, 0.001, "c/kW/day"),
         CONF_SHOULDER_START: sel.TimeSelector(),
         CONF_SHOULDER_END: sel.TimeSelector(),
         CONF_PEAK_START: sel.TimeSelector(),

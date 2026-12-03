@@ -183,6 +183,8 @@ class AmpX:
         self.ui = dict(data.get("ui") or {})
         if isinstance(data.get("export_day"), dict):
             self.energy.earned.update(data["export_day"])
+        if isinstance(data.get("demand"), dict):
+            self.energy.demand.update(data["demand"])
         saved = data.get("features", {})
         for feature in self.features:
             feature.load(saved.get(feature.name))
@@ -245,6 +247,7 @@ class AmpX:
             "plans": self.plans,
             "ui": self.ui,
             "export_day": self.energy.earned,
+            "demand": self.energy.demand,
             "features": {f.name: f.dump() for f in self.features},
         }
 
@@ -265,6 +268,8 @@ class AmpX:
         self.ui = dict(data.get("ui") or {})
         if isinstance(data.get("export_day"), dict):
             self.energy.earned.update(data["export_day"])
+        if isinstance(data.get("demand"), dict):
+            self.energy.demand.update(data["demand"])
         saved = data.get("features", {})
         for feature in self.features:
             feature.load(saved.get(feature.name))
@@ -424,6 +429,8 @@ class AmpX:
                 _LOGGER.warning("Battery planner failed: %s", err)
         before = self.energy.earned["cents"]
         if self.energy.track_export() != before:
+            self.save()
+        if self.energy.track_demand():
             self.save()
         try:
             await self.energy.house_guard()

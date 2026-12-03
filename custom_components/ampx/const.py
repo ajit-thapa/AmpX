@@ -185,6 +185,8 @@ CONF_SUPPLY = "supply_charge"
 CONF_FIT_EVENING = "fit_evening"
 CONF_FIT_MORNING = "fit_morning"
 CONF_FIT_OTHER = "fit_other"
+CONF_DEMAND_HIGH = "demand_rate_high"  # c/kW/day, high season; 0 = no demand charge
+CONF_DEMAND_LOW = "demand_rate_low"  # c/kW/day, other months
 
 DEFAULTS: dict[str, object] = {
     # Every entity id is blank: pick yours under Configure. Rates and windows are an example
@@ -315,6 +317,8 @@ DEFAULTS: dict[str, object] = {
     CONF_FIT_EVENING: 10.0,
     CONF_FIT_MORNING: 5.0,
     CONF_FIT_OTHER: 5.0,
+    CONF_DEMAND_HIGH: 0.0,
+    CONF_DEMAND_LOW: 0.0,
     CONF_SHOULDER_START: "10:00:00",
     CONF_SHOULDER_END: "14:00:00",
     CONF_PEAK_START: "16:00:00",

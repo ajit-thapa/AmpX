@@ -89,3 +89,24 @@ def test_battery_runtime_at_reserve_and_without_soc():
 def test_battery_runtime_caps_at_two_days_and_falls_back_to_daily_use():
     assert t.battery_runtime(at(2, 20), 100, 50, 0, [0.01] * 24, 0.24, PLAN)["hours"] == 48.0
     assert t.battery_runtime(at(2, 20), 60, 50, 20, None, 24, PLAN)["hours"] == 20.0
+
+
+# ---- demand tariff (Ausgrid-style: highest 30-min kW in the window, per kW per day) ----
+def test_demand_window_by_season_and_business_day():
+    p = t.Plan(demand_rate_high=25.0, demand_rate_low=12.0)
+    assert t.in_demand_window(datetime(2026, 12, 3, 15, 0), p)          # summer Thu 14-20
+    assert not t.in_demand_window(datetime(2026, 12, 3, 20, 0), p)
+    assert not t.in_demand_window(datetime(2026, 12, 5, 15, 0), p)      # Saturday
+    assert not t.in_demand_window(datetime(2026, 12, 3, 15, 0), p, is_holiday=True)
+    assert t.in_demand_window(datetime(2026, 7, 1, 18, 0), p)           # winter 17-21
+    assert not t.in_demand_window(datetime(2026, 7, 1, 15, 0), p)
+    assert t.in_demand_window(datetime(2026, 4, 1, 15, 0), p)           # shoulder 14-20
+    assert not t.in_demand_window(datetime(2026, 12, 3, 15, 0), t.Plan())  # no demand rate: off
+
+
+def test_demand_cost_uses_month_days_and_season_rate():
+    p = t.Plan(demand_rate_high=11.726, demand_rate_low=5.0)
+    assert t.demand_rate(date(2026, 12, 1), p) == 11.726
+    assert t.demand_rate(date(2026, 4, 1), p) == 5.0
+    # 1.5 kWh in 30 min = 3 kW; 3 kW x 31 days x 11.726 c = $10.91
+    assert round(t.demand_cost(3.0, date(2026, 12, 1), p), 2) == 10.91

@@ -32,6 +32,14 @@ class Plan:
     fit_evening_window: tuple[int, int] = (17, 21)
     fit_morning_window: tuple[int, int] = (7, 8)
     peak_days: str = "business"  # business (weekdays, not holidays) | weekdays | everyday
+    # Demand charge (e.g. Ausgrid EA116 via AGL): highest 30-minute import in the window sets a
+    # per-kW-per-day charge for the whole month. 0 = plan has no demand charge.
+    demand_rate_high: float = 0.0  # c/kW/day in high season (high_months)
+    demand_rate_low: float = 0.0  # c/kW/day otherwise
+    demand_window_summer: tuple[int, int] = (14, 20)  # high season, Nov-Mar
+    demand_window_winter: tuple[int, int] = (17, 21)  # Jun-Aug
+    demand_window_other: tuple[int, int] = (14, 20)
+    winter_months: tuple[int, ...] = (6, 7, 8)
 
 
 def _in(hour: int, window: tuple[int, int]) -> bool:
@@ -44,6 +52,34 @@ def _in(hour: int, window: tuple[int, int]) -> bool:
 def is_business_day(day: date, is_holiday: bool = False) -> bool:
     """Peak only applies Monday to Friday, excluding public holidays."""
     return day.weekday() < 5 and not is_holiday
+
+
+def demand_rate(day: date, plan: Plan) -> float:
+    """c/kW/day for the month ``day`` is in."""
+    return plan.demand_rate_high if day.month in plan.high_months else plan.demand_rate_low
+
+
+def demand_window(day: date, plan: Plan) -> tuple[int, int]:
+    if day.month in plan.high_months:
+        return plan.demand_window_summer
+    if day.month in plan.winter_months:
+        return plan.demand_window_winter
+    return plan.demand_window_other
+
+
+def in_demand_window(now: datetime, plan: Plan, is_holiday: bool = False) -> bool:
+    """True while grid import counts toward the month's demand peak (business days only)."""
+    if demand_rate(now.date(), plan) <= 0 or not is_business_day(now.date(), is_holiday):
+        return False
+    return _in(now.hour, demand_window(now.date(), plan))
+
+
+def demand_cost(max_kw: float, day: date, plan: Plan) -> float:
+    """Dollars for the month: peak kW x days in the month x rate."""
+    import calendar
+
+    days = calendar.monthrange(day.year, day.month)[1]
+    return max(max_kw, 0.0) * days * demand_rate(day, plan) / 100
 
 
 def peak_day(day: date, plan: Plan, is_holiday: bool = False) -> bool:

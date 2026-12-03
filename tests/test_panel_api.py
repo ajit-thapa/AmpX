@@ -111,3 +111,22 @@ async def test_ui_settings_round_trip(hass: HomeAssistant, hass_ws_client):
     await ws.receive_json()
     await ws.send_json({"id": 4, "type": "ampx/ui_get"})
     assert (await ws.receive_json())["result"]["ui"] == {}
+
+
+async def test_demand_peak_tracks_30_minute_slots_in_window(hass: HomeAssistant):
+    brain = await _setup(hass, demand_rate_high=25.0, demand_rate_low=10.0, studio_day_import="sensor.imp")
+    tz = dt_util.get_default_time_zone()
+    e = brain.energy
+    hass.states.async_set("sensor.imp", "1.0")
+    e.track_demand(datetime(2026, 12, 3, 15, 0, tzinfo=tz))          # slot 15:00 opens in the window
+    hass.states.async_set("sensor.imp", "2.5")
+    assert e.track_demand(datetime(2026, 12, 3, 15, 30, tzinfo=tz))  # 1.5 kWh in 30 min = 3 kW
+    assert e.demand["max_kw"] == 3.0
+    hass.states.async_set("sensor.imp", "3.0")
+    assert not e.track_demand(datetime(2026, 12, 3, 16, 0, tzinfo=tz))  # 1 kW: no new peak
+    st = e.demand_status(datetime(2026, 12, 3, 16, 10, tzinfo=tz))
+    assert st["max_kw"] == 3.0 and st["window"] == "14:00-20:00" and st["month_cost"] == round(3 * 31 * 0.25, 2)
+    hass.states.async_set("sensor.imp", "1.0")
+    e.track_demand(datetime(2026, 12, 3, 21, 0, tzinfo=tz))            # outside window
+    hass.states.async_set("sensor.imp", "9.0")
+    assert not e.track_demand(datetime(2026, 12, 3, 21, 30, tzinfo=tz))

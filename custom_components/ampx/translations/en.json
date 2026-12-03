@@ -91,6 +91,8 @@
           "fit_evening": "Feed-in, evening",
           "fit_morning": "Feed-in, morning",
           "fit_other": "Feed-in, other times",
+          "demand_rate_high": "Demand charge, high season (c/kW/day, 0 = none)",
+          "demand_rate_low": "Demand charge, other months (c/kW/day)",
           "shoulder_start": "Cheap window starts",
           "shoulder_end": "Cheap window ends",
           "peak_start": "Peak starts",

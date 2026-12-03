@@ -42,6 +42,9 @@ from .const import (
     CONF_FIT_EVENING,
     CONF_FIT_MORNING,
     CONF_FIT_OTHER,
+    CONF_DEMAND_HIGH,
+    CONF_DEMAND_LOW,
+    CONF_ST_DAY_IMPORT,
     CONF_HOLIDAYS,
     CONF_LOW_SOLAR,
     CONF_MODE,
@@ -110,6 +113,8 @@ class EnergyBrain:
         self.brain = brain
         # Today's export earnings, built minute by minute from the export counter at the rate of the moment.
         self.earned: dict[str, Any] = {"day": None, "cents": 0.0, "last": None}
+        # demand charge: highest 30-min grid import (kW) this month inside the demand window
+        self.demand: dict[str, Any] = {"month": None, "max_kw": 0.0, "at": None, "slot": None, "start": None, "in": False}
         self.ev_guard_note: str | None = None
         self.house_only = False  # AmpX is running the battery at house load so the grid charges the EV
         self.house_note: str | None = None
@@ -143,6 +148,8 @@ class EnergyBrain:
             fit_evening_window=(hour(o[CONF_FIT_EVENING_START]), hour(o[CONF_FIT_EVENING_END])),
             fit_morning_window=(hour(o[CONF_FIT_MORNING_START]), hour(o[CONF_FIT_MORNING_END])),
             peak_days=str(o.get(CONF_PEAK_DAYS) or "business"),
+            demand_rate_high=float(o.get(CONF_DEMAND_HIGH) or 0),
+            demand_rate_low=float(o.get(CONF_DEMAND_LOW) or 0),
         )
 
     def _num(self, key: str) -> float | None:
@@ -234,6 +241,7 @@ class EnergyBrain:
             "low_solar": float(o[CONF_LOW_SOLAR]),
         }
         data["export_earned"] = round(self.earned["cents"] / 100, 2)
+        data["demand"] = self.demand_status(now)
         data["supply_left"] = round(self.supply_left(), 2)
         data["battery_runtime"] = tariff.battery_runtime(now, soc, bat_kwh, reserve, self.profile, self.house_kwh_day, plan)
         data["budget"] = tariff.battery_budget(now, soc, bat_kwh, reserve, plan, self.house_kwh_day, self.supply_left(), self.profile)
@@ -417,6 +425,41 @@ class EnergyBrain:
                 e["cents"] += (kwh - last) * tariff.feed_in_rate(now, self.plan())
             e["last"] = kwh
         return e["cents"]
+
+    def track_demand(self, now: datetime | None = None) -> bool:
+        """Close each 30-minute slot: its import kWh x 2 is the slot's kW. Returns True when the month's peak rises."""
+        now = now or dt_util.now()
+        d, plan = self.demand, self.plan()
+        month = now.strftime("%Y-%m")
+        if d["month"] != month:
+            d.update(month=month, max_kw=0.0, at=None)
+        slot = now.replace(minute=0 if now.minute < 30 else 30, second=0, microsecond=0).isoformat()
+        kwh = self._num(CONF_ST_DAY_IMPORT)
+        raised = False
+        if slot != d["slot"]:
+            if d["slot"] is not None and d["in"] and kwh is not None and d["start"] is not None and 0 <= kwh - d["start"] < 20:
+                kw = (kwh - d["start"]) * 2
+                if kw > d["max_kw"]:
+                    d.update(max_kw=round(kw, 3), at=d["slot"])
+                    raised = True
+            d["slot"], d["start"] = slot, kwh
+            d["in"] = tariff.in_demand_window(now, plan, self.is_holiday(now.date()))
+        return raised
+
+    def demand_status(self, now: datetime | None = None) -> dict[str, Any] | None:
+        now = now or dt_util.now()
+        plan = self.plan()
+        if tariff.demand_rate(now.date(), plan) <= 0 and plan.demand_rate_high <= 0 and plan.demand_rate_low <= 0:
+            return None
+        d = self.demand
+        kwh, slot_kw = self._num(CONF_ST_DAY_IMPORT), None
+        if d["in"] and kwh is not None and d["start"] is not None and d["slot"]:
+            mins = max((now - dt_util.parse_datetime(d["slot"])).total_seconds() / 60, 1)
+            slot_kw = round(max(kwh - d["start"], 0) * 60 / mins, 2)  # pace of the running slot
+        win = tariff.demand_window(now.date(), plan)
+        return {"max_kw": d["max_kw"], "at": d["at"], "in_window": tariff.in_demand_window(now, plan, self.is_holiday(now.date())),
+                "window": f"{win[0]:02d}:00-{win[1]:02d}:00", "rate": tariff.demand_rate(now.date(), plan),
+                "month_cost": round(tariff.demand_cost(d["max_kw"], now.date(), plan), 2), "slot_kw": slot_kw}
 
     def supply_left(self) -> float:
         """Dollars of today's supply charge not yet covered by exports."""

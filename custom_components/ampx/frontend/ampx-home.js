@@ -1028,7 +1028,7 @@ class AmpxHome extends HTMLElement {
     const h = this._hass; if (!h) return '';
     const c = this.tcfg('hoenx'), num = id => { const v = parseFloat(h.states[id]?.state); return isFinite(v) ? v : null; };
     const d = this._dayData, o = this._ampxData, t = d && d.total;
-    const cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) - t.feed_in : null;
+    const dmd = o && o.energy && o.energy.demand, cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) + (dmd ? dmd.max_kw * dmd.rate / 100 : 0) - t.feed_in : null;
     const k = v => v == null ? null : `${v.toFixed(v >= 10 ? 0 : 1)} kWh`;
     return [num(c.pv_today) != null && `Solar ${k(num(c.pv_today))}${num(c.pv_forecast) != null ? ` of ${k(num(c.pv_forecast))}` : ''}`,
       num(c.ess_soc) != null && `${this.tcfg('neoess').name || 'Battery'} ${Math.round(num(c.ess_soc))}%`,
@@ -1042,7 +1042,7 @@ class AmpxHome extends HTMLElement {
     const num = id => { const v = parseFloat(h.states[id]?.state); return isFinite(v) ? v : null; };
     const kwh = v => v == null ? '—' : `${v.toFixed(v >= 10 ? 0 : 1)} kWh`, pct = v => v == null ? '—' : `${Math.round(v)}%`;
     const d = this.ampxDay(), o = this.ampx(), t = d && d.total;
-    const cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) - t.feed_in : null;
+    const dmd = o && o.energy && o.energy.demand, cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) + (dmd ? dmd.max_kw * dmd.rate / 100 : 0) - t.feed_in : null;
     const rows = [
       ['PV forecast',kwh(num(c.pv_forecast))],['Produced',kwh(num(c.pv_today))],
       ['Battery',`${pct(num(c.ess_soc))}${(()=>{ const rt = o && o.energy && o.energy.battery_runtime; return !rt || !(rt.hours > 0) ? '' : rt.hours >= 48 ? ' · 2+ days' : ` · ${Math.floor(rt.hours)}h ${Math.round((rt.hours % 1) * 60)}m left`; })()}`,this.tcfg('neoess').name],['EV',pct(num(c.ev_soc)),this.tcfg('charge').name],
@@ -1093,7 +1093,7 @@ class AmpxHome extends HTMLElement {
         e('chg','Battery charged today','sensor','day.charge',{dc:'energy',unit:KWH,re:/batt.*charg(?!.*dis)/i,also:TODAY}),e('dis','Battery discharged today','sensor','day.discharge',{dc:'energy',unit:KWH,re:/batt.*discharg/i,also:TODAY}),
         e('imp','Grid import today','sensor','day.import',{dc:'energy',unit:KWH,re:/(grid.*(import|consum|from))|import/i,also:TODAY,not:/(rate|price|tariff|cost)/i}),e('exp','Exported today','sensor','day.export',{dc:'energy',unit:KWH,re:/(export|feed.?in|to.?grid)/i,also:TODAY})],
         rows:['House used','PV produced','Battery charged','Exported']},
-      price:{title:'Price now',fields:[n('cheap_c','Cheap at or below',12,'c/kWh'),n('peak_c','Peak at or above',40,'c/kWh')],rows:['Bar','Feed-in now','Cheap window','Daily supply']},
+      price:{title:'Price now',fields:[n('cheap_c','Cheap at or below',12,'c/kWh'),n('peak_c','Peak at or above',40,'c/kWh')],rows:['Bar','Feed-in now','Cheap window','Daily supply','Demand peak','Demand window']},
       neoess:{title:'Home battery',fields:[t('name','Battery name','names.battery','Home battery'),e('bat_kw','Battery power','sensor','battery.power',{dc:'power',unit:PW,re:/batt/i}),
         n('sign','Power sign: +1 = discharging positive, -1 = charging positive',1,'')],rows:['Stored','Usable above reserve','Room to full','Lasts until','Plan']},
       charge:{title:'EV · Charge',fields:[t('name','EV name','names.ev','EV'),e('ev_soc','EV SoC','sensor','ev.soc',evsoc),e('ev_plug','Plugged-in sensor','binary_sensor','ev.plug',{re:/(plug|connected|charging|charger)/i}),
@@ -1285,15 +1285,15 @@ class AmpxHome extends HTMLElement {
 
     // ---- pricing ----
     const level = c => c <= pc.cheap_c ? ['var(--good)','cheap'] : c >= pc.peak_c ? ['var(--bad)','peak'] : ['var(--warn)','normal'];
-    const [col, word] = level(e.import_rate ?? 0);
+    const [col, word] = level(e.import_rate ?? 0), dm = e.demand;
     const nextAt = e.next_change ? Date.parse(e.next_change) : null, mins = nextAt ? Math.max(0, Math.round((nextAt - Date.now()) / 60000)) : null;
     const until = mins == null ? '' : mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
     const cheapRow = sch.filter(r => r.import <= pc.cheap_c).map(r => r.hour);
     const cheapTxt = cheapRow.length ? `${String(cheapRow[0]).padStart(2,'0')}:00–${String(cheapRow.at(-1) + 1).padStart(2,'0')}:00` : null;
     const ribbon = sch.length ? `<div class="ax-ribbon">${sch.map(r=>`<i style="background:${level(r.import)[0]}" class="${r.hour === d.hour ? 'now' : ''}" title="${r.hour}:00 · ${r.import}c · export ${r.feed_in}c"></i>`).join('')}</div><div class="ax-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>` : '';
     const price = tile('spark','Price now',`<span style="color:${col};display:inline-flex;align-items:baseline;gap:4px">${e.import_rate != null ? Number(e.import_rate).toFixed(1) : '—'}<small>c/kWh</small></span>`,
-      `<div class="ax-chips"><span class="ax-chip" style="--c:${col}">${word} · ${escapeHTML(String(e.period || '').replace('_',' '))}</span>${until ? `<span class="ax-chip">${escapeHTML(String(e.next_period || '').replace('_',' '))} in ${until}</span>` : ''}</div>${this.shown('price','Bar') ? ribbon : ''}
-       <div class="device-rows">${row('Feed-in now',e.feed_in_rate != null ? `${e.feed_in_rate}c` : null,'price')}${row('Cheap window',cheapTxt,'price')}${row('Daily supply',e.daily_charge != null ? $(e.daily_charge) : null,'price')}</div>`,(e.import_rate ?? 99) <= pc.cheap_c ? 'active' : '','price','price');
+      `<div class="ax-chips"><span class="ax-chip" style="--c:${col}">${word} · ${escapeHTML(String(e.period || '').replace('_',' '))}</span>${until ? `<span class="ax-chip">${escapeHTML(String(e.next_period || '').replace('_',' '))} in ${until}</span>` : ''}${dm && dm.in_window ? `<span class="ax-chip" style="--c:var(--bad)">demand window${dm.slot_kw != null ? ` · ${dm.slot_kw} kW now` : ''}</span>` : ''}</div>${this.shown('price','Bar') ? ribbon : ''}
+       <div class="device-rows">${row('Feed-in now',e.feed_in_rate != null ? `${e.feed_in_rate}c` : null,'price')}${row('Cheap window',cheapTxt,'price')}${row('Daily supply',e.daily_charge != null ? $(e.daily_charge) : null,'price')}${dm ? row("Demand peak",`${dm.max_kw.toFixed(2)} kW · ${$(dm.month_cost)}/mo`,"price") : ''}${dm ? row("Demand window",`${dm.window} Mon–Fri`,"price") : ''}</div>`,(e.import_rate ?? 99) <= pc.cheap_c ? 'active' : '','price','price');
 
     // ---- NeoESS ----
     const soc = e.battery_soc ?? num(this.tcfg('hoenx').ess_soc), bkw0 = kw(cfg.bat_kw), bkw = bkw0 == null ? null : bkw0 * (Number(cfg.sign) || 1), charging = bkw != null && bkw < -0.05, discharging = bkw != null && bkw > 0.05; // NeoESS sensor: + discharge
@@ -1313,6 +1313,7 @@ class AmpxHome extends HTMLElement {
     let advice;
     if (need != null && need < 0.5) advice = `At ${target}% — nothing to do.`;
     else if (!plugged) advice = (e.import_rate ?? 99) <= pc.cheap_c ? `Cheap window now (${cRate}c) — plug in.` : cheapTxt ? `Plug in for the cheap window ${cheapTxt}.` : 'Plug in when convenient.';
+    else if (evKw > 0.2 && fromGrid > 0.05 && e.demand && e.demand.in_window) advice = `Demand window (${e.demand.window}) — grid charging now can set this month's demand peak. Pause until ${e.demand.window.slice(6)}.`;
     else if (evKw > 0.2 && fromGrid > 0.05 && cRate >= 30) advice = `Pulling ${cRate}c grid power — pause until ${cheapTxt ? cheapTxt.slice(0,5) : 'cheaper'}.`;
     else if (evKw > 0.2) advice = fromGrid > 0.05 ? `Charging at ${cRate}c — fine.` : `Charging free from ${bn}/solar.`;
     else advice = cheapTxt ? `Plugged in, waiting — start at ${cheapTxt.slice(0,5)}.` : 'Plugged in, idle.';
