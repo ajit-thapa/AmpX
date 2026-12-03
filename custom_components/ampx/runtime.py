@@ -330,9 +330,11 @@ class AmpX:
                 else:
                     text = await self.ask_agent(orb_mod.SYSTEM + "\n\n" + ctx)
                 data = orb_mod.parse(text)
+                self._gw_ok = True
                 if data:
                     data["source"] = "ai"
             except Exception as err:  # noqa: BLE001 - fall back to rules
+                self._gw_ok, self._gw_at = False, None
                 _LOGGER.debug("Orb AI read failed: %s", err)
         if not data:
             data = orb_mod.fallback(self.snapshot or {}, self.alerts, vibe, now)
@@ -497,10 +499,13 @@ class AmpX:
     async def _gateway_alert(self, now: datetime) -> list[dict[str, Any]]:
         if not self.gateway:
             return []
+        # Probe only while it looks down (a real AI call marks it): no heavy model list every 10 minutes.
+        if self._gw_ok is not False:
+            return []
         if not self._gw_at or now - self._gw_at > timedelta(minutes=10):
             self._gw_at = now
             try:
-                await self.gateway.async_list_models()
+                await self.gateway.async_ping()
                 self._gw_ok = True
             except Exception:  # noqa: BLE001 - any failure means the AI is unreachable
                 self._gw_ok = False

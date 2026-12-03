@@ -243,7 +243,14 @@ def gateway_schema(hass, current: dict[str, Any], models: list[str]) -> vol.Sche
     """The AI gateway page: where it is, how to reach it, which models AmpX uses."""
     from .gateway_llm import STRUCTURED_MODES
 
-    picks = list(dict.fromkeys(["auto", "auto/fast", "auto/cheap", *models])) if ("auto" in models or not models) else models
+    from .gateway import OPENROUTER_AUTO
+
+    if OPENROUTER_AUTO in models:  # OpenRouter: put its router first, the rest stay in the list
+        picks = list(dict.fromkeys([OPENROUTER_AUTO, *models]))
+    elif "auto" in models or not models:
+        picks = list(dict.fromkeys(["auto", "auto/fast", "auto/cheap", *models]))
+    else:
+        picks = models
     model_sel = sel.SelectSelector(sel.SelectSelectorConfig(options=picks, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN))
     fields = {
         CONF_GW_URL: sel.TextSelector(sel.TextSelectorConfig(type=sel.TextSelectorType.URL)),
@@ -305,6 +312,7 @@ class AmpXOptionsFlow(OptionsFlow):
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
         from .gateway import GatewayAuthError, GatewayClient, GatewayConnectionError, GatewayError
+        from .gateway import OPENROUTER_AUTO, default_model
 
         current = self._current()
         errors: dict[str, str] = {}
@@ -333,8 +341,9 @@ class AmpXOptionsFlow(OptionsFlow):
                 errors["base"], detail = "not_openai_compatible", str(err)
             else:
                 data[CONF_GW_URL] = client.base_url  # with the /v1 it found
-                if models and "auto" not in models and data.get(CONF_GW_MODEL) in (None, "", "auto"):
-                    data[CONF_GW_MODEL] = models[0]  # not OmniRoute: `auto` means nothing here
+                if models and data.get(CONF_GW_MODEL) in (None, "", "auto", OPENROUTER_AUTO):
+                    # `auto` is OmniRoute's router; OpenRouter has its own, and other gateways have none
+                    data[CONF_GW_MODEL] = default_model(models, data[CONF_GW_URL])
                 return self.async_create_entry(data={**current, **data})
             current = {**current, **data}
         return self.async_show_form(

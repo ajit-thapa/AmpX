@@ -42,6 +42,28 @@ def normalize_base_url(url: str) -> str:
     return url
 
 
+OPENROUTER_AUTO = "openrouter/auto"
+
+
+def is_openrouter(base_url: str) -> bool:
+    """True for OpenRouter's hosted API (its own auto router and cheap /key probe apply)."""
+    return urlsplit(base_url if "//" in base_url else f"//{base_url}").netloc.lower().endswith("openrouter.ai")
+
+
+def ping_path(base_url: str) -> str:
+    """Cheapest endpoint that proves the gateway answers: OpenRouter lists ~400 models, so ask about the key instead."""
+    return "/key" if is_openrouter(base_url) else "/models"
+
+
+def default_model(models: list[str], base_url: str) -> str:
+    """A sensible model id for this gateway: its own auto router when it has one, else the first listed."""
+    if is_openrouter(base_url) and (OPENROUTER_AUTO in models or not models):
+        return OPENROUTER_AUTO
+    if "auto" in models:
+        return "auto"
+    return models[0] if models else "auto"
+
+
 def _error_text(body: str) -> str:
     try:
         data = json.loads(body)
@@ -70,7 +92,7 @@ class GatewayClient:
 
     @property
     def _headers(self) -> dict[str, str]:
-        headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "HomeAssistant-AmpX (OpenAI-compatible client)", "X-Title": "Home Assistant"}
+        headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "HomeAssistant-AmpX (OpenAI-compatible client)", "X-Title": "Home Assistant", "HTTP-Referer": "https://www.home-assistant.io/"}
         if self._api_key:
             headers["Authorization"] = f"Bearer {self._api_key}"
         return headers
@@ -127,6 +149,10 @@ class GatewayClient:
             raise conn
         raise GatewayError("; ".join(tried) or str(conn))
 
+    async def async_ping(self) -> None:
+        """Cheap liveness check for the health alert; raises a GatewayError when the gateway is unreachable."""
+        await self._request("GET", ping_path(self.base_url))
+
     async def async_list_models(self) -> list[str]:
         """Model ids the gateway offers, sorted."""
         return await self._list_models(self.base_url)
@@ -151,9 +177,16 @@ class GatewayClient:
         ids = {str(r.get("id") or r.get("name") or r.get("model")) if isinstance(r, dict) else str(r) for r in rows}
         return sorted(i for i in ids if i and i != "None")
 
+    def _payload(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """OmniRoute's `auto` router means nothing elsewhere: on OpenRouter use its own."""
+        model = str(payload.get("model") or "")
+        if is_openrouter(self.base_url) and (not model or model.split("/")[0] == "auto"):
+            return {**payload, "model": OPENROUTER_AUTO}
+        return payload
+
     async def async_chat(self, payload: dict[str, Any]) -> dict[str, Any]:
         """One non-streaming chat completion."""
-        resp = await self._request("POST", "/chat/completions", {**payload, "stream": False})
+        resp = await self._request("POST", "/chat/completions", {**self._payload(payload), "stream": False})
         try:
             data = await resp.json(content_type=None)
         except ValueError as err:
@@ -164,7 +197,7 @@ class GatewayClient:
 
     async def async_stream_chat(self, payload: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         """Stream a chat completion, yielding each server-sent chunk as a dict."""
-        resp = await self._request("POST", "/chat/completions", {**payload, "stream": True})
+        resp = await self._request("POST", "/chat/completions", {**self._payload(payload), "stream": True})
         if "json" in (resp.content_type or "") and "event-stream" not in (resp.content_type or ""):
             # Gateway ignored stream=true and answered in one piece: hand it on as one chunk.
             data = await resp.json(content_type=None)
