@@ -253,7 +253,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .round{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:18px;line-height:1;color:var(--ink);flex:none}
 .spark{width:100%;height:56px;overflow:visible}
 .spark .line{fill:none;stroke:var(--hot);stroke-width:1.6;vector-effect:non-scaling-stroke}
-.hoenx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin:8px 0 6px}.hoenx span{display:flex;flex-direction:column;min-width:0}.hoenx small{font-size:10.5px;opacity:.65}.hoenx b{font-size:13px;font-weight:600;white-space:nowrap}
+.hoenx{display:grid;grid-template-columns:1fr;gap:0;margin:8px 0 6px;width:100%;position:relative;z-index:1}.hoenx span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--muted) 14%,transparent);text-align:left}.hoenx span:last-child{border-bottom:0}.hoenx small{font-size:12px;opacity:.7;text-align:left}.hoenx b{font-size:13px;font-weight:600;white-space:nowrap}
 .price{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500}
 .price i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 
