@@ -164,7 +164,7 @@
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
         <ha-card class="${emb ? "emb" : dark ? "dark" : "light"}">
           ${this._cfg.title && !emb ? `<div class="hd"><span>${esc(this._cfg.title)}</span><span class="live"><i></i>Live</span></div>` : ""}
-          <div class="wrap${this._cfg.side === false ? " solo" : ""}"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>${side}</div>
+          <div class="wrap${this._cfg.side === false ? (this._cfg.slot ? " slotted" : " solo") : ""}"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>${side}${this._cfg.slot ? '<slot name="side"></slot>' : ""}</div>
         </ha-card>`;
     }
   }
@@ -196,6 +196,8 @@ ha-card.emb .fl{max-height:440px;margin:0 auto}
 ha-card{container-type:inline-size}
 .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);gap:18px;align-items:center}
 .wrap.solo{grid-template-columns:1fr}
+.wrap.slotted{grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);align-items:stretch;gap:8px}
+@container (max-width:720px){.wrap.slotted{grid-template-columns:1fr}}
 .side{display:flex;flex-direction:column;gap:14px}
 .soc{padding:14px 16px;border-radius:20px;background:var(--surf);box-shadow:4px 4px 10px var(--lo),-4px -4px 10px var(--hi)}
 .soch{display:flex;align-items:center;gap:8px;font-size:12.5px}
@@ -226,7 +228,7 @@ ha-card{container-type:inline-size}
       slot.className = "block";
       slot.innerHTML = `<div class="block-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>Energy flow</h2><span class="count">live</span></div>`;
       const card = document.createElement("ampx-flow-card");
-      card.setConfig({ ...(flow && typeof flow === "object" ? flow : {}), embedded: true, ...(aura.localName === "ampx-home" ? { side: false } : {}) });
+      card.setConfig({ ...(flow && typeof flow === "object" ? flow : {}), embedded: true, ...(aura.localName === "ampx-home" ? { side: false, slot: true } : {}) });
       slot.appendChild(card);
       body.parentNode.insertBefore(slot, body);
     }

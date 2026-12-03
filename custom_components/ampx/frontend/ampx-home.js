@@ -55,7 +55,7 @@ const AURA_CSS = `
 .ax-panel footer{display:flex;align-items:center;gap:10px;margin-top:16px}.ax-panel footer [data-save]{margin-left:auto;padding:9px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg,#fff);font-weight:600;cursor:pointer}.ax-msg{font-size:12px;color:var(--muted)}.ax-note{font-size:11px;color:var(--muted);margin:10px 0 0}
 @keyframes axfade{from{opacity:0}}
 .ax-flowgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:stretch}@media(max-width:900px){.ax-flowgrid{grid-template-columns:1fr}}
-.ax-nowcol{display:flex}.ax-now{flex:1;display:flex;flex-direction:column;border-radius:24px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised);overflow:hidden}
+.ax-nowcol{display:flex;min-width:0}.ax-now{flex:1;display:flex;flex-direction:column;border-radius:18px;background:color-mix(in srgb,var(--muted) 6%,transparent);overflow:hidden}
 .ax-row{border-bottom:1px solid color-mix(in srgb,var(--muted) 16%,transparent);flex:1;display:flex;flex-direction:column;justify-content:center}.ax-row:last-child{border-bottom:0}
 .ax-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:4px 10px;padding:14px 18px}.ax-row>summary::-webkit-details-marker{display:none}
 .ax-ri{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--axc,var(--muted)) 16%,transparent);color:var(--axc,var(--muted))}.ax-ri svg{width:16px;height:16px}
@@ -1299,14 +1299,11 @@ class AmpxHome extends HTMLElement {
   placeNow() {
     const root = this.shadowRoot, slot = root && root.querySelector('#ampx-flow-slot'), html = this._nowHTML || '';
     const fallback = root && root.querySelector('#ax-now-fallback');
-    if (!slot) { if (fallback) fallback.innerHTML = html; return; }
+    const card = slot && slot.querySelector('ampx-flow-card');
+    if (!card) { if (fallback) fallback.innerHTML = html; return; }
     if (fallback) fallback.innerHTML = '';
-    let grid = slot.querySelector('.ax-flowgrid');
-    const card = slot.querySelector('ampx-flow-card');
-    if (!grid) { grid = document.createElement('div'); grid.className = 'ax-flowgrid'; slot.appendChild(grid); }
-    if (card && card.parentNode !== grid) grid.prepend(card);
-    let col = grid.querySelector('.ax-nowcol');
-    if (!col) { col = document.createElement('div'); col.className = 'ax-nowcol'; grid.appendChild(col); }
+    let col = card.querySelector('.ax-nowcol');
+    if (!col) { col = document.createElement('div'); col.className = 'ax-nowcol'; col.slot = 'side'; card.appendChild(col); }
     if (col.__html !== html) { col.innerHTML = html; col.__html = html; }
   }
   ampxSolar(d,compact = false) {
