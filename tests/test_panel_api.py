@@ -97,3 +97,17 @@ async def test_analysis_day_from_energy_counters_and_raw_history(hass: HomeAssis
     assert len(res["series"]) == 288 and len(res["prices"]) == 24
     noon = res["series"][12 * 12]
     assert noon["pv"] == 5 and noon["battery"] == -3 and noon["soc"] == 60
+
+
+async def test_ui_settings_round_trip(hass: HomeAssistant, hass_ws_client):
+    brain = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "ampx/ui_set", "tile": "neoess", "settings": {"soc": "sensor.x", "hide": ["plan"]}})
+    assert (await ws.receive_json())["result"]["ui"]["neoess"]["soc"] == "sensor.x"
+    assert brain.ui["neoess"]["hide"] == ["plan"]
+    await ws.send_json({"id": 2, "type": "ampx/ui_set", "tile": "Bad Name!", "settings": {}})
+    assert not (await ws.receive_json())["success"]
+    await ws.send_json({"id": 3, "type": "ampx/ui_set", "tile": "neoess", "settings": None})
+    await ws.receive_json()
+    await ws.send_json({"id": 4, "type": "ampx/ui_get"})
+    assert (await ws.receive_json())["result"]["ui"] == {}

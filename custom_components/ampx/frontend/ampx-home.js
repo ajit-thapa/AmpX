@@ -44,7 +44,17 @@ const AURA_CSS = `
 .ax-ax{font-size:13px;fill:var(--muted);text-anchor:middle}.ax-now{stroke:var(--accent);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.ax-live{fill:#E9A23B;stroke:var(--base);stroke-width:2}
 .ax-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
 .ax-stat{padding:12px 14px;border-radius:18px;background:var(--concave);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;gap:2px}.ax-stat span{font-size:11.5px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:500;letter-spacing:-.03em}.ax-stat small{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.ax-ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:color-mix(in srgb,var(--t) 18%,transparent);color:var(--t)}.ax-ic svg{width:14px;height:14px}.ax-stat{border-left:3px solid var(--t)}
-.ax-tile .tile-art{top:8px;bottom:auto;right:6px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
+.ax-gear{position:absolute;top:12px;right:46px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:transparent;border:0;color:var(--muted);opacity:.55;cursor:pointer;z-index:3}.ax-gear:hover{opacity:1;background:color-mix(in srgb,var(--muted) 14%,transparent)}.ax-gear svg{width:16px;height:16px}.ax-tile .ax-gear{right:12px}
+.ax-today-head{display:flex;justify-content:flex-end;margin:-38px 0 8px;height:30px;position:relative}.ax-today-head .ax-gear{position:static}
+.ax-vibe-gear{display:inline-flex;align-items:center;gap:4px}.ax-vibe-gear svg{width:14px;height:14px}
+.ax-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.42);display:grid;place-items:end center;animation:axfade .18s}@media(min-width:700px){.ax-sheet{place-items:center}}
+.ax-panel{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--surface,var(--bg,#fff));color:var(--ink);border-radius:20px 20px 0 0;padding:16px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}@media(min-width:700px){.ax-panel{border-radius:20px}}
+.ax-panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ax-panel header b{display:flex;gap:8px;align-items:center;font-size:16px}.ax-panel header svg{width:18px;height:18px}.ax-panel header button{font-size:24px;background:none;border:0;color:inherit;cursor:pointer}
+.ax-fields{display:grid;gap:10px}.ax-f{display:grid;grid-template-columns:1fr;gap:4px;font-size:12px}.ax-f span{color:var(--muted)}.ax-f input{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);background:color-mix(in srgb,var(--muted) 7%,transparent);color:var(--ink);width:100%;box-sizing:border-box}.ax-f em{font-style:normal;font-size:11px}
+.ax-panel h4{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:500}.ax-rows{display:flex;flex-wrap:wrap;gap:8px}.ax-r{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--muted) 10%,transparent)}
+.ax-panel footer{display:flex;align-items:center;gap:10px;margin-top:16px}.ax-panel footer [data-save]{margin-left:auto;padding:9px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg,#fff);font-weight:600;cursor:pointer}.ax-msg{font-size:12px;color:var(--muted)}.ax-note{font-size:11px;color:var(--muted);margin:10px 0 0}
+@keyframes axfade{from{opacity:0}}
+.ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.ax-stat{position:relative;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);display:flex;flex-direction:column;gap:2px;overflow:hidden}.ax-stat small{font-size:11px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:600}.ax-stat em{font-style:normal;font-size:11px;color:var(--muted)}.ax-stat i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--good)}
 .ax-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ax-chip{font-size:11px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--muted)) 18%,transparent);color:var(--c,var(--ink))}
 .ax-soc{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);margin:6px 0;width:100%}.ax-soc i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:99px;background:#3FA77A}.ax-soc.ev i{background:#9B6BD6}.ax-soc b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.6}
@@ -1005,8 +1015,7 @@ class AmpxHome extends HTMLElement {
   /* HoEnX: the home's energy at a glance (overridable with `hoenx:` in the card config). */
   hoenxRows() {
     const h = this._hass; if (!h) return '';
-    const c = {pv_forecast:'sensor.solcast_pv_forecast_forecast_today',pv_today:'sensor.neoess_pv_generated_today',ess_soc:'sensor.neoess_battery_percentage',
-      ev_soc:'sensor.byd_sealion_7_battery_level',used_today:'sensor.neoess_consumed_today',...(this.config?.hoenx || {})};
+    const c = this.tcfg('hoenx',this.config?.hoenx || {});
     const num = id => { const v = parseFloat(h.states[id]?.state); return isFinite(v) ? v : null; };
     const kwh = v => v == null ? '—' : `${v.toFixed(v >= 10 ? 0 : 1)} kWh`, pct = v => v == null ? '—' : `${Math.round(v)}%`;
     const d = this.ampxDay(), o = this.ampx(), t = d && d.total;
@@ -1016,7 +1025,7 @@ class AmpxHome extends HTMLElement {
       ['NeoESS',pct(num(c.ess_soc))],['SL7',pct(num(c.ev_soc))],
       ['Used',kwh(num(c.used_today))],['Cost',cost == null ? '—' : `${cost < 0 ? '-' : ''}$${Math.abs(cost).toFixed(2)}`],
     ];
-    return `<div class="hoenx">${rows.map(([k,v])=>`<span><small>${k}</small><b>${escapeHTML(v)}</b></span>`).join('')}</div>`;
+    return `<div class="hoenx">${rows.filter(([k])=>this.shown('hoenx',k)).map(([k,v])=>`<span><small>${k}</small><b>${escapeHTML(v)}</b></span>`).join('')}</div>`;
   }
   ampxAgenda() {
     const now = Date.now(), hass = this._hass; if (!hass) return {events:this._axEvents || [], todos:this._axTodos || []};
@@ -1040,6 +1049,72 @@ class AmpxHome extends HTMLElement {
     }
     return {events:this._axEvents || [], todos:this._axTodos || [], cals, lists};
   }
+  /* ---- per-tile settings (saved in AmpX, shared by every screen) ---- */
+  tileSchema() {
+    const e = (key,label,dom,def) => ({key,label,type:'entity',dom,def});
+    const n = (key,label,def,unit) => ({key,label,type:'number',def,unit});
+    return {
+      hoenx:{title:'HoEnX',fields:[e('pv_forecast','PV forecast today','sensor','sensor.solcast_pv_forecast_forecast_today'),e('pv_today','PV produced today','sensor','sensor.neoess_pv_generated_today'),e('ess_soc','NeoESS SoC','sensor','sensor.neoess_battery_percentage'),e('ev_soc','SL7 SoC','sensor','sensor.byd_sealion_7_battery_level'),e('used_today','House used today','sensor','sensor.neoess_consumed_today')],
+        rows:['PV forecast','Produced','NeoESS','SL7','Used','Cost']},
+      weather:{title:'Weather',fields:[e('weather','Weather entity','weather','weather.home')],rows:['High / low','Rain next 12h','UV · wind','Moon']},
+      today:{title:'Solar · today',fields:[e('used','House used today','sensor','sensor.neoess_consumed_today'),e('pv','PV produced today','sensor','sensor.neoess_pv_generated_today'),e('fc','PV forecast today','sensor','sensor.solcast_pv_forecast_forecast_today'),e('chg','Battery charged today','sensor','sensor.neoess_battery_charged_today'),e('dis','Battery discharged today','sensor','sensor.neoess_battery_discharged_today'),e('imp','Grid import today','sensor','sensor.neoess_grid_import_today'),e('exp','Exported today','sensor','sensor.neoess_feed_in_today')],
+        rows:['House used','PV produced','NeoESS charged','Exported']},
+      price:{title:'Price now',fields:[n('cheap_c','Cheap at or below',12,'c/kWh'),n('peak_c','Peak at or above',40,'c/kWh')],rows:['Bar','Feed-in now','Cheap window','Daily supply']},
+      neoess:{title:'NeoESS',fields:[e('bat_kw','Battery power','sensor','sensor.neoess_battery_power')],rows:['Stored','Usable above reserve','Room to full','Lasts until','Plan']},
+      charge:{title:'SL7 · Charge',fields:[e('ev_soc','SL7 SoC','sensor','sensor.byd_sealion_7_battery_level'),e('ev_plug','Plugged-in sensor','binary_sensor','binary_sensor.byd_sealion_7_charging'),e('ev_kw','Charger power','sensor','sensor.tesla_wall_connector_total_power'),e('ev_session','Session energy','sensor','sensor.tesla_wall_connector_session_energy'),e('grid_kw','Grid power','sensor','sensor.neoess_grid_consumption'),
+        n('target','Target',80,'%'),n('ev_kwh','SL7 battery',82.56,'kWh'),n('charger_kw','Charger max',7.2,'kW')],rows:['To target','Source','Cost','This session','Advice']},
+      vibe:{title:'Orb vibe',fields:[e('ess','NeoESS SoC','sensor','sensor.neoess_battery_percentage'),e('ev','SL7 SoC','sensor','sensor.byd_sealion_7_battery_level'),e('forecast','PV forecast today','sensor','sensor.solcast_pv_forecast_forecast_today'),e('produced','PV produced today','sensor','sensor.neoess_pv_generated_today'),e('download','Internet download','sensor','sensor.speedtest_download'),e('ping','Internet ping','sensor','sensor.speedtest_ping'),
+        n('good_solar_kwh','Good solar day',45,'kWh'),n('good_mbps','Good internet',100,'Mbps')],rows:['Batteries','Solar','Weather','Internet','Health'],rowsLabel:'Count in score'},
+    };
+  }
+  loadUiPrefs(force = false) {
+    if (!this._hass || (this._uiAt && !force && Date.now() - this._uiAt < 300000)) return;
+    this._uiAt = Date.now();
+    this._hass.callWS({type:'ampx/ui_get'}).then(r=>{ this.uiPrefs = r.ui || {}; this.invalidate?.(); this.queue?.(); }).catch(()=>{});
+  }
+  /* settings for a tile: saved > card config > defaults */
+  tcfg(tile,legacy = {}) {
+    this.loadUiPrefs();
+    const sc = this.tileSchema()[tile], def = {};
+    (sc?.fields || []).forEach(f=>{ def[f.key] = f.def; });
+    return {...def,...legacy,...((this.uiPrefs || {})[tile] || {})};
+  }
+  shown(tile,row) { return !(((this.uiPrefs || {})[tile] || {}).hide || []).includes(row); }
+  gear(tile) { return `<button class="ax-gear" data-gear="${tile}" aria-label="Settings">${icon('settings')}</button>`; }
+  openSettings(tile) {
+    const sc = this.tileSchema()[tile]; if (!sc) return;
+    const cur = this.tcfg(tile), hide = cur.hide || [], S = this._hass?.states || {};
+    const status = id => { const st = S[id]; return !id ? ['—','var(--muted)'] : !st ? ['not found','var(--bad)'] : ['unknown','unavailable'].includes(st.state) ? [st.state,'var(--warn)'] : [`${st.state}${st.attributes.unit_of_measurement ? ' ' + st.attributes.unit_of_measurement : ''}`,'var(--good)']; };
+    const lists = [...new Set(sc.fields.filter(f=>f.type === 'entity').map(f=>f.dom))].map(d=>`<datalist id="axl-${d}">${Object.keys(S).filter(id=>id.startsWith(d + '.')).sort().map(id=>`<option value="${id}">${escapeHTML(S[id].attributes.friendly_name || '')}</option>`).join('')}</datalist>`).join('');
+    const fields = sc.fields.map(f=>{
+      if (f.type === 'entity') { const [t,c] = status(cur[f.key]); return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><input data-k="${f.key}" data-t="entity" list="axl-${f.dom}" value="${escapeHTML(cur[f.key] || '')}" spellcheck="false"><em style="color:${c}">${escapeHTML(t)}</em></label>`; }
+      return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><input data-k="${f.key}" data-t="number" type="number" step="any" value="${escapeHTML(cur[f.key] ?? '')}"><em>${escapeHTML(f.unit || '')}</em></label>`;
+    }).join('');
+    const rows = (sc.rows || []).map(r=>`<label class="ax-r"><input type="checkbox" data-row="${escapeHTML(r)}" ${hide.includes(r) ? '' : 'checked'}>${escapeHTML(r)}</label>`).join('');
+    const sheet = document.createElement('div');
+    sheet.className = 'ax-sheet';
+    sheet.innerHTML = `<div class="ax-panel" role="dialog" aria-label="${escapeHTML(sc.title)} settings"><header><b>${icon('settings')} ${escapeHTML(sc.title)}</b><button data-x aria-label="Close">×</button></header>${lists}
+      <div class="ax-fields">${fields}</div>${rows ? `<h4>${escapeHTML(sc.rowsLabel || 'Show')}</h4><div class="ax-rows">${rows}</div>` : ''}
+      <footer><button data-reset class="quiet">Reset to defaults</button><span class="ax-msg"></span><button data-save>Save</button></footer><p class="ax-note">Saved in AmpX — applies on every screen.</p></div>`;
+    const close = () => sheet.remove();
+    sheet.addEventListener('click',ev=>{ if (ev.target === sheet || ev.target.closest('[data-x]')) close(); });
+    sheet.querySelectorAll('input[data-t=entity]').forEach(inp=>inp.addEventListener('input',()=>{ const [t,c] = status(inp.value.trim()); const em = inp.nextElementSibling; em.textContent = t; em.style.color = c; }));
+    const save = async settings => {
+      const msg = sheet.querySelector('.ax-msg'); msg.textContent = 'Saving…';
+      try { const r = await this._hass.callWS({type:'ampx/ui_set',tile,settings}); this.uiPrefs = r.ui || {}; close(); this._dayAt = 0; this.render(); }
+      catch (err) { msg.textContent = err?.message || 'Could not save (admin only)'; }
+    };
+    sheet.querySelector('[data-reset]').onclick = () => save(null);
+    sheet.querySelector('[data-save]').onclick = () => {
+      const out = {};
+      sheet.querySelectorAll('input[data-k]').forEach(i=>{ const v = i.value.trim(); const f = sc.fields.find(x=>x.key === i.dataset.k); if (v === '' || String(v) === String(f.def)) return; out[i.dataset.k] = i.dataset.t === 'number' ? Number(v) : v; });
+      const hidden = [...sheet.querySelectorAll('input[data-row]')].filter(i=>!i.checked).map(i=>i.dataset.row);
+      if (hidden.length) out.hide = hidden;
+      save(Object.keys(out).length ? out : null);
+    };
+    this.root.appendChild(sheet);
+    sheet.querySelector('input')?.focus();
+  }
   /* Moon phase from the synodic month (no entity needed). */
   moonPhase(at = Date.now()) {
     const syn = 29.530588853, ref = Date.UTC(2000,0,6,18,14) ; // new moon 6 Jan 2000 18:14 UTC
@@ -1051,7 +1126,7 @@ class AmpxHome extends HTMLElement {
     return {name, emoji, illum, next: toFull < toNew ? `Full in ${Math.round(toFull)}d` : `New in ${Math.round(toNew)}d`};
   }
   weatherTile() {
-    const w = this.weatherRow(); if (!w) return '';
+    const wc = this.tcfg('weather',{weather:this.config?.weather_entity}), w0 = this.row(wc.weather), w = w0?.domain === 'weather' ? w0 : this.weatherRow(); if (!w) return '';
     this.subscribeForecast(w);
     const a = w.attrs, u = a.temperature_unit || '°C', today = (this.forecast?.daily || [])[0] || {};
     const now = Date.now(), hourly = (this.forecast?.hourly || []).filter(h=>Date.parse(h.datetime) + 3600e3 > now).slice(0,12);
@@ -1063,10 +1138,10 @@ class AmpxHome extends HTMLElement {
       ['Rain next 12h', rain != null ? `${Math.round(rain)}%` : null],
       ['UV · wind', `${a.uv_index != null ? Math.round(a.uv_index) : '—'} · ${a.wind_speed != null ? Math.round(a.wind_speed) + ' ' + (a.wind_speed_unit || '') : '—'}`],
       ['Moon', `${m.emoji} ${m.name} · ${m.illum}%`],
-    ].filter(r=>r[1] != null);
+    ].filter(r=>r[1] != null && this.shown('weather',r[0]));
     const body = `<span class="value">${a.temperature != null ? Math.round(a.temperature) : '—'}${escapeHTML(u)}</span><small>${icon(weatherGlyph[w.state] || 'weather')} ${escapeHTML(cond)} · ${a.humidity ?? '—'}% RH</small>
       <div class="ax-mrows">${rows.map(([k,v])=>`<span>${escapeHTML(k)} <b>${escapeHTML(v)}</b></span>`).join('')}</div><small>${escapeHTML(m.next)}</small>`;
-    return this.card('weather', w.state === 'sunny' || w.state === 'clear-night', body, drawing(this.isNight() ? 'moon' : 'sun'), true);
+    return this.card('weather', w.state === 'sunny' || w.state === 'clear-night', body, drawing(this.isNight() ? 'moon' : 'sun'), true, 'weather');
   }
   agendaTiles() {
     const {events, todos, cals, lists} = this.ampxAgenda(), d = this._ampxData || {}, out = [];
@@ -1098,66 +1173,63 @@ class AmpxHome extends HTMLElement {
   ampxBlocks() {
     const d = this.ampx(); if (!d) return '';
     const h = this._hass, e = d.energy || {}, p = d.profile || {}, sch = d.schedule || [], sl = d.sealion7 || {}, plan = d.plan || {};
-    const cfg = {used:'sensor.neoess_consumed_today',pv:'sensor.neoess_pv_generated_today',fc:'sensor.solcast_pv_forecast_forecast_today',
-      chg:'sensor.neoess_battery_charged_today',dis:'sensor.neoess_battery_discharged_today',imp:'sensor.neoess_grid_import_today',exp:'sensor.neoess_feed_in_today',
-      bat_kw:'sensor.neoess_battery_power',grid_kw:'sensor.neoess_grid_consumption',ev_kw:'sensor.tesla_wall_connector_total_power',
-      ev_soc:'sensor.byd_sealion_7_battery_level',ev_plug:'binary_sensor.byd_sealion_7_charging',ev_session:'sensor.tesla_wall_connector_session_energy',
-      ...(this.config?.energy_page?.ampx || {})};
+    const leg = this.config?.energy_page?.ampx || {};
+    const cfg = {...this.tcfg('today',leg),...this.tcfg('neoess',leg),...this.tcfg('charge',leg)}, pc = this.tcfg('price',leg);
     const num = id => { const v = parseFloat(h?.states[id]?.state); return isFinite(v) ? v : null; };
     const kw = id => { const s = h?.states[id], v = num(id); return v == null ? null : (s.attributes.unit_of_measurement || '').toLowerCase() === 'w' ? v / 1000 : v; };
     const kwh = v => v == null ? '—' : `${(Math.round(v * 10) / 10).toFixed(v >= 100 ? 0 : 1)} kWh`, $ = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
-    const row = (k,v) => v == null || v === false ? '' : `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(String(v))}</b></div>`;
-    const tile = (glyph,label,value,body,cls = '',artKey = '') => `<article class="tile ax-tile ax-${artKey} ${cls}"><span class="label">${icon(glyph)}${escapeHTML(label)}</span><div class="card-body"><span class="big-value ax-big">${value}</span>${body}</div>${artKey ? drawing(artKey) : ''}</article>`;
+    const row = (k,v,tile = '') => v == null || v === false || (tile && !this.shown(tile,k)) ? '' : `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(String(v))}</b></div>`;
+    const tile = (glyph,label,value,body,cls = '',artKey = '',gt = '') => `<article class="tile ax-tile ax-${artKey} ${cls}"><span class="label">${icon(glyph)}${escapeHTML(label)}</span>${gt ? this.gear(gt) : ''}<div class="card-body"><span class="big-value ax-big">${value}</span>${body}</div>${artKey ? drawing(artKey) : ''}</article>`;
     const hhmm = ms => this.time(ms);
 
     // ---- today strip (top of Solar) ----
     const used = num(cfg.used), pv = num(cfg.pv), fc = num(cfg.fc) ?? e.pv_today, chg = num(cfg.chg), dis = num(cfg.dis), imp = num(cfg.imp), exp = num(cfg.exp);
     const pct = fc ? Math.min(100, Math.round(((pv || 0) / fc) * 100)) : null;
-    const stat = (label,val,sub,bar,g = 'bolt',tint = 'var(--muted)') => `<div class="ax-stat" style="--t:${tint}"><small><span class="ax-ic">${icon(g)}</span>${escapeHTML(label)}</small><b>${escapeHTML(val)}</b>${sub ? `<em>${escapeHTML(sub)}</em>` : ''}${bar != null ? `<i style="--p:${bar}%"></i>` : ''}</div>`;
-    const today = `<div class="ax-today">
+    const stat = (label,val,sub,bar,g = 'bolt',tint = 'var(--muted)') => !this.shown('today',label) ? '' : `<div class="ax-stat" style="--t:${tint}"><small><span class="ax-ic">${icon(g)}</span>${escapeHTML(label)}</small><b>${escapeHTML(val)}</b>${sub ? `<em>${escapeHTML(sub)}</em>` : ''}${bar != null ? `<i style="--p:${bar}%"></i>` : ''}</div>`;
+    const today = `<div class="ax-today-head">${this.gear('today')}</div><div class="ax-today">
       ${stat('House used',kwh(used),imp != null ? `grid ${kwh(imp)}` : '',null,'home','#6C8EBF')}
       ${stat('PV produced',kwh(pv),fc ? `of ${kwh(fc)} forecast` : '',pct,'sun','#E9A23B')}
       ${stat('NeoESS charged',kwh(chg),dis != null ? `used ${kwh(dis)}` : '',null,"bolt","#3FA77A")}
       ${stat('Exported',kwh(exp),e.export_earned != null ? `earned ${$(e.export_earned)}` : '',null,'power','#C86FB5')}</div>`;
 
     // ---- pricing ----
-    const level = c => c <= 12 ? ['var(--good)','cheap'] : c >= 40 ? ['var(--bad)','peak'] : ['var(--warn)','normal'];
+    const level = c => c <= pc.cheap_c ? ['var(--good)','cheap'] : c >= pc.peak_c ? ['var(--bad)','peak'] : ['var(--warn)','normal'];
     const [col, word] = level(e.import_rate ?? 0);
     const nextAt = e.next_change ? Date.parse(e.next_change) : null, mins = nextAt ? Math.max(0, Math.round((nextAt - Date.now()) / 60000)) : null;
     const until = mins == null ? '' : mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
-    const cheapRow = sch.filter(r => r.import <= 12).map(r => r.hour);
+    const cheapRow = sch.filter(r => r.import <= pc.cheap_c).map(r => r.hour);
     const cheapTxt = cheapRow.length ? `${String(cheapRow[0]).padStart(2,'0')}:00–${String(cheapRow.at(-1) + 1).padStart(2,'0')}:00` : null;
     const ribbon = sch.length ? `<div class="ax-ribbon">${sch.map(r=>`<i style="background:${level(r.import)[0]}" class="${r.hour === d.hour ? 'now' : ''}" title="${r.hour}:00 · ${r.import}c · export ${r.feed_in}c"></i>`).join('')}</div><div class="ax-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>` : '';
     const price = tile('spark','Price now',`<span style="color:${col};display:inline-flex;align-items:baseline;gap:4px">${e.import_rate != null ? Number(e.import_rate).toFixed(1) : '—'}<small>c/kWh</small></span>`,
-      `<div class="ax-chips"><span class="ax-chip" style="--c:${col}">${word} · ${escapeHTML(String(e.period || '').replace('_',' '))}</span>${until ? `<span class="ax-chip">${escapeHTML(String(e.next_period || '').replace('_',' '))} in ${until}</span>` : ''}</div>${ribbon}
-       <div class="device-rows">${row('Feed-in now',e.feed_in_rate != null ? `${e.feed_in_rate}c` : null)}${row('Cheap window',cheapTxt)}${row('Daily supply',e.daily_charge != null ? $(e.daily_charge) : null)}</div>`,(e.import_rate ?? 99) <= 12 ? 'active' : '','price');
+      `<div class="ax-chips"><span class="ax-chip" style="--c:${col}">${word} · ${escapeHTML(String(e.period || '').replace('_',' '))}</span>${until ? `<span class="ax-chip">${escapeHTML(String(e.next_period || '').replace('_',' '))} in ${until}</span>` : ''}</div>${this.shown('price','Bar') ? ribbon : ''}
+       <div class="device-rows">${row('Feed-in now',e.feed_in_rate != null ? `${e.feed_in_rate}c` : null,'price')}${row('Cheap window',cheapTxt,'price')}${row('Daily supply',e.daily_charge != null ? $(e.daily_charge) : null,'price')}</div>`,(e.import_rate ?? 99) <= pc.cheap_c ? 'active' : '','price','price');
 
     // ---- NeoESS ----
     const soc = e.battery_soc, bkw = kw(cfg.bat_kw), charging = bkw != null && bkw < -0.05, discharging = bkw != null && bkw > 0.05; // NeoESS sensor: + discharge
     const rt = e.battery_runtime, lasts = rt ? (rt.hours >= 48 ? '2+ days' : hhmm(Date.parse(rt.empty_at))) : null;
     const neo = tile('bolt','NeoESS',`${soc != null ? Math.round(soc) : '—'}<small>%</small>`,
       `<div class="ax-soc"><i style="--p:${soc ?? 0}%"></i></div><div class="ax-chips"><span class="ax-chip" style="--c:${charging ? 'var(--good)' : discharging ? 'var(--warn)' : 'var(--muted)'}">${charging ? `charging ${Math.abs(bkw).toFixed(1)} kW` : discharging ? `discharging ${bkw.toFixed(1)} kW` : 'idle'}</span></div>
-       <div class="device-rows">${row('Stored',e.battery_stored != null ? kwh(e.battery_stored) : null)}${row('Usable above reserve',e.battery_usable != null ? kwh(e.battery_usable) : null)}${row('Room to full',e.battery_room != null ? kwh(e.battery_room) : null)}${row('Lasts until',lasts)}${row('Plan',plan.summary || null)}</div>`,charging ? 'active' : '','battery');
+       <div class="device-rows">${row('Stored',e.battery_stored != null ? kwh(e.battery_stored) : null,'neoess')}${row('Usable above reserve',e.battery_usable != null ? kwh(e.battery_usable) : null,'neoess')}${row('Room to full',e.battery_room != null ? kwh(e.battery_room) : null,'neoess')}${row('Lasts until',lasts,'neoess')}${row('Plan',plan.summary || null,'neoess')}</div>`,charging ? 'active' : '','battery','neoess');
 
     // ---- SL7 charge ----
     const evSoc = num(cfg.ev_soc) ?? sl.soc ?? e.ev_soc, evKw = Math.max(kw(cfg.ev_kw) ?? 0, 0), plugged = h?.states[cfg.ev_plug]?.state === 'on' || e.ev_plugged || evKw > 0.2;
-    const target = sl.target || 80, evCap = p.ev_kwh || 82.56, need = evSoc != null ? Math.max(0, (target - evSoc) / 100 * evCap) : null;
-    const rateKw = evKw > 0.2 ? evKw : (p.ev_charger_kw || 7.2), hrs = need != null ? need / rateKw : null;
-    const gridKw = Math.max(kw(cfg.grid_kw) ?? 0, 0), fromGrid = evKw > 0.2 ? Math.min(1, gridKw / evKw) : (e.import_rate ?? 99) <= 12 ? 1 : 0;
+    const target = Number(cfg.target) || sl.target || 80, evCap = Number(cfg.ev_kwh) || 82.56, need = evSoc != null ? Math.max(0, (target - evSoc) / 100 * evCap) : null;
+    const rateKw = evKw > 0.2 ? evKw : (Number(cfg.charger_kw) || 7.2), hrs = need != null ? need / rateKw : null;
+    const gridKw = Math.max(kw(cfg.grid_kw) ?? 0, 0), fromGrid = evKw > 0.2 ? Math.min(1, gridKw / evKw) : (e.import_rate ?? 99) <= pc.cheap_c ? 1 : 0;
     const cRate = e.import_rate ?? 0, costNow = need != null ? need * fromGrid * cRate / 100 : null;
     const src = evKw > 0.2 ? (fromGrid > 0.05 ? `grid ${Math.round(fromGrid * 100)}%` : 'NeoESS / solar') : '—';
     const surplus = (e.pv_now ?? 0);
     let advice;
     if (need != null && need < 0.5) advice = `At ${target}% — nothing to do.`;
-    else if (!plugged) advice = (e.import_rate ?? 99) <= 12 ? `Cheap window now (${cRate}c) — plug in.` : cheapTxt ? `Plug in for the cheap window ${cheapTxt}.` : 'Plug in when convenient.';
+    else if (!plugged) advice = (e.import_rate ?? 99) <= pc.cheap_c ? `Cheap window now (${cRate}c) — plug in.` : cheapTxt ? `Plug in for the cheap window ${cheapTxt}.` : 'Plug in when convenient.';
     else if (evKw > 0.2 && fromGrid > 0.05 && cRate >= 30) advice = `Pulling ${cRate}c grid power — pause until ${cheapTxt ? cheapTxt.slice(0,5) : 'cheaper'}.`;
     else if (evKw > 0.2) advice = fromGrid > 0.05 ? `Charging at ${cRate}c — fine.` : 'Charging free from NeoESS/solar.';
     else advice = cheapTxt ? `Plugged in, waiting — start at ${cheapTxt.slice(0,5)}.` : 'Plugged in, idle.';
     const session = num(cfg.ev_session);
     const charge = tile('car',`${(p.names || {}).ev || 'SL7'} · Charge`,`${evSoc != null ? Math.round(evSoc) : '—'}<small>%</small>`,
       `<div class="ax-soc ev"><i style="--p:${evSoc ?? 0}%"></i><b style="left:${target}%"></b></div><div class="ax-chips"><span class="ax-chip" style="--c:${evKw > 0.2 ? 'var(--good)' : plugged ? 'var(--warn)' : 'var(--muted)'}">${evKw > 0.2 ? `charging ${evKw.toFixed(1)} kW` : plugged ? 'plugged in' : 'unplugged'}</span></div>
-       <div class="device-rows">${row(`To ${target}%`,need != null ? `${kwh(need)} · ${hrs < 0.05 ? 'done' : `${Math.floor(hrs)}h ${Math.round((hrs % 1) * 60)}m`}` : null)}${row('Source',src)}${row(`Cost to ${target}%`,costNow != null ? (fromGrid < 0.05 ? '$0.00 (NeoESS/solar)' : `${$(costNow)} at ${cRate}c`) : null)}${row('This session',session != null ? kwh(session) : null)}</div>
-       <p class="ax-advice-line">${escapeHTML(advice)}</p>`,evKw > 0.2 ? 'active' : '','car');
+       <div class="device-rows">${!this.shown('charge','To target') ? '' : row(`To ${target}%`,need != null ? `${kwh(need)} · ${hrs < 0.05 ? 'done' : `${Math.floor(hrs)}h ${Math.round((hrs % 1) * 60)}m`}` : null)}${row('Source',src,'charge')}${!this.shown('charge','Cost') ? '' : row(`Cost to ${target}%`,costNow != null ? (fromGrid < 0.05 ? '$0.00 (NeoESS/solar)' : `${$(costNow)} at ${cRate}c`) : null)}${row('This session',session != null ? kwh(session) : null,'charge')}</div>
+       ${this.shown('charge','Advice') ? `<p class="ax-advice-line">${escapeHTML(advice)}</p>` : ''}`,evKw > 0.2 ? 'active' : '','car','charge');
 
     return this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.block('Teraz','spark',`<div class="cards">${price}${neo}${charge}</div>`);
   }
@@ -1244,7 +1316,7 @@ class AmpxHome extends HTMLElement {
           <g class="ring-calibration"><circle cx="180" cy="180" r="165" stroke-dasharray="1 10" opacity=".78"/><path d="M180 13v16m0 302v17M13 180h16m302 0h17M62 62l13 13m210 210 13 13M298 62l-13 13M75 285l-13 13" opacity=".55"/></g>
           <path class="trace" pathLength="1" d="M180 61a119 119 0 1 1-119 119"/><circle cx="180" cy="61" r="3.5" class="point"/><circle cx="180" cy="319" r="2.1" class="point secondary"/><g id="room-signals"></g>
         </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"></button><span class="orb-caption"></span></div>
-        <div class="stage-foot"><span id="stage-weather" class="weather"></span><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
+        <div class="stage-foot"><span id="stage-weather" class="weather"></span><button class="quiet ax-vibe-gear" data-gear="vibe">${icon('settings')} Vibe</button><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
         <div class="presets" id="presets" role="group" aria-label="${T('Sceny')}" hidden></div>
         <div id="ax-advice"></div>
         <section class="section" aria-labelledby="now-heading"><div class="section-head"><h2 id="now-heading">${T('Teraz')}</h2></div><div class="overview"></div></section>
@@ -1683,7 +1755,7 @@ class AmpxHome extends HTMLElement {
       ...this.agendaTiles(),
       this.tabVisible('rooms') && lights.length > 0 && this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       this.tabVisible('climate') && climateRow && this.card('climate',heating,this.climateBody(climateRow),'',false),
-      this.tabVisible('energy') && this.card('energy',available(energy),energyBody,'',true),
+      this.tabVisible('energy') && this.card('energy',available(energy),energyBody,'',true,'hoenx'),
       this.tabVisible('security') && this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0,securityBody,drawing('shield'),true),
     ].filter(Boolean).join('');
   }
@@ -1702,9 +1774,9 @@ class AmpxHome extends HTMLElement {
     return this.nameMap.get(row.id) || row.name;
   }
 
-  card(group,active,body,artwork,clickable) {
+  card(group,active,body,artwork,clickable,gearTile = '') {
     const {glyph} = groups[group], label = T(groups[group].label);
-    return `<article class="tile card${active ? ' active' : ''}"${clickable ? ` data-card="${group}"` : ''}><span class="label">${icon(glyph)}${label}</span><button class="arrow" data-group="${group}" aria-label="${T('Pokaż')}: ${label}">${icon('arrow')}</button><div class="card-body">${body}</div>${artwork}</article>`;
+    return `<article class="tile card${active ? ' active' : ''}"${clickable ? ` data-card="${group}"` : ''}><span class="label">${icon(glyph)}${label}</span>${gearTile ? this.gear(gearTile) : ''}<button class="arrow" data-group="${group}" aria-label="${T('Pokaż')}: ${label}">${icon('arrow')}</button><div class="card-body">${body}</div>${artwork}</article>`;
   }
 
   climateBody(row) {
@@ -1881,26 +1953,26 @@ class AmpxHome extends HTMLElement {
   /* House "vibe" 0–100 → the orb's personality. Each part scores 0..1; missing parts drop out. */
   vibe() {
     const h = this._hass; if (!h) return null;
-    const S = h.states, c = this.config?.vibe || {};
+    const S = h.states, c = this.tcfg('vibe',this.config?.vibe || {}), on = k => this.shown('vibe',k);
     const num = id => { const v = parseFloat(S[id]?.state); return isFinite(v) ? v : null; };
     const find = re => Object.keys(S).find(id => re.test(id) && num(id) != null);
     const clamp = v => Math.max(0, Math.min(1, v));
     const parts = [];
-    const ess = num(c.ess || 'sensor.neoess_battery_percentage'), ev = num(c.ev || 'sensor.byd_sealion_7_battery_level');
-    if (ess != null || ev != null) parts.push({k:'Batteries', w:30, v:clamp(((ess ?? ev) * 2 + (ev ?? ess)) / 300 * 1.15), t:`NeoESS ${ess != null ? Math.round(ess) + '%' : '—'} · SL7 ${ev != null ? Math.round(ev) + '%' : '—'}`});
-    const fc = num(c.forecast || 'sensor.solcast_pv_forecast_forecast_today'), made = num(c.produced || 'sensor.neoess_pv_generated_today');
-    if (fc != null) parts.push({k:'Solar', w:20, v:clamp(fc / (c.good_solar_kwh || 45)), t:`${Math.round(made ?? 0)} of ${Math.round(fc)} kWh`});
+    const ess = num(c.ess), ev = num(c.ev);
+    if (on('Batteries') && (ess != null || ev != null)) parts.push({k:'Batteries', w:30, v:clamp(((ess ?? ev) * 2 + (ev ?? ess)) / 300 * 1.15), t:`NeoESS ${ess != null ? Math.round(ess) + '%' : '—'} · SL7 ${ev != null ? Math.round(ev) + '%' : '—'}`});
+    const fc = num(c.forecast), made = num(c.produced);
+    if (on('Solar') && fc != null) parts.push({k:'Solar', w:20, v:clamp(fc / (c.good_solar_kwh || 45)), t:`${Math.round(made ?? 0)} of ${Math.round(fc)} kWh`});
     const w = this.weatherRow();
-    if (w) {
+    if (w && on('Weather')) {
       const good = {sunny:1,'clear-night':1,partlycloudy:.75,cloudy:.5,windy:.5,'windy-variant':.45,fog:.4,rainy:.3,snowy:.3,'snowy-rainy':.25,pouring:.1,hail:.05,lightning:.05,'lightning-rainy':0,exceptional:0}[w.state] ?? .5;
       const t = Number(w.attrs.temperature), comfy = isFinite(t) ? clamp(1 - Math.max(0, Math.abs(t - 23) - 5) / 12) : 1;
       parts.push({k:'Weather', w:15, v:good * .7 + comfy * .3, t:`${T(weatherLabels[w.state] || w.state)}${isFinite(t) ? ` ${Math.round(t)}°` : ''}`});
     }
-    const dl = num(c.download || find(/^sensor\.speedtest.*download/)), ping = num(c.ping || find(/^sensor\.speedtest.*ping/));
-    if (dl != null) parts.push({k:'Internet', w:15, v:clamp(dl / (c.good_mbps || 100)) * (ping != null && ping > 60 ? .7 : 1), t:`${Math.round(dl)} Mbps${ping != null ? ` · ${Math.round(ping)} ms` : ''}`});
+    const dl = num(S[c.download] ? c.download : find(/^sensor\.speedtest.*download/)), ping = num(S[c.ping] ? c.ping : find(/^sensor\.speedtest.*ping/));
+    if (on('Internet') && dl != null) parts.push({k:'Internet', w:15, v:clamp(dl / (c.good_mbps || 100)) * (ping != null && ping > 60 ? .7 : 1), t:`${Math.round(dl)} Mbps${ping != null ? ` · ${Math.round(ping)} ms` : ''}`});
     const ids = Object.keys(S).filter(id => /^(sensor|binary_sensor|switch|light|climate|camera)\./.test(id));
     const down = ids.filter(id => S[id].state === 'unavailable').length, issues = (this._ampxData?.health || []).length;
-    if (ids.length) parts.push({k:'Health', w:20, v:clamp(1 - down / Math.max(ids.length * .08, 1)) * (issues ? Math.max(.3, 1 - issues * .25) : 1), t:`${down} offline${issues ? ` · ${issues} issue${issues > 1 ? 's' : ''}` : ''}`});
+    if (on('Health') && ids.length) parts.push({k:'Health', w:20, v:clamp(1 - down / Math.max(ids.length * .08, 1)) * (issues ? Math.max(.3, 1 - issues * .25) : 1), t:`${down} offline${issues ? ` · ${issues} issue${issues > 1 ? 's' : ''}` : ''}`});
     if (!parts.length) return null;
     const tw = parts.reduce((a, p) => a + p.w, 0), score = Math.round(parts.reduce((a, p) => a + p.v * p.w, 0) / tw * 100);
     const persona = score >= 85 ? ['thriving','Thriving'] : score >= 70 ? ['happy','Happy'] : score >= 50 ? ['calm','All calm'] : score >= 30 ? ['tired','A bit tired'] : ['worried','Worried'];
@@ -2667,6 +2739,8 @@ class AmpxHome extends HTMLElement {
   }
 
   click(ev) {
+    const g = ev.target.closest('[data-gear]');
+    if (g) { ev.stopPropagation(); ev.preventDefault(); this.openSettings(g.dataset.gear); return; }
     const button = ev.target.closest('button') || this.hitDuringEnter(ev);
     if (!button) {
       const card = ev.target.closest('[data-card]');

@@ -117,6 +117,7 @@ class AmpX:
         self.watches: list[dict[str, Any]] = []
         self.reminders: list[dict[str, Any]] = []
         self.plans: list[dict[str, Any]] = []
+        self.ui: dict[str, Any] = {}  # dashboard tile settings, shared by every screen
         self._load_at = False  # other tariffs to compare against, edited in the panel
         self.gate = SpeechGate()
         self.speaker = Speaker(hass, self, self.gate)
@@ -179,6 +180,7 @@ class AmpX:
         self.watches = list(data.get("watches", []))
         self.reminders = list(data.get("reminders", []))
         self.plans = list(data.get("plans", []))
+        self.ui = dict(data.get("ui") or {})
         if isinstance(data.get("export_day"), dict):
             self.energy.earned.update(data["export_day"])
         saved = data.get("features", {})
@@ -241,6 +243,7 @@ class AmpX:
             "watches": self.watches,
             "reminders": self.reminders,
             "plans": self.plans,
+            "ui": self.ui,
             "export_day": self.energy.earned,
             "features": {f.name: f.dump() for f in self.features},
         }
@@ -259,6 +262,7 @@ class AmpX:
         self.watches = list(data.get("watches", []))
         self.reminders = list(data.get("reminders", []))
         self.plans = list(data.get("plans", []))
+        self.ui = dict(data.get("ui") or {})
         if isinstance(data.get("export_day"), dict):
             self.energy.earned.update(data["export_day"])
         saved = data.get("features", {})

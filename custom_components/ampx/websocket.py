@@ -137,6 +137,8 @@ def _json_snapshot(snap: dict[str, Any]) -> dict[str, Any]:
 def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_overview)
     websocket_api.async_register_command(hass, ws_analysis)
+    websocket_api.async_register_command(hass, ws_ui_get)
+    websocket_api.async_register_command(hass, ws_ui_set)
     websocket_api.async_register_command(hass, ws_memory_add)
     websocket_api.async_register_command(hass, ws_memory_delete)
     websocket_api.async_register_command(hass, ws_hush)
@@ -559,6 +561,47 @@ async def ws_plans_save(hass: HomeAssistant, connection, msg) -> None:
     brain.plans = plans
     brain.save()
     connection.send_result(msg["id"], {"plans": plans})
+
+
+# ---- dashboard tile settings -------------------------------------------------
+UI_MAX = 32 * 1024
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ampx/ui_get"})
+@websocket_api.async_response
+async def ws_ui_get(hass: HomeAssistant, connection, msg) -> None:
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    connection.send_result(msg["id"], {"ui": brain.ui})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "ampx/ui_set", vol.Required("tile"): vol.All(str, vol.Match(r"^[a-z0-9_]{1,32}$")),
+     vol.Required("settings"): vol.Any(dict, None)}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_ui_set(hass: HomeAssistant, connection, msg) -> None:
+    """Save (or with None, reset) one tile's settings for every screen."""
+    import json
+
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    ui = dict(brain.ui)
+    if msg["settings"] is None:
+        ui.pop(msg["tile"], None)
+    else:
+        ui[msg["tile"]] = msg["settings"]
+    if len(json.dumps(ui)) > UI_MAX:
+        connection.send_error(msg["id"], "too_big", "Tile settings are too large")
+        return
+    brain.ui = ui
+    brain.save()
+    connection.send_result(msg["id"], {"ui": ui})
 
 
 # ---- analysis ----------------------------------------------------------------
