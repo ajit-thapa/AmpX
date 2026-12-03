@@ -2063,8 +2063,8 @@ class AmpxHome extends HTMLElement {
     const ic = this.tcfg('internet'), dl = num(ic.download ?? c.download), ping = num(ic.ping ?? c.ping), drop = num(ic.drop);
     const offline = ic.online && S[ic.online]?.state === 'off', blocked = ic.obstructed && S[ic.obstructed]?.state === 'on';
     if (on('Internet') && (dl != null || ic.online)) parts.push({k:'Internet', w:15,
-      v: offline ? 0 : clamp((dl ?? (ic.good_mbps || 100)) / (ic.good_mbps || 100)) * (ping != null && ping > 60 ? .7 : 1) * (drop != null && drop > 2 ? .6 : 1) * (blocked ? .6 : 1),
-      t: offline ? 'offline' : `${dl != null ? Math.round(dl) + ' Mbps' : 'online'}${ping != null ? ` · ${Math.round(ping)} ms` : ''}${blocked ? ' · obstructed' : ''}`});
+      v: clamp((dl ?? (ic.good_mbps || 100)) / (ic.good_mbps || 100)) * (ping != null && ping > 60 ? .7 : 1) * (drop != null && drop > 2 ? .6 : 1) * (blocked ? .6 : 1),
+      t: `${offline ? 'offline · ' : ''}${dl != null ? Math.round(dl) + ' Mbps' : 'online'}${ping != null ? ` · ${Math.round(ping)} ms` : ''}${blocked ? ' · obstructed' : ''}`});
     const ids = Object.keys(S).filter(id => /^(sensor|binary_sensor|switch|light|climate|camera)\./.test(id));
     const down = ids.filter(id => S[id].state === 'unavailable').length, issues = (this._ampxData?.health || []).length;
     if (on('Health') && ids.length) parts.push({k:'Health', w:20, v:clamp(1 - down / Math.max(ids.length * .08, 1)) * (issues ? Math.max(.3, 1 - issues * .25) : 1), t:`${down} offline${issues ? ` · ${issues} issue${issues > 1 ? 's' : ''}` : ''}`});
