@@ -64,6 +64,7 @@ const AURA_CSS = `
 .ax-row[open]>summary{background:color-mix(in srgb,var(--muted) 6%,transparent)}.ax-ddb{padding:4px 18px 12px 18px}.ax-rf{display:flex;justify-content:flex-end}.ax-rf .ax-gear{position:static;opacity:.7}
 .ax-row.active .ax-ri{background:var(--axc);color:#fff}.ax-row .ax-advice-line{margin-top:6px}
 .ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
+.ax-binchip{gap:4px}.ax-bin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--b);color:#fff;margin-left:2px}.ax-bin svg{width:14px;height:14px;stroke:#fff}
 .ax-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.ax-stat{position:relative;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);display:flex;flex-direction:column;gap:2px;overflow:hidden}.ax-stat small{font-size:11px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:600}.ax-stat em{font-style:normal;font-size:11px;color:var(--muted)}.ax-stat i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--good)}
 .ax-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ax-chip{font-size:11px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--muted)) 18%,transparent);color:var(--c,var(--ink))}
 .ax-soc{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);margin:6px 0;width:100%}.ax-soc i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:99px;background:#3FA77A}.ax-soc.ev i{background:#9B6BD6}.ax-soc b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.6}
@@ -1812,7 +1813,7 @@ class AmpxHome extends HTMLElement {
     const f1c = this.f1Chip();
     if (f1c) chips.push(['flag',f1c]);
     const binNext = this.tabVisible('bins') ? this.binCollections()[0] : null;
-    if (binNext && binNext.n <= 1) chips.push(['bin',`${T(binNext.n === 0 ? 'Kosze dziś' : 'Kosze jutro')}: ${andList(binNext.bins.map(b=>b.adj))}`]);
+    if (binNext && binNext.n <= 1) chips.push(['bin',T(binNext.n === 0 ? 'Dziś' : 'Jutro'),binNext.bins.map(b=>`<span class="ax-bin" style="--b:${b.col}" title="${escapeHTML(b.name || b.adj)}">${icon('bin')}</span>`).join('')]);
     const brief = [lights.some(available) && `${T('Światła')} · ${lightsOn.length} ${T('wł.')}`,mainHeats ? T('Ogrzewanie pracuje') : roomsCall && T('Pokoje proszą o ciepło'),urgent.length && T('Wykryto alarm')].filter(Boolean).join(' / ');
     this.snapshot = {
       brief:brief || T('Stan urządzeń i pomieszczeń'), weather:weather ? this.stateText(weather) : '', power, chips, mood,
@@ -2108,7 +2109,7 @@ class AmpxHome extends HTMLElement {
     this.$('[data-act=power]').textContent = this.tcfg('hoenx').title || T('Pobór prądu');
     this.$('.headline').textContent = evt?.livePower ? s.power || T('Brak odczytu') : evt?.title || this.greeting();
     const status = evt?.text || (this._hass?.connected === false ? T('Brak połączenia z Home Assistantem') : '');
-    const chips = s.chips.map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
+    const chips = s.chips.map(([glyph,text,html])=>html ? `<span class="state-chip ax-binchip">${escapeHTML(text)}${html}</span>` : `<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
     this.setHTML('#summary',status ? escapeHTML(status) : chips || escapeHTML(s.vibe ? `${s.vibe.label} · ${s.vibe.why}` : s.brief));
     this.setHTML('#stage-weather',s.weather ? `${icon('weather')}${escapeHTML(s.weather)}` : '');
     if (evt) this.$('.date').textContent = evt.at ? `${T('Zdarzenie')} · ${this.time(evt.at)}` : T(evt.kind === 'energy' ? 'Energia · na żywo' : 'Stan domu');
