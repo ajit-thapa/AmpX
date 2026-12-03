@@ -51,7 +51,7 @@ def _hm(t: datetime) -> str:
 def evaluate(snap: dict[str, Any], live: dict[str, float], now: datetime, batteries: list[Battery], *,
              window: tuple[int, int] = (10, 14), soc_low: float = 30.0, import_kw: float = 0.3,
              export_kw: float = 0.3, export_ok_c: float = 20.0, sustain: Sustain | None = None,
-             minutes: int = 10, skip: tuple[str, ...] = ()) -> list[dict[str, Any]]:
+             minutes: int = 10, skip: tuple[str, ...] = (), big_kw: float = 0.0) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     add = lambda id_, level, title, text, advice: out.append(  # noqa: E731
         {"id": id_, "level": level, "title": title, "text": text, "advice": advice})
@@ -117,4 +117,18 @@ def evaluate(snap: dict[str, Any], live: dict[str, float], now: datetime, batter
         add("grid_export", "info", f"Exporting {-grid:.1f} kW at {fit:.0f}c",
             "Selling cheap outside the cheap window.",
             f"Worth more kept: charge the home battery or the EV, or run loads now instead of buying at {rate:.0f}c later.")
+    house = load - ev_kw
+    if s.held("big", big_kw > 0 and not inside and house > big_kw, now, 15) and "big_load" not in skip:
+        mins = int((now - s.since["big"]).total_seconds() // 60)
+        cost = house * mins / 60 * rate / 100
+        add("big_load", "info", f"Big load {house:.1f} kW for {mins} min",
+            f"Running at {rate:.0f}c, about ${cost:.2f} so far.",
+            f"If it can wait (dryer, pool, dishwasher), run it from {_hm(nxt)} in the cheap window.")
     return out
+
+
+def offer_ev_schedule(soc: float | None, plugged: bool, schedule_on: bool, now: datetime, window: tuple[int, int],
+                      target: float, asked_on: Any) -> bool:
+    """Ask once a day to set the car's own charge schedule to the cheap window when it is plugged in, low and waiting."""
+    return (soc is not None and plugged and not schedule_on and soc < target - 10
+            and not _in_window(now, window) and asked_on != now.date())

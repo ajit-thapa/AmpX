@@ -59,3 +59,28 @@ def test_cheap_export_outside_window_alerts_but_high_fit_does_not():
 def test_device_batteries_grouped_info():
     out = evaluate(SNAP, {}, NIGHT, [Battery("device", "Door sensor", 12), Battery("device", "Remote", 20)], window=(10, 14))
     assert ids(out) == ["soc_devices"] and out[0]["level"] == "info" and "Door sensor 12%" in out[0]["text"]
+
+
+def test_big_load_outside_window_after_sustain():
+    s = Sustain()
+    for m in range(16):
+        out = evaluate(SNAP, {"grid": 0, "load": 3.2, "ev": 0.0}, NIGHT.replace(minute=m), [], window=(10, 14), sustain=s, big_kw=2.0)
+    big = [a for a in out if a["id"] == "big_load"]
+    assert big and "3.2 kW" in big[0]["title"] and "10:00" in big[0]["advice"]
+
+
+def test_big_load_ignores_ev():
+    s = Sustain()
+    for m in range(16):
+        out = evaluate(SNAP, {"grid": 0, "load": 8.0, "ev": 7.0}, NIGHT.replace(minute=m), [], window=(10, 14), sustain=s, big_kw=2.0)
+    assert "big_load" not in ids(out)
+
+
+def test_offer_ev_schedule():
+    from custom_components.ampx.alerts import offer_ev_schedule
+    assert offer_ev_schedule(40, True, False, NIGHT, (10, 14), 80, None)
+    assert not offer_ev_schedule(40, True, True, NIGHT, (10, 14), 80, None)          # car schedule already on
+    assert not offer_ev_schedule(78, True, False, NIGHT, (10, 14), 80, None)         # near target
+    assert not offer_ev_schedule(40, False, False, NIGHT, (10, 14), 80, None)        # unplugged
+    assert not offer_ev_schedule(40, True, False, NOON, (10, 14), 80, None)          # in window: just charge
+    assert not offer_ev_schedule(40, True, False, NIGHT, (10, 14), 80, NIGHT.date()) # asked today

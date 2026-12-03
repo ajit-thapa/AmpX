@@ -52,7 +52,7 @@ const AURA_CSS = `
 .ax-panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ax-panel header b{display:flex;gap:8px;align-items:center;font-size:16px}.ax-panel header svg{width:18px;height:18px}.ax-panel header button{font-size:24px;background:none;border:0;color:inherit;cursor:pointer}
 .ax-fields{display:grid;gap:10px}.ax-f{display:grid;grid-template-columns:1fr;gap:4px;font-size:12px}.ax-f span{color:var(--muted)}.ax-f input{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);background:color-mix(in srgb,var(--muted) 7%,transparent);color:var(--ink);width:100%;box-sizing:border-box}.ax-f em{font-style:normal;font-size:11px}
 .ax-panel h4{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:500}.ax-rows{display:flex;flex-wrap:wrap;gap:8px}.ax-r{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--muted) 10%,transparent)}
-.ax-panel footer{display:flex;align-items:center;gap:10px;margin-top:16px}.ax-panel footer [data-save]{margin-left:auto;padding:9px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg,#fff);font-weight:600;cursor:pointer}.ax-msg{font-size:12px;color:var(--muted)}.ax-note{font-size:11px;color:var(--muted);margin:10px 0 0}
+.ax-panel footer{display:flex;align-items:center;gap:10px;margin-top:16px}.ax-panel footer [data-save],.ax-panel footer [data-add]{margin-left:auto;padding:9px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--low,#fff);font-weight:600;cursor:pointer}.ax-msg{font-size:12px;color:var(--muted)}.ax-note{font-size:11px;color:var(--muted);margin:10px 0 0}
 @keyframes axfade{from{opacity:0}}
 .ax-flowgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:stretch}@media(max-width:900px){.ax-flowgrid{grid-template-columns:1fr}}
 .ax-nowcol{display:flex;min-width:0}.ax-now{flex:1;display:flex;flex-direction:column;border-radius:18px;background:color-mix(in srgb,var(--muted) 6%,transparent);overflow:hidden}
@@ -76,6 +76,8 @@ const AURA_CSS = `
 .dm-typing{display:flex;gap:4px}.dm-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dm-dot 1s infinite}.dm-typing i:nth-child(2){animation-delay:.15s}.dm-typing i:nth-child(3){animation-delay:.3s}@keyframes dm-dot{50%{opacity:.25;transform:translateY(-2px)}}
 .dm-chips{display:flex;flex-wrap:wrap;gap:6px}.dm-chips button{border:0;padding:7px 11px;border-radius:99px;background:var(--convex);box-shadow:var(--raised-xs);color:inherit;font:inherit;font-size:12px;cursor:pointer}
 .dm-ask{display:flex;gap:8px}.dm-ask input{flex:1;padding:11px 14px;border-radius:14px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:14px;outline:none}.dm-ask button{width:44px;border:0;border-radius:14px;background:var(--m);color:#fff;cursor:pointer;display:grid;place-items:center}.dm-ask button svg{width:18px;height:18px}
+.ax-ph{flex:none!important;font-size:12px;gap:3px!important;opacity:.85}.ax-bk{display:flex;gap:8px}.ax-bk button{flex:1;padding:9px;border:0;border-radius:12px;background:var(--convex);box-shadow:var(--raised-xs);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-new{margin-top:12px;font-size:12px}.ax-new summary{cursor:pointer;color:var(--muted)}.ax-new ul{padding-left:18px;margin:8px 0 0;display:grid;gap:6px}
+.ax-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm)}.ax-seg button{border:0;background:transparent;padding:4px 10px;border-radius:9px;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}.ax-seg button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:600}
 .ax-cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.ax-cw{padding:14px 16px;border-radius:20px;background:var(--convex);box-shadow:var(--raised-sm);display:flex;flex-direction:column;gap:6px;min-width:0}.ax-cw>svg{width:20px;height:20px;color:var(--muted)}.ax-cw-t{font-size:12px;color:var(--muted)}.ax-cw-v{font-size:26px;font-weight:600;letter-spacing:-.03em}.ax-cw .cv-ring{align-self:center;margin:4px 0}.ax-cw-l{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid color-mix(in srgb,var(--muted) 15%,transparent);padding-top:5px}.ax-cw-l span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ax-builder{max-width:520px}.ax-tabs{display:flex;gap:6px;margin:4px 0 8px}.ax-tabs button{flex:1;padding:8px;border-radius:12px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-tabs button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);font-weight:600}
 .ax-wl{display:grid;gap:6px}.ax-wi{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:12.5px}.ax-wi>label,.ax-wi>span{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.ax-wi svg{width:15px;height:15px}.ax-wi button{border:0;background:var(--convex);box-shadow:var(--raised-xs);border-radius:8px;min-width:28px;height:26px;color:inherit;font:inherit;font-size:12px;cursor:pointer}.ax-wi button:disabled{opacity:.3}
@@ -856,6 +858,7 @@ const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
 const collator = new Intl.Collator('pl',{numeric:true,sensitivity:'base'});
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const AURA_NEWS = [['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backup buttons, big-load & AI-gateway alerts, phone approval for EV charging, live charging notification.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.'],['0.41','SL7 tab redesign.']];
 const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[key] || glyphs.device}"/></svg>`;
 function drawing(key,room=false) {
   const design = room && roomArt[key];
@@ -1167,7 +1170,8 @@ class AmpxHome extends HTMLElement {
         n('grid_invert','Flip grid sign (1 = export is positive)',0,''),n('battery_invert','Flip battery sign (1 = charging is negative)',1,'')]},
       alerts:{title:'Energy alerts',fields:[n('soc_low','Alert when any SoC is below',30,'%'),n('ev_target','EV charge target for advice',80,'%'),
         n('import_kw','Grid import outside the cheap window above',0.3,'kW'),n('export_kw','Feed-in outside the cheap window above',0.3,'kW'),
-        n('export_ok_c','Feed-in is fine at or above',20,'c/kWh'),n('push','Phone push for warnings (1 on, 0 off)',1,'')],rows:['Home battery low','EV low','Grid import','Cheap feed-in','Device batteries'],rowsLabel:'Alert on'},
+        n('export_ok_c','Feed-in is fine at or above',20,'c/kWh'),n('big_kw','Big load (house, excl. EV) above',2,'kW'),n('push','Phone push for warnings (1 on, 0 off)',1,''),n('offer_ev','Ask on the phone to schedule EV charging (1/0)',1,''),n('live_push','Live charging notification (1/0)',1,'')],rows:['Home battery low','EV low','Grid import','Cheap feed-in','Big loads','Device batteries'],rowsLabel:'Alert on'},
+      plan:{title:'Plan, bill & history',fields:[],rows:['Timeline','Bill','History']},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
         e('download','Internet download','sensor',null,{re:/(speedtest|internet|wan).*down/i}),e('ping','Internet ping','sensor',null,{re:/(speedtest|internet|wan).*ping/i}),
         n('good_solar_kwh','Good solar day',30,'kWh'),n('good_mbps','Good internet',100,'Mbps')],rows:['Batteries','Solar','Weather','Internet','Health'],rowsLabel:'Count in score'},
@@ -1248,6 +1252,74 @@ class AmpxHome extends HTMLElement {
     this.root.appendChild(sheet);
     sheet.querySelector('input')?.focus();
   }
+  chartW() { return Math.round(Math.max(320, Math.min(1100, (this.$('#energy-body')?.clientWidth || 600) - 40))); }
+  version() {
+    const src = [...document.querySelectorAll('script[src*="ampx-home.js"]')].map(s => s.src)[0] || '';
+    return (src.match(/[?&]v=([\w.-]+)/) || [])[1] || 'dev';
+  }
+  /* Today's battery plan: 30-min cells coloured by action, SoC line on top. */
+  ampxPlan(d) {
+    const pl = d.plan || {}, rows = (pl.rows || []).slice(0, 48);
+    if (!rows.length || !this.shown('plan','Timeline')) return '';
+    const col = {'self-use':'#3FA77A', export:'#EE8A2E', topup:'#3C78D8', charge:'#3C78D8', hold:'#8D9CB0'}, W = this.chartW(), H = 120, n = rows.length, cw = W / n;
+    const y = v => 8 + (100 - v) / 100 * (H - 40);
+    const soc = rows.map((r,i) => `${(i * cw + cw / 2).toFixed(1)},${y(r.soc).toFixed(1)}`).join(' ');
+    const ticks = rows.map((r,i) => { const t = new Date(r.t); return t.getMinutes() < 30 && t.getHours() % 3 === 0 ? `<text x="${i * cw}" y="${H - 2}" class="a">${String(t.getHours()).padStart(2,'0')}</text>` : ''; }).join('');
+    const legend = [...new Set(rows.map(r => r.action))].map(a => `<span><i style="background:${col[a] || '#8D9CB0'}"></i>${escapeHTML(a)}</span>`).join('');
+    const body = `<div class="cv-card"><div class="cv-h"><div><p style="margin:0 0 8px">${escapeHTML(pl.summary || '')}${pl.saving ? ` · saves $${Number(pl.saving).toFixed(2)}` : ''}</p></div><div class="cv-key">${legend}</div></div>
+      <svg viewBox="0 0 ${W} ${H}" class="cv-svg">${rows.map((r,i) => `<rect x="${(i * cw + .5).toFixed(1)}" y="${H - 30}" width="${(cw - 1).toFixed(1)}" height="14" rx="2" fill="${col[r.action] || '#8D9CB0'}" opacity="${r.rate >= 40 ? 1 : r.rate <= 15 ? .55 : .8}"><title>${new Date(r.t).toTimeString().slice(0,5)} · ${r.action} · ${r.rate}c · SoC ${r.soc}%</title></rect>`).join('')}
+      <polyline points="${soc}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".7"/>${ticks}</svg></div>`;
+    return this.block('Plan · next 24 h','clock',body,this.gear('plan'));
+  }
+  /* Bill: this month so far vs last month, plus the retailer's projection. */
+  ampxBill(d) {
+    if (!this.shown('plan','Bill')) return '';
+    const now = new Date(), key = now.toISOString().slice(0,7);
+    if (this._hass && !this._billBusy && (!this._billAt || Date.now() - this._billAt > 1800000)) {
+      this._billBusy = true;
+      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 15).toISOString().slice(0,10);
+      Promise.all([this._hass.callWS({type:'ampx/analysis',period:'month'}), this._hass.callWS({type:'ampx/analysis',period:'month',date:prev})])
+        .then(([a,b]) => { this._bill = {now:a.total || {}, prev:b.total || {}}; }).catch(() => {}).finally(() => { this._billBusy = false; this._billAt = Date.now(); this.invalidate?.(); this.queue?.(); });
+    }
+    const b = this._bill; if (!b) return '';
+    const sup = (d.energy || {}).daily_charge || 0, day = now.getDate(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), pdim = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    const cost = t => (t.import_cost || 0) - (t.feed_in || 0);
+    const so = cost(b.now) + sup * day, last = cost(b.prev) + sup * pdim, run = so / day * dim;
+    const pc = this.tcfg('price'), S = this._hass?.states || {}, proj = parseFloat(S[pc.bill_projection]?.state);
+    const delta = run - last, $ = v => `$${Math.round(v).toLocaleString()}`;
+    const body = `<div class="cv-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="cv-card cv-kpi" style="--c:#3C78D8;padding-bottom:12px"><span>This month so far</span><b>${$(so)}</b><small>${day} days · energy + supply − feed-in</small></div>
+      <div class="cv-card cv-kpi" style="--c:var(--ink);padding-bottom:12px"><span>On track for</span><b>${$(run)}</b><small>${isFinite(proj) ? `retailer says ${$(proj)} for the bill` : 'at this month’s pace'}</small></div>
+      <div class="cv-card cv-kpi" style="--c:${delta > 0 ? '#E26D5A' : '#1FA67A'};padding-bottom:12px"><span>vs last month</span><b>${delta > 0 ? '+' : '−'}${$(Math.abs(delta))}</b><small>last month ${$(last)}</small></div></div>`;
+    return this.block('Bill','power',body);
+  }
+  /* History: NeoESS SoC (hourly mean) and daily grid import over 7 or 30 days, from recorder statistics. */
+  ampxHistory() {
+    if (!this.shown('plan','History')) return '';
+    const days = this._histDays || 7, soc = this.tcfg('hoenx').ess_soc, imp = this.tcfg('today').imp;
+    const k = `${days}|${soc}|${imp}`;
+    if (this._hass && soc && !this._histBusy && (this._histKey !== k || Date.now() - (this._histAt || 0) > 1800000)) {
+      this._histBusy = true; this._histKey = k;
+      const start = new Date(Date.now() - days * 864e5).toISOString();
+      Promise.all([this._hass.callWS({type:'recorder/statistics_during_period', start_time:start, statistic_ids:[soc], period: days > 7 ? 'day' : 'hour', types:['mean','min']}),
+        imp ? this._hass.callWS({type:'recorder/statistics_during_period', start_time:start, statistic_ids:[imp], period:'day', types:['max','change']}) : Promise.resolve({})])
+        .then(([a,b]) => { this._hist = {soc:(a[soc] || []).map(r => [r.start, r.mean ?? r.min]), imp:(b[imp] || []).map(r => [r.start, r.change ?? r.max])}; })
+        .catch(() => { this._hist = {soc:[], imp:[]}; }).finally(() => { this._histBusy = false; this._histAt = Date.now(); this.invalidate?.(); this.queue?.(); });
+    }
+    const hs = this._hist; if (!hs || (!hs.soc.length && !hs.imp.length)) return '';
+    const W = this.chartW(), H = W < 500 ? 150 : 190, P = {l:30, r:8, t:10, b:20}, iw = W - P.l - P.r, ih = H - P.t - P.b;
+    const t0 = Date.now() - days * 864e5, x = t => P.l + (new Date(t).getTime() - t0) / (days * 864e5) * iw;
+    const ys = v => P.t + ih - v / 100 * ih, imx = Math.max(...hs.imp.map(r => r[1] || 0), 1), yi = v => P.t + ih - v / imx * ih;
+    const line = hs.soc.filter(r => r[1] != null).map(r => `${x(r[0]).toFixed(1)},${ys(r[1]).toFixed(1)}`).join(' ');
+    const bw = iw / days * .55;
+    const bars = hs.imp.map(r => `<rect x="${(x(r[0]) + iw / days * .22).toFixed(1)}" y="${yi(r[1] || 0).toFixed(1)}" width="${bw.toFixed(1)}" height="${(P.t + ih - yi(r[1] || 0)).toFixed(1)}" rx="2" fill="#6C8EBF" opacity=".55"><title>${new Date(r[0]).toLocaleDateString()} · ${(r[1] || 0).toFixed(1)} kWh imported</title></rect>`).join('');
+    const ticks = [...Array(days + 1).keys()].filter(i => days <= 7 || i % 5 === 0).map(i => { const t = t0 + i * 864e5; return `<text x="${x(t)}" y="${H - 4}" text-anchor="middle" class="a">${new Date(t).toLocaleDateString(undefined, days > 7 ? {day:'numeric', month:'short'} : {weekday:'short'})}</text>`; }).join('');
+    const tog = `<div class="ax-seg">${[7,30].map(n => `<button data-act="hist" data-step="${n}" aria-pressed="${n === days}">${n}d</button>`).join('')}</div>`;
+    const body = `<div class="cv-card"><div class="cv-key" style="margin-bottom:6px"><span><i style="background:#1FA67A"></i>${escapeHTML(this.tcfg('neoess').name || 'Battery')} SoC</span><span><i style="background:#6C8EBF;opacity:.55"></i>grid import / day</span></div>
+      <svg viewBox="0 0 ${W} ${H}" class="cv-svg">${[25,50,75,100].map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${ys(v)}" y2="${ys(v)}" class="g"/><text x="${P.l - 4}" y="${ys(v) + 3}" text-anchor="end" class="a">${v}%</text>`).join('')}${bars}
+      <polyline points="${line}" fill="none" stroke="#1FA67A" stroke-width="1.8" stroke-linejoin="round"/>${ticks}</svg></div>`;
+    return this.block('History','calendar',body,tog);
+  }
   /* ---- Domu: the orb's AI mind (AmpX ampx/orb, ampx/orb_ask) ---- */
   vibeBrief(vb) { return vb ? {score: vb.score, label: vb.label, parts: vb.parts.map(p => `${p.k} ${Math.round(p.v * 100)} (${p.t})`)} : undefined; }
   loadOrb(vb, force = false) {
@@ -1315,7 +1387,7 @@ class AmpxHome extends HTMLElement {
   }
   applyLayout(page) {
     if (!['home','energy','car'].includes(page)) return;
-    const L = ((this.uiPrefs || {}).layout || {})[page] || {}, hide = L.hide || [], order = L.order || [];
+    const L = ((this.uiPrefs || {}).layout || {})[page] || {}, phone = window.matchMedia?.('(max-width: 600px)').matches, hide = [...(L.hide || []), ...(phone ? L.phone || [] : [])], order = L.order || [];
     const items = this.layoutItems(page);
     items.forEach(({el,key}) => { el.style.display = hide.includes(key) ? 'none' : ''; });
     if (order.length) {
@@ -1367,7 +1439,7 @@ class AmpxHome extends HTMLElement {
       const w = editing || {page, title:'', entities:[''], icon:'sensor', style:'stat', color:''};
       sheet.innerHTML = `<div class="ax-panel ax-builder" role="dialog" aria-label="Widget builder"><header><b>${icon('rooms')} Widgets</b><button data-x aria-label="Close">×</button></header>
         <div class="ax-tabs">${Object.entries(names).map(([k,n]) => `<button data-pg="${k}" aria-pressed="${k === page}">${escapeHTML(n)}</button>`).join('')}</div>
-        <h4>On this page</h4>${items.length ? `<div class="ax-wl">${items.map((it,i) => `<div class="ax-wi" data-key="${escapeHTML(it.key)}"><label><input type="checkbox" data-show ${hide.includes(it.key) ? '' : 'checked'}><span>${escapeHTML(it.name)}</span></label><button data-up ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button data-down ${i < items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button></div>`).join('')}</div>` : `<p class="ax-note">Open the ${escapeHTML(names[page])} tab once to list its sections here.</p>`}
+        <h4>On this page</h4>${items.length ? `<div class="ax-wl">${items.map((it,i) => `<div class="ax-wi" data-key="${escapeHTML(it.key)}"><label><input type="checkbox" data-show ${hide.includes(it.key) ? '' : 'checked'}><span>${escapeHTML(it.name)}</span></label><label class="ax-ph" title="Show on phone"><input type="checkbox" data-phone ${(L.phone || []).includes(it.key) ? '' : 'checked'}>📱</label><button data-up ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button data-down ${i < items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button></div>`).join('')}</div>` : `<p class="ax-note">Open the ${escapeHTML(names[page])} tab once to list its sections here.</p>`}
         <h4>My widgets</h4>${mine.length ? `<div class="ax-wl">${mine.map(m => `<div class="ax-wi" data-id="${escapeHTML(m.id)}"><span>${icon(m.icon || 'sensor')} ${escapeHTML(m.title || m.entities[0])}</span><button data-edit>Edit</button><button data-del aria-label="Remove">✕</button></div>`).join('')}</div>` : '<p class="ax-note">None yet.</p>'}
         <h4>${editing ? 'Edit widget' : 'Add a widget'}</h4>
         <datalist id="axl-all">${allIds.map(id => `<option value="${id}">${escapeHTML(S[id].attributes.friendly_name || '')}</option>`).join('')}</datalist>
@@ -1379,7 +1451,9 @@ class AmpxHome extends HTMLElement {
           <label class="ax-f"><span>Colour</span><input data-w="color" type="color" value="${w.color || '#1FA67A'}"></label>
         </div>
         <footer>${editing ? '<button data-cancel class="quiet">Cancel</button>' : '<button data-resetpg class="quiet">Reset page</button>'}<span class="ax-msg"></span><button data-add>${editing ? 'Save widget' : 'Add widget'}</button></footer>
-        <p class="ax-note">Saved in AmpX — applies on every screen. Entity settings for each section are under its own gear.</p></div>`;
+        <p class="ax-note">Saved in AmpX — applies on every screen. 📱 = also show on phones. Entity settings for each section are under its own gear.</p>
+        <h4>Backup</h4><div class="ax-bk"><button data-backup>Back up now</button><button data-restore class="quiet">Restore latest</button></div>
+        <details class="ax-new"><summary>AmpX ${escapeHTML(this.version())} · what's new</summary><ul>${AURA_NEWS.map(n => `<li><b>${escapeHTML(n[0])}</b> ${escapeHTML(n[1])}</li>`).join('')}</ul></details></div>`;
     };
     const msg = t => { const m = sheet.querySelector('.ax-msg'); if (m) m.textContent = t; };
     const commitLayout = async mutate => {
@@ -1404,6 +1478,8 @@ class AmpxHome extends HTMLElement {
         if (t.closest('[data-edit]')) { editing = {...custom[idx]}; draw(); return; }
       }
       if (t.closest('[data-cancel]')) { editing = null; draw(); return; }
+      if (t.closest('[data-backup]')) { try { await this._hass.callWS({type:'ampx/action', action:'backup'}); msg('Backup saved'); } catch (e) { msg(e?.message || 'Backup failed'); } return; }
+      if (t.closest('[data-restore]')) { if (!confirm('Restore the newest AmpX backup? Current dashboard settings are replaced.')) return; try { await this._hass.callService('ampx','restore',{with_options:false}); this._uiAt = 0; this.loadUiPrefs(true); msg('Restored'); } catch (e) { msg(e?.message || 'Restore failed'); } return; }
       if (t.closest('[data-resetpg]')) return commitLayout(L => { L.order = []; L.hide = []; });
       if (t.closest('[data-add]')) {
         const v = k => sheet.querySelector(`[data-w=${k}]`)?.value.trim() || '';
@@ -1418,6 +1494,8 @@ class AmpxHome extends HTMLElement {
       }
     });
     sheet.addEventListener('change', ev => {
+      const ph = ev.target.closest('[data-phone]');
+      if (ph) { const key = ph.closest('.ax-wi').dataset.key; return commitLayout(L => { L.phone = (L.phone || []).filter(k => k !== key); if (!ph.checked) L.phone.push(key); }); }
       const cb = ev.target.closest('[data-show]'); if (!cb) return;
       const key = cb.closest('.ax-wi').dataset.key;
       commitLayout(L => { L.hide = (L.hide || []).filter(k => k !== key); if (!cb.checked) L.hide.push(key); });
@@ -1671,7 +1749,7 @@ class AmpxHome extends HTMLElement {
        ${this.shown('charge','Advice') ? `<p class="ax-advice-line">${escapeHTML(advice)}</p>` : ''}`,evKw > 0.2 ? 'active' : '','car','charge');
 
     this._nowHTML = `<div class="ax-now">${price}${neo}${charge}</div>`;
-    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d));
+    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + this.ampxHistory();
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
@@ -1747,7 +1825,7 @@ class AmpxHome extends HTMLElement {
     let snoozed = {}; try { snoozed = JSON.parse(localStorage.getItem('aura-alert-snooze') || '{}'); } catch (e) { snoozed = {}; }
     const now = Date.now(), list = (d.alerts || []).filter(a => !(snoozed[a.id] > now));
     if (!list.length) return '';
-    const glyph = id => id === 'soc_ev' ? 'car' : id === 'soc_devices' ? 'sensor' : id.startsWith('grid') ? 'power' : 'bolt';
+    const glyph = id => id === 'soc_ev' ? 'car' : id === 'soc_devices' ? 'sensor' : id === 'ai_gateway' ? 'wifi' : id === 'big_load' ? 'fire' : id.startsWith('grid') ? 'power' : 'bolt';
     const card = a => `<article class="ax-al ${a.level}"><span class="ax-al-ic">${icon(glyph(a.id))}</span><div><b>${escapeHTML(a.title)}</b><p>${escapeHTML(a.text)}</p><p class="ax-al-adv">${icon('spark')}${escapeHTML(a.advice)}</p></div><button class="ax-al-x" data-act="snooze" data-id="${escapeHTML(a.id)}" aria-label="Hide for 4 hours" title="Hide for 4 hours">×</button></article>`;
     const warn = list.filter(a => a.level === 'warn').length;
     if (compact) return `<section class="section ax-alerts"><details class="ax-al-sum"${this._alOpen ? ' open' : ''}><summary><span class="ax-al-dot ${warn ? 'warn' : 'info'}"></span><b>${list.length} alert${list.length > 1 ? 's' : ''}</b><span class="ax-al-peek">${escapeHTML(list.map(a => a.title).join(' · '))}</span>${this.gear('alerts')}</summary><div class="ax-al-list">${list.map(card).join('')}</div></details></section>`;
@@ -3230,6 +3308,7 @@ class AmpxHome extends HTMLElement {
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
     if (act === 'builder') { this.openBuilder(); return; }
+    if (act === 'hist') { this._histDays = Number(button.dataset.step) || 7; this.render(); return; }
     if (act === 'snooze') { try { const m = JSON.parse(localStorage.getItem('aura-alert-snooze') || '{}'); m[button.dataset.id] = Date.now() + 4 * 3600e3; localStorage.setItem('aura-alert-snooze', JSON.stringify(m)); } catch (e) { /* storage blocked: hide until reload */ this._snoozeMem = {...(this._snoozeMem || {}), [button.dataset.id]: 1}; button.closest('.ax-al')?.remove(); } this.invalidate?.(); this.render(); return; }
     if (act === 'theme' || act === 'theme-mode') {
       this.themeMode = act === 'theme' ? (this.theme === 'dark' ? 'light' : 'dark') : button.dataset.mode;

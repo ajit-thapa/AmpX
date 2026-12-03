@@ -120,6 +120,10 @@ class AmpX:
         self.ui: dict[str, Any] = {}  # dashboard tile settings, shared by every screen
         self.alerts: list[dict[str, Any]] = []
         self.orb_cache: dict[str, Any] = {}
+        self._gw_ok: bool | None = None
+        self._gw_at: datetime | None = None
+        self._ev_asked: Any = None
+        self._live_at: datetime | None = None
         self._alert_hold = alerts_mod.Sustain()
         self._load_at = False  # other tariffs to compare against, edited in the panel
         self.gate = SpeechGate()
@@ -201,6 +205,7 @@ class AmpX:
         self._unsubs.append(
             async_track_time_change(self.hass, self._tick_minute, second=5)
         )
+        self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._on_push_action))
         self._track_sources()
         self._track_voice()
         for feature in self.features:
@@ -406,6 +411,13 @@ class AmpX:
             return -value if invert and self.opts.get(invert) else value
 
         pv, ev = max(kw(CONF_ST_PV), 0.0), max(kw(CONF_ST_EV), 0.0)
+        if not ev and "placeholder" in str(self.opts.get(CONF_ST_EV) or "placeholder"):
+            # the studio EV is a placeholder: read the charger power chosen in the dashboard (charge tile)
+            st = self.hass.states.get(((self.ui.get("charge") or {}).get("ev_kw")) or "")
+            try:
+                ev = max(float(st.state) / (1000 if (st.attributes.get("unit_of_measurement") or "kW").lower() == "w" else 1), 0.0)  # type: ignore[union-attr]
+            except (AttributeError, TypeError, ValueError):
+                ev = 0.0
         grid, batt = kw(CONF_ST_GRID, CONF_ST_GRID_INVERT), kw(CONF_ST_BATT, CONF_ST_BATT_INVERT)
         return {"pv": pv, "grid": grid, "batt": batt, "ev": ev, "load": max(pv + grid - batt, 0.0)}
 
@@ -464,13 +476,112 @@ class AmpX:
         new = alerts_mod.evaluate(self.snapshot or {}, live, now, self._batteries(),
                                   window=(hour(self.opts.get(CONF_SHOULDER_START), 10), hour(self.opts.get(CONF_SHOULDER_END), 14)),
                                   soc_low=num("soc_low", 30.0), import_kw=num("import_kw", 0.3), export_kw=num("export_kw", 0.3),
-                                  export_ok_c=num("export_ok_c", 20.0), sustain=self._alert_hold, skip=skip)
+                                  export_ok_c=num("export_ok_c", 20.0), sustain=self._alert_hold, skip=skip,
+                                  big_kw=0.0 if "Big loads" in (c.get("hide") or []) else num("big_kw", 2.0))
+        new += await self._gateway_alert(now)
         before = {a["id"] for a in self.alerts}
         self.alerts = new
         if num("push", 1.0) >= 1:
             for a in new:
                 if a["level"] == "warn" and a["id"] not in before:
                     await self.speaker.push(f"{a['title']}. {a['advice']}", title="AmpX energy alert")
+        await self._offer_ev_schedule(now, c)
+        await self._live_push(now, live)
+
+    def _mobile_service(self) -> str | None:
+        """The phone's notify service (notify.mobile_app_*) for pushes with buttons; the one matching AmpX's notify target wins."""
+        names = [n for n in self.hass.services.async_services().get("notify", {}) if n.startswith("mobile_app_")]
+        want = str(self.opts.get("notify") or "").split(".")[-1]
+        return next((n for n in names if want and want in n), names[0] if names else None)
+
+    async def _gateway_alert(self, now: datetime) -> list[dict[str, Any]]:
+        if not self.gateway:
+            return []
+        if not self._gw_at or now - self._gw_at > timedelta(minutes=10):
+            self._gw_at = now
+            try:
+                await self.gateway.async_list_models()
+                self._gw_ok = True
+            except Exception:  # noqa: BLE001 - any failure means the AI is unreachable
+                self._gw_ok = False
+        if self._gw_ok is False:
+            return [{"id": "ai_gateway", "level": "info", "title": "AI gateway offline",
+                     "text": "Domu is using its built-in rules.", "advice": "Check the OmniRoute server; AmpX retries every 10 minutes."}]
+        return []
+
+    def _car_schedule(self) -> tuple[str | None, str | None, str | None]:
+        """The car's own charge schedule: switch plus start/end time entities next to it."""
+        from .const import CONF_SL7_SCHEDULE
+        sw = self.opts.get(CONF_SL7_SCHEDULE) or ""
+        if not sw.startswith("switch."):
+            return None, None, None
+        base = sw.split(".", 1)[1].rsplit("_schedule", 1)[0]
+        start, end = f"time.{base}_start_time", f"time.{base}_end_time"
+        return sw, (start if self.hass.states.get(start) else None), (end if self.hass.states.get(end) else None)
+
+    async def _offer_ev_schedule(self, now: datetime, c: dict[str, Any]) -> None:
+        from .const import CONF_EV_PLUG, CONF_NAME_EV, CONF_SHOULDER_END, CONF_SHOULDER_START
+        sw, start, end = self._car_schedule()
+        svc = self._mobile_service()
+        if not (sw and start and end and svc) or float(c.get("offer_ev") if c.get("offer_ev") not in (None, "") else 1) < 1:
+            return
+        snap = self.snapshot or {}
+        plug = self.hass.states.get(self.opts.get(CONF_EV_PLUG) or "")
+        w = (int(str(self.opts.get(CONF_SHOULDER_START) or "10").split(":")[0]), int(str(self.opts.get(CONF_SHOULDER_END) or "14").split(":")[0]))
+        target = float(c.get("ev_target") or 80)
+        if not alerts_mod.offer_ev_schedule(snap.get("ev_soc"), bool(plug and plug.state == "on"),
+                                            (self.hass.states.get(sw) or {}).state == "on" if self.hass.states.get(sw) else False,
+                                            now, w, target, self._ev_asked):
+            return
+        self._ev_asked = now.date()
+        name = self.opts.get(CONF_NAME_EV) or "EV"
+        await self.hass.services.async_call("notify", svc, {
+            "title": f"{name} plugged in at {snap['ev_soc']:.0f}%",
+            "message": f"Charge it in the cheap window {w[0]:02d}:00–{w[1]:02d}:00 using the car's own schedule?",
+            "data": {"tag": "ampx-ev-offer", "actions": [{"action": "AMPX_EV_SCHEDULE", "title": f"Yes, {w[0]:02d}:00–{w[1]:02d}:00"},
+                                                          {"action": "AMPX_EV_SKIP", "title": "Not today"}]}}, blocking=False)
+        self.log("ev", f"Asked to schedule {name} charging {w[0]:02d}-{w[1]:02d}")
+
+    async def _on_push_action(self, event: Event) -> None:
+        """Phone button presses: only the user's own tap on AmpX's own question acts."""
+        action = event.data.get("action")
+        if action != "AMPX_EV_SCHEDULE":
+            if action == "AMPX_EV_SKIP":
+                self.log("ev", "Charge offer skipped")
+            return
+        from .const import CONF_SHOULDER_END, CONF_SHOULDER_START
+        sw, start, end = self._car_schedule()
+        if not (sw and start and end):
+            return
+        hhmm = lambda v, d: f"{int(str(v or d).split(':')[0]):02d}:00:00"  # noqa: E731
+        await self.hass.services.async_call("time", "set_value", {"entity_id": start, "time": hhmm(self.opts.get(CONF_SHOULDER_START), 10)}, blocking=True)
+        await self.hass.services.async_call("time", "set_value", {"entity_id": end, "time": hhmm(self.opts.get(CONF_SHOULDER_END), 14)}, blocking=True)
+        await self.hass.services.async_call("switch", "turn_on", {"entity_id": sw}, blocking=True)
+        self.log("ev", "Car charge schedule set to the cheap window (approved on phone)")
+        await self.speaker.push("Done: the car will charge in the cheap window.", title="AmpX energy")
+
+    async def _live_push(self, now: datetime, live: dict[str, float]) -> None:
+        """While the EV charges, one quiet notification that updates in place every 30 min (lock screen / watch)."""
+        from .const import CONF_NAME_EV
+        svc = self._mobile_service()
+        ev_kw = live.get("ev") or 0.0
+        if not svc or float((self.ui.get("alerts") or {}).get("live_push", 1) or 0) < 1:
+            return
+        if ev_kw < 0.5:
+            if self._live_at:
+                self._live_at = None
+                await self.hass.services.async_call("notify", svc, {"message": "clear_notification", "data": {"tag": "ampx-live"}}, blocking=False)
+            return
+        if self._live_at and now - self._live_at < timedelta(minutes=30):
+            return
+        self._live_at = now
+        snap, grid = self.snapshot or {}, max(live.get("grid") or 0.0, 0.0)
+        src = "grid" if grid > 0.5 else "solar / battery"
+        soc = snap.get("ev_soc")
+        await self.hass.services.async_call("notify", svc, {
+            "title": f"{self.opts.get(CONF_NAME_EV) or 'EV'} {soc:.0f}% · charging {ev_kw:.1f} kW" if soc is not None else f"Charging {ev_kw:.1f} kW",
+            "message": f"From {src} at {snap.get('import_rate') or 0:.0f}c. Home battery {snap.get('battery_soc') or 0:.0f}%.",
+            "data": {"tag": "ampx-live", "group": "ampx-live", "push": {"interruption-level": "passive"}}}, blocking=False)
 
     def advice(self) -> list[dict[str, str]]:
         """Instant rule-based tips for right now (no AI call)."""
