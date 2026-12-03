@@ -138,6 +138,7 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_overview)
     websocket_api.async_register_command(hass, ws_analysis)
     websocket_api.async_register_command(hass, ws_ui_get)
+    websocket_api.async_register_command(hass, ws_car)
     websocket_api.async_register_command(hass, ws_ui_set)
     websocket_api.async_register_command(hass, ws_memory_add)
     websocket_api.async_register_command(hass, ws_memory_delete)
@@ -561,6 +562,61 @@ async def ws_plans_save(hass: HomeAssistant, connection, msg) -> None:
     brain.plans = plans
     brain.save()
     connection.send_result(msg["id"], {"plans": plans})
+
+
+# ---- EV running costs ------------------------------------------------------------
+@websocket_api.websocket_command(
+    {vol.Required("type"): "ampx/car", vol.Required("odometer"): str, vol.Required("soc"): str,
+     vol.Optional("charger_energy"): str, vol.Optional("days", default=365): vol.All(int, vol.Range(min=1, max=1830)),
+     vol.Optional("l_per_100", default=7.0): vol.Coerce(float), vol.Optional("fuel_price", default=1.8): vol.Coerce(float),
+     vol.Optional("capacity"): vol.Coerce(float)}
+)
+@websocket_api.async_response
+async def ws_car(hass: HomeAssistant, connection, msg) -> None:
+    """Distance, efficiency, home charging cost and petrol comparison from hourly statistics."""
+    from datetime import datetime as dtm
+
+    from . import car
+
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    o = brain.opts
+    ids = {"km": msg["odometer"], "soc": msg["soc"], "kwh": msg.get("charger_energy") or o.get("ev_energy") or "",
+           "grid": o.get("studio_day_import") or ""}
+    ids = {k: v for k, v in ids.items() if v}
+    end = dt_util.now()
+    start = end - timedelta(days=msg["days"])
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        stats = await get_instance(hass).async_add_executor_job(
+            statistics_during_period, hass, start, end, set(ids.values()), "hour", None, {"change", "mean"}
+        )
+    except Exception as err:  # noqa: BLE001
+        connection.send_error(msg["id"], "no_history", str(err))
+        return
+    tz = dt_util.get_default_time_zone()
+    rows: dict[float, car.Hour] = {}
+    for key, eid in ids.items():
+        for r in stats.get(eid, []):
+            ts = r["start"] if isinstance(r["start"], (int, float)) else r["start"].timestamp()
+            h = rows.setdefault(ts, car.Hour(dt_util.as_local(dtm.fromtimestamp(ts, tz))))
+            if key == "soc":
+                h.soc = r.get("mean")
+            else:
+                v = r.get("change")
+                if v is not None and 0 <= v < 1000:
+                    setattr(h, key, v)
+    plan = brain.energy.plan()
+    for h in rows.values():
+        h.rate = tariff.import_rate(h.start, plan, brain.energy.is_holiday(h.start.date()))
+    cap = msg.get("capacity") or float(o.get("ev_kwh") or 60)
+    out = car.summarise(rows.values(), cap, msg["l_per_100"], msg["fuel_price"])
+    out.update(days=msg["days"], since=min((h.start for h in rows.values()), default=end).date().isoformat(), capacity=cap)
+    connection.send_result(msg["id"], out)
 
 
 # ---- dashboard tile settings -------------------------------------------------

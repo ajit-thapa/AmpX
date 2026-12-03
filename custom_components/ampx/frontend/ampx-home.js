@@ -65,6 +65,8 @@ const AURA_CSS = `
 .ax-row.active .ax-ri{background:var(--axc);color:#fff}.ax-row .ax-advice-line{margin-top:6px}
 .ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-binchip{gap:4px}.ax-bin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--b);color:#fff;margin-left:2px}.ax-bin svg{width:14px;height:14px;stroke:#fff}
+.car-months{display:grid;gap:10px}.cm{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;font-size:12px}.cm-l{color:var(--muted)}.cm-bars{display:grid;gap:3px}.cm-bars i,.cm-key i{display:block;height:6px;border-radius:4px}.cm .km,.cm-key .km{background:#6C8EBF}.cm .ev,.cm-key .ev{background:#3FA77A}.cm .pe,.cm-key .pe{background:#E26D5A}.cm-v{color:var(--muted);white-space:nowrap}.cm-key{display:flex;gap:14px;font-size:11px;color:var(--muted)}.cm-key span{display:flex;align-items:center;gap:5px}.cm-key i{width:14px}
+#car-title{display:flex;align-items:center;gap:10px}#car-title .ax-gear{position:static}
 .ax-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.ax-stat{position:relative;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);display:flex;flex-direction:column;gap:2px;overflow:hidden}.ax-stat small{font-size:11px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:600}.ax-stat em{font-style:normal;font-size:11px;color:var(--muted)}.ax-stat i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--good)}
 .ax-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ax-chip{font-size:11px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--muted)) 18%,transparent);color:var(--c,var(--ink))}
 .ax-soc{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);margin:6px 0;width:100%}.ax-soc i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:99px;background:#3FA77A}.ax-soc.ev i{background:#9B6BD6}.ax-soc b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.6}
@@ -73,7 +75,7 @@ const AURA_CSS = `
 .ax-ticks{display:flex;justify-content:space-between;width:100%;font-size:10px;color:var(--muted);margin-bottom:6px}
 .ax-advice{display:grid;gap:8px}.ax-advice div{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:18px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm);font-size:13px}.ax-advice svg{width:17px;height:17px;flex:none}.ax-advice .good svg{color:var(--good)}.ax-advice .bad svg{color:var(--bad)}
 
-:host{display:block;font:400 14px/1.45 'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+:host{display:block;font:400 14px/1.45 'Inter Tight',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
@@ -141,10 +143,10 @@ button svg{flex:none}
 .stage-copy.is-event{animation:rise .45s ease both}
 .date{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
 .date::before{content:'';width:21px;height:1px;background:var(--signal);box-shadow:0 0 12px var(--signal)}
-.clock{font-size:clamp(65px,9.3vw,109px);font-weight:300;letter-spacing:-.09em;line-height:1.04;font-variant-numeric:tabular-nums;margin:5px 0 4px}
+.clock{font-size:clamp(60px,8.6vw,100px);font-weight:350;letter-spacing:-.045em;line-height:1.04;font-variant-numeric:tabular-nums;margin:5px 0 4px}
 .stage-copy.is-event .clock{display:none}
-.headline{font-size:clamp(27px,4vw,50px);font-weight:420;letter-spacing:-.06em;line-height:1.1;max-width:17ch;overflow-wrap:anywhere}
-.stage-copy:not(.is-event) .headline{font-size:clamp(23px,3vw,33px);letter-spacing:-.04em}
+.headline{font-size:clamp(26px,3.8vw,46px);font-weight:480;letter-spacing:-.03em;line-height:1.1;max-width:17ch;overflow-wrap:anywhere}
+.stage-copy:not(.is-event) .headline{font-size:clamp(22px,2.8vw,31px);letter-spacing:-.02em}
 .stage-copy.is-event .headline{margin-top:12px}
 #summary{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;color:var(--muted);min-height:1.45em}
 .state-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:11px;color:var(--ink)}
@@ -230,7 +232,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .arrow{position:absolute;top:13px;right:13px;z-index:2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--symbol);transition:transform .25s,color .25s}
 .arrow svg{width:13px;height:13px}
 .tile:hover .arrow{transform:rotate(-25deg);color:var(--accent)}
-.value{display:block;font-weight:450;font-size:clamp(24px,2.9vw,36px);letter-spacing:-.065em;line-height:1.05;font-variant-numeric:tabular-nums}
+.value{display:block;font-weight:520;font-size:clamp(24px,2.8vw,34px);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
 .tile small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
 .tile-art{position:absolute;right:0;bottom:0;width:134px;height:94px;color:var(--symbol);opacity:.48;z-index:-1;mask-image:linear-gradient(120deg,transparent 3%,#000 53%);transition:transform .45s,opacity .25s;pointer-events:none}
 .tile:hover .tile-art{transform:translate(-3px,-3px) scale(1.06);opacity:.75}
@@ -358,7 +360,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .status-banner span{color:var(--muted);font-size:12px}
 .modes{display:flex;flex-wrap:wrap;gap:10px}
 .modes .preset small{display:block;color:var(--muted);font-size:11px;font-weight:400}
-.big-value{font-size:clamp(28px,3.4vw,40px);font-weight:420;letter-spacing:-.06em;line-height:1.05}
+.big-value{font-size:clamp(26px,3.2vw,36px);font-weight:520;letter-spacing:-.03em;line-height:1.05}
 
 /* ---------- górny pasek: przy wielu zakładkach przewija się, przycisk motywu zawsze widoczny ---------- */
 .top{min-width:0}
@@ -833,8 +835,8 @@ function presetIcon(name) {
 }
 
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
-const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', weather:'pogoda', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
-const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',weather:'Pogoda',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
+const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', weather:'pogoda', energy:'energia', security:'ochrona', bins:'kosze', car:'car', f1:'f1', settings:'ustawienia'};
+const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',weather:'Pogoda',energy:'Energia',security:'Ochrona',bins:'Kosze',car:'Car',f1:'F1'};
 /* F1: encje integracji F1 Sensor (jak w Home Pulse); nadpisywane przez `f1: {...}` w konfiguracji karty */
 const F1_DEF = {next:'sensor.f1_next_race',drivers:'sensor.f1_driver_standings',teams:'sensor.f1_constructor_standings',last:'sensor.f1_last_race_results',
   weather:'sensor.f1_weather',season:'sensor.f1_current_season',week:'binary_sensor.f1_race_week',nospoil:'switch.f1_no_spoiler_mode',
@@ -974,10 +976,14 @@ class AmpxHome extends HTMLElement {
   }
 
   connectedCallback() {
-    if (this.config?.load_font !== false && !document.querySelector('link[data-aura-font]')) {
-      const link = Object.assign(document.createElement('link'),{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;450;500;600&display=swap'});
-      link.dataset.auraFont = '';
-      document.head.append(link);
+    if (this.config?.load_font !== false && !document.querySelector('[data-aura-font]')) {
+      // bundled with AmpX (variable weight, no Google Fonts request; works offline and in the app)
+      const base = (document.querySelector('script[src*="ampx-home.js"]')?.src || '/ampx_static/ampx-home.js').replace(/ampx-home\.js.*$/,'');
+      const st = document.createElement('style');
+      st.dataset.auraFont = '';
+      st.textContent = `@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(${base}fonts/inter-tight-latin-wght-normal.woff2) format('woff2-variations'),url(${base}fonts/inter-tight-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(${base}fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}`;
+      document.head.append(st);
     }
     if (!this.root) this.mount();
     window.addEventListener('popstate',this.onPop);
@@ -1106,6 +1112,9 @@ class AmpxHome extends HTMLElement {
         e('drop','Packet loss / ping drop','sensor',null,{unit:/%/,re:/(drop|loss)/i}),e('online','Connected','binary_sensor',null,{dc:'connectivity',re:/(starlink|internet|wan|router|modem)/i}),
         e('obstructed','Obstructed','binary_sensor',null,{re:/obstruct/i}),e('in_use','Live throughput (down)','sensor',null,{re:/(downlink|download).*(throughput|rate)/i}),e('power','Dish / router power','sensor',null,{dc:'power',re:/(starlink|router|dish)/i}),
         n('good_mbps','Good download',100,'Mbps')],rows:['Ping','Packet loss','In use','Power']},
+      car:{title:'Car',fields:[e('odometer','Odometer','sensor',null,{dc:'distance',re:/odometer|mileage/i,not:/service/i}),e('soc','Battery level','sensor','ev.soc',{unit:/%/,re:/(car|ev_|vehicle|tesla|byd|sealion|sl7|model_).*(batt|soc|level)/i}),
+        e('range','Range (car estimate)','sensor',null,{dc:'distance',re:/range|endurance/i}),e('charger_energy','Home charger energy (lifetime kWh)','sensor','charger.energy',{dc:'energy',re:/(charger|wall.?connector|evse|wallbox).*energy/i,not:/session/i}),
+        n('l_per_100','Petrol car to compare (L/100 km)',7,'L/100km'),n('fuel_price','Petrol price',1.8,'$/L'),n('days','Period',365,'days')],rows:['Efficiency','Costs','Monthly']},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
         e('download','Internet download','sensor',null,{re:/(speedtest|internet|wan).*down/i}),e('ping','Internet ping','sensor',null,{re:/(speedtest|internet|wan).*ping/i}),
         n('good_solar_kwh','Good solar day',30,'kWh'),n('good_mbps','Good internet',100,'Mbps')],rows:['Batteries','Solar','Weather','Internet','Health'],rowsLabel:'Count in score'},
@@ -1185,6 +1194,43 @@ class AmpxHome extends HTMLElement {
     };
     this.root.appendChild(sheet);
     sheet.querySelector('input')?.focus();
+  }
+  /* ---- Car: efficiency, running cost vs petrol (AmpX ampx/car) ---- */
+  renderCar() {
+    const h = this._hass, S = h?.states || {}, c = this.tcfg('car'), name = this.tcfg('charge').name || 'Car';
+    this.$('#car-title').innerHTML = `${escapeHTML(name)} ${this.gear('car')}`;
+    const key = JSON.stringify([c.odometer,c.soc,c.charger_energy,c.l_per_100,c.fuel_price,c.days]);
+    if (h && (this._carKey !== key || Date.now() - (this._carAt || 0) > 600000) && !this._carBusy) {
+      this._carBusy = true; this._carKey = key;
+      h.callWS({type:'ampx/car',odometer:c.odometer,soc:c.soc,charger_energy:c.charger_energy || undefined,days:Number(c.days) || 365,l_per_100:Number(c.l_per_100) || 7,fuel_price:Number(c.fuel_price) || 1.8,capacity:Number(this.tcfg('charge').ev_kwh) || undefined})
+        .then(d => { this._car = d; this._carErr = null; }).catch(e => { this._carErr = e.message || String(e); })
+        .finally(() => { this._carBusy = false; this._carAt = Date.now(); if (this.ui.page === 'car') this.renderCar(); });
+    }
+    const d = this._car, num = id => { const v = parseFloat(S[id]?.state); return isFinite(v) ? v : null; };
+    if (!d) { this.setHTML('#car-body', `<p class="empty">${escapeHTML(this._carErr || 'Loading…')}</p>`); return; }
+    const soc = num(c.soc), odo = num(c.odometer), est = num(c.range), kpp = d.km_per_pct;
+    const real = kpp != null && soc != null ? Math.round(kpp * soc) : null, to = p => kpp != null && soc != null ? Math.max(0, Math.round(kpp * (soc - p))) : null;
+    const $ = v => v == null ? '—' : `$${Number(v).toFixed(2)}`, km = v => v == null ? '—' : `${Math.round(v).toLocaleString()} km`;
+    const stat = (label, val, sub, tint) => `<div class="ax-stat" style="--t:${tint}"><small>${escapeHTML(label)}</small><b>${escapeHTML(val)}</b>${sub ? `<em>${escapeHTML(sub)}</em>` : ''}</div>`;
+    this.$('#car-intro').textContent = `Since ${new Date(d.since + 'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})} · home charging only (public charging isn't measured)`;
+    const eff = !this.shown('car','Efficiency') ? '' : this.block('Efficiency','car',`<div class="ax-today">
+      ${stat('Real range now', real != null ? `${real} km` : '—', est != null ? `car says ${Math.round(est)} km` : '', '#9B6BD6')}
+      ${stat('Full charge', d.full_range != null ? `${d.full_range} km` : '—', kpp != null ? `${kpp} km per 1%` : 'needs more driving', '#9B6BD6')}
+      ${stat('Efficiency', d.kwh_per_100 != null ? `${d.kwh_per_100} kWh/100km` : '—', d.km_per_kwh != null ? `${d.km_per_kwh} km/kWh` : '', '#3FA77A')}
+      ${stat('To 30% / 10%', to(30) != null ? `${to(30)} / ${to(10)} km` : '—', soc != null ? `at ${Math.round(soc)}% now` : '', '#E9A23B')}
+      ${stat('Odometer', km(odo), `${km(d.km)} in this period`, '#6C8EBF')}
+      ${stat('Parked drain', d.drain_kwh_day != null ? `${d.drain_kwh_day} kWh/day` : '—', 'while parked, not charging', '#C86FB5')}</div>`);
+    const costs = !this.shown('car','Costs') ? '' : this.block('Running costs','spark',`<div class="ax-today">
+      ${stat('Home charging', $(d.cost), `${d.home_kwh} kWh · ${d.grid_kwh} kWh from grid`, '#3FA77A')}
+      ${stat('Petrol equivalent', $(d.petrol_cost), `${c.l_per_100} L/100km at $${Number(c.fuel_price).toFixed(2)}/L`, '#E26D5A')}
+      ${stat('Saved', $(d.saved), '', '#3FA77A')}
+      ${stat('Cost per 100 km', d.cost_per_100 != null ? `${$(d.cost_per_100)} EV` : '—', `${$(d.petrol_per_100)} petrol`, '#6C8EBF')}</div>`);
+    const mx = Math.max(1, ...d.months.map(m => m.km)), mc = Math.max(0.01, ...d.months.map(m => Math.max(m.cost, m.km * c.l_per_100 / 100 * c.fuel_price)));
+    const monthly = !this.shown('car','Monthly') || !d.months.length ? '' : this.block('Monthly','calendar',`<div class="car-months">${d.months.map(m => {
+      const pet = m.km * c.l_per_100 / 100 * c.fuel_price, lab = new Date(m.key + '-15').toLocaleDateString(undefined,{month:'short'});
+      return `<div class="cm"><span class="cm-l">${escapeHTML(lab)}</span><div class="cm-bars"><i class="km" style="width:${m.km / mx * 100}%"></i><i class="ev" style="width:${m.cost / mc * 100}%"></i><i class="pe" style="width:${pet / mc * 100}%"></i></div><span class="cm-v">${Math.round(m.km)} km · ${$(m.cost)} vs ${$(pet)}</span></div>`; }).join('')}
+      <div class="cm-key"><span><i class="km"></i>km</span><span><i class="ev"></i>home charging</span><span><i class="pe"></i>petrol</span></div></div>`);
+    this.setHTML('#car-body', eff + costs + monthly);
   }
   /* Moon phase from the synodic month (no entity needed). */
   moonPhase(at = Date.now()) {
@@ -1413,7 +1459,7 @@ class AmpxHome extends HTMLElement {
   mount() {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Home</span></div>
-        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="energy">${T('Energia')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="f1" hidden>F1</button></nav>
+        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="energy">${T('Energia')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="car" hidden>Car</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="f1" hidden>F1</button></nav>
         <div class="top-right"><span class="connection" id="connection"></span><button class="theme ax-settings" data-go="settings" aria-label="${T('Ustawienia')}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
@@ -1437,6 +1483,7 @@ class AmpxHome extends HTMLElement {
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
       <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div></section>
+      <section id="car" class="inner" hidden><h1 class="page-title" id="car-title">Car</h1><p class="intro" id="car-intro"></p><div id="car-body"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
       <section id="settings" class="inner" hidden><h1 class="page-title">${T('Ustawienia')}</h1><div id="settings-body"></div></section>
@@ -1974,6 +2021,7 @@ class AmpxHome extends HTMLElement {
       case 'heating': return Boolean(this.heatCfg());
       case 'weather': return Boolean(this.weatherRow());
       case 'bins': return Boolean(this.binSource());
+      case 'car': return Boolean(this._hass?.states[this.tcfg('car').odometer]);
       case 'f1': return Boolean(this.row(this.f1E().next));
       case 'security': return Boolean(this.securityConfig());
       case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity);
@@ -2012,8 +2060,9 @@ class AmpxHome extends HTMLElement {
     this.$('[data-act=theme]').setAttribute('aria-label',T(this.theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'));
     const tab = page === 'room' ? 'rooms' : page;
     this.shadowRoot.querySelectorAll('.nav [data-go]').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
-    for (const section of ['home','rooms','room','climate','heating','weather','energy','security','bins','f1','settings']) this.$(`#${section}`).hidden = section !== page;
+    for (const section of ['home','rooms','room','climate','heating','weather','energy','security','bins','car','f1','settings']) this.$(`#${section}`).hidden = section !== page;
     for (const key of Object.keys(tabNames)) this.$(`.nav [data-go=${key}]`).hidden = !this.tabVisible(key);
+    { const cb = this.$('.nav [data-go=car]'); if (cb) cb.textContent = this.tcfg('charge').name || 'Car'; }
     const named = rooms.filter(room=>room.id !== '__unassigned');
     if (page === 'home') {
       this.setHTML('.overview',this.overview(rows,named));
@@ -2043,6 +2092,7 @@ class AmpxHome extends HTMLElement {
     if (page === 'security') this.renderSecurity();
     if (page === 'weather') this.renderWeather();
     if (page === 'bins') this.renderBins();
+    if (page === 'car') this.renderCar();
     if (page === 'f1') this.renderF1();
     if (this.playEnter) { this.playEnter = false; this.playSectionEnter(page); }
     this.revealTab();
