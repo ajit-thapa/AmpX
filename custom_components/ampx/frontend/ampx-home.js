@@ -1022,6 +1022,18 @@ class AmpxHome extends HTMLElement {
     }
     return this._dayData || null;
   }
+  /* one line for the stage: the same glance as the energy tile */
+  hoenxLine() {
+    const h = this._hass; if (!h) return '';
+    const c = this.tcfg('hoenx'), num = id => { const v = parseFloat(h.states[id]?.state); return isFinite(v) ? v : null; };
+    const d = this._dayData, o = this._ampxData, t = d && d.total;
+    const cost = t ? t.import_cost + ((o && o.energy && o.energy.daily_charge) || 0) - t.feed_in : null;
+    const k = v => v == null ? null : `${v.toFixed(v >= 10 ? 0 : 1)} kWh`;
+    return [num(c.pv_today) != null && `Solar ${k(num(c.pv_today))}${num(c.pv_forecast) != null ? ` of ${k(num(c.pv_forecast))}` : ''}`,
+      num(c.ess_soc) != null && `${this.tcfg('neoess').name || 'Battery'} ${Math.round(num(c.ess_soc))}%`,
+      num(c.ev_soc) != null && `${this.tcfg('charge').name || 'EV'} ${Math.round(num(c.ev_soc))}%`,
+      num(c.used_today) != null && `used ${k(num(c.used_today))}`, cost != null && `cost $${cost.toFixed(2)}`].filter(Boolean).join(' · ');
+  }
   /* HoEnX: the home's energy at a glance (overridable with `hoenx:` in the card config). */
   hoenxRows() {
     const h = this._hass; if (!h) return '';
@@ -1238,7 +1250,11 @@ class AmpxHome extends HTMLElement {
   ampxChips() {
     const d = this.ampx(); if (!d) return [];
     const out = [], e = d.energy || {}, rt = e.battery_runtime;
-    if (rt && rt.hours > 0) out.push(['bolt', rt.hours >= 48 ? T('Bateria na 2+ dni') : `${T('Bateria do')} ${this.time(Date.parse(rt.empty_at))}`]);
+    const bn = this.tcfg('neoess').name || 'Battery', soc = e.battery_soc;
+    if (soc != null) {
+      const left = !rt || !(rt.hours > 0) ? '' : rt.hours >= 48 ? ' · 2+ days left' : rt.hours >= 1 ? ` · ${Math.floor(rt.hours)}h ${Math.round((rt.hours % 1) * 60)}m left` : ` · ${Math.round(rt.hours * 60)}m left`;
+      out.push(['bolt', `${bn} ${Math.round(soc)}%${left}`]);
+    }
     if ((d.health || []).length) out.push(['shield', `${d.health.length} ${T(d.health.length === 1 ? 'sprawa w domu' : 'sprawy w domu')}`]);
     return out;
   }
@@ -2094,6 +2110,7 @@ class AmpxHome extends HTMLElement {
     this.$('.stage-copy').classList.toggle('is-event',awake);
     this.$('.stage-foot [data-act=close-event]').hidden = !awake;
     this.$('[data-act=power]').hidden = awake || !s.power;
+    this.$('[data-act=power]').textContent = this.tcfg('hoenx').title || T('Pobór prądu');
     this.$('.headline').textContent = evt?.livePower ? s.power || T('Brak odczytu') : evt?.title || this.greeting();
     const status = evt?.text || (this._hass?.connected === false ? T('Brak połączenia z Home Assistantem') : '');
     const chips = s.chips.map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
@@ -2864,7 +2881,7 @@ class AmpxHome extends HTMLElement {
     if (act === 'gen-copy') void this.copyText(this.genYaml);
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
     if (act === 'orb') this.ui.event ? this.showEvent(null) : this.showEvent(this.events[0] || {title:T('Stan domu'),text:this.snapshot.brief,kind:'status'});
-    if (act === 'power' && this.snapshot.power) this.showEvent({text:T('Chwilowy pobór mocy domu'),kind:'energy',livePower:true});
+    if (act === 'power' && this.snapshot.power) this.showEvent({text:this.hoenxLine() || T('Chwilowy pobór mocy domu'),kind:'energy',livePower:true});
     if (act === 'close-event') this.showEvent(null);
     if (act === 'details') this.details(id);
     if (act === 'toggle') void this.toggle(id);
