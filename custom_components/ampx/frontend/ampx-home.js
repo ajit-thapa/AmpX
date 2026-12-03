@@ -2880,7 +2880,15 @@ class AmpxHome extends HTMLElement {
     if (act === 'gen-toggle') { this.showGen = !this.showGen; this.queue(); }
     if (act === 'gen-copy') void this.copyText(this.genYaml);
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
-    if (act === 'orb') this.ui.event ? this.showEvent(null) : this.showEvent(this.events[0] || {title:T('Stan domu'),text:this.snapshot.brief,kind:'status'});
+    if (act === 'orb') {
+      if (this.ui.event) { this.showEvent(null); return; }
+      // the orb explains itself: mood, score and each part of the vibe (a fresh event still wins)
+      const vb = this.vibe(), fresh = this.events[0] && Date.now() - (this.events[0].at || this.events[0].time || 0) < 15 * 60000 ? this.events[0] : null;
+      if (fresh || !vb) { this.showEvent(fresh || this.events[0] || {title:T('Stan domu'),text:this.snapshot.brief,kind:'status'}); return; }
+      const parts = vb.parts.map(p => `${p.k} ${Math.round(p.v * 100)}`).join(' · ');
+      const note = vb.worst.v < .6 ? `Holding it back: ${vb.worst.k.toLowerCase()} — ${vb.worst.t}.` : `Best: ${vb.best.k.toLowerCase()} — ${vb.best.t}.`;
+      this.showEvent({title:`${vb.label} · ${vb.score}/100`, text:`${parts}. ${note}`, kind:'status'});
+    }
     if (act === 'power' && this.snapshot.power) this.showEvent({text:this.hoenxLine() || T('Chwilowy pobór mocy domu'),kind:'energy',livePower:true});
     if (act === 'close-event') this.showEvent(null);
     if (act === 'details') this.details(id);
