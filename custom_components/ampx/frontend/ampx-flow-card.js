@@ -159,12 +159,12 @@
       };
       const bStatus = f.batt > 0.05 ? `charging ${fmt(f.batt)}` : f.batt < -0.05 ? `supplying ${fmt(f.batt)}` : "standby";
       const eStatus = f.ev >= 0.05 ? `charging ${fmt(f.ev)}` : "not charging";
-      const side = `<div class="side">${gauge(bName, soc, this._opt("battery_kwh"), COL.batt, bStatus)}${gauge(eName, evSoc, this._opt("ev_kwh"), COL.car, eStatus)}</div>`;
+      const side = this._cfg.side === false ? "" : `<div class="side">${gauge(bName, soc, this._opt("battery_kwh"), COL.batt, bStatus)}${gauge(eName, evSoc, this._opt("ev_kwh"), COL.car, eStatus)}</div>`;
       const emb = !!this._cfg.embedded;
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
         <ha-card class="${emb ? "emb" : dark ? "dark" : "light"}">
           ${this._cfg.title && !emb ? `<div class="hd"><span>${esc(this._cfg.title)}</span><span class="live"><i></i>Live</span></div>` : ""}
-          <div class="wrap"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>${side}</div>
+          <div class="wrap${this._cfg.side === false ? " solo" : ""}"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>${side}</div>
         </ha-card>`;
     }
   }
@@ -195,6 +195,7 @@ ha-card.emb .fl{max-height:440px;margin:0 auto}
 .lab{font-size:12.5px;font-weight:600;fill:var(--mu);text-anchor:middle}
 ha-card{container-type:inline-size}
 .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);gap:18px;align-items:center}
+.wrap.solo{grid-template-columns:1fr}
 .side{display:flex;flex-direction:column;gap:14px}
 .soc{padding:14px 16px;border-radius:20px;background:var(--surf);box-shadow:4px 4px 10px var(--lo),-4px -4px 10px var(--hi)}
 .soch{display:flex;align-items:center;gap:8px;font-size:12.5px}
@@ -225,11 +226,12 @@ ha-card{container-type:inline-size}
       slot.className = "block";
       slot.innerHTML = `<div class="block-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>Energy flow</h2><span class="count">live</span></div>`;
       const card = document.createElement("ampx-flow-card");
-      card.setConfig({ ...(flow && typeof flow === "object" ? flow : {}), embedded: true });
+      card.setConfig({ ...(flow && typeof flow === "object" ? flow : {}), embedded: true, ...(aura.localName === "ampx-home" ? { side: false } : {}) });
       slot.appendChild(card);
       body.parentNode.insertBefore(slot, body);
     }
     slot.querySelector("ampx-flow-card").hass = aura._hass;
+    if (typeof aura.placeNow === "function") aura.placeNow();
   };
   /* Home screen: one energy chip in front of aura's own chips (leaf = solar or self-powered,
    * battery = running on the battery, plug = importing; amber in the cheap window, orange otherwise).

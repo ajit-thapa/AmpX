@@ -54,6 +54,10 @@ const AURA_CSS = `
 .ax-panel h4{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:500}.ax-rows{display:flex;flex-wrap:wrap;gap:8px}.ax-r{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--muted) 10%,transparent)}
 .ax-panel footer{display:flex;align-items:center;gap:10px;margin-top:16px}.ax-panel footer [data-save]{margin-left:auto;padding:9px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg,#fff);font-weight:600;cursor:pointer}.ax-msg{font-size:12px;color:var(--muted)}.ax-note{font-size:11px;color:var(--muted);margin:10px 0 0}
 @keyframes axfade{from{opacity:0}}
+.ax-flowgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:16px;align-items:start}@media(max-width:900px){.ax-flowgrid{grid-template-columns:1fr}}
+.ax-now{display:grid;gap:10px}.ax-now .tile.ax-dd{display:block;padding:0;min-height:0;align-items:stretch}.ax-now .ax-dd>summary .label{white-space:nowrap}.ax-now .ax-dd .card-body{width:100%;align-items:stretch}.ax-now .ax-dd .ax-soc{max-width:none}.ax-dd>summary{list-style:none;cursor:pointer;padding:14px 16px 12px;display:block;position:relative}.ax-dd>summary::-webkit-details-marker{display:none}
+.ax-dd .card-body{margin-top:4px}.ax-dd .big-value{font-size:30px}.ax-ddb{padding:0 16px 14px;position:relative;z-index:2}.ax-dd>summary{z-index:2}.ax-chev{position:absolute;right:12px;top:44px;width:22px;height:22px;display:grid;place-items:center;color:var(--muted);transition:transform .2s}.ax-chev svg{width:14px;height:14px;transform:rotate(90deg)}.ax-dd[open] .ax-chev{transform:rotate(180deg)}
+.ax-dd .ax-gear{top:10px;right:10px}.ax-dd .tile-art{top:6px;right:40px;width:96px;height:56px}
 .ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.ax-stat{position:relative;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);display:flex;flex-direction:column;gap:2px;overflow:hidden}.ax-stat small{font-size:11px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:600}.ax-stat em{font-style:normal;font-size:11px;color:var(--muted)}.ax-stat i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--good)}
 .ax-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ax-chip{font-size:11px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--muted)) 18%,transparent);color:var(--c,var(--ink))}
@@ -1222,7 +1226,12 @@ class AmpxHome extends HTMLElement {
     const kw = id => { const s = h?.states[id], v = num(id); return v == null ? null : (s.attributes.unit_of_measurement || '').toLowerCase() === 'w' ? v / 1000 : v; };
     const kwh = v => v == null ? '—' : `${(Math.round(v * 10) / 10).toFixed(v >= 100 ? 0 : 1)} kWh`, $ = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
     const row = (k,v,tile = '') => v == null || v === false || (tile && !this.shown(tile,k)) ? '' : `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(String(v))}</b></div>`;
-    const tile = (glyph,label,value,body,cls = '',artKey = '',gt = '') => `<article class="tile ax-tile ax-${artKey} ${cls}"><span class="label">${icon(glyph)}${escapeHTML(label)}</span>${gt ? this.gear(gt) : ''}<div class="card-body"><span class="big-value ax-big">${value}</span>${body}</div>${artKey ? drawing(artKey) : ''}</article>`;
+    const tile = (glyph,label,value,body,cls = '',artKey = '',gt = '') => {
+      // compact: headline + chips always visible, the detail rows fold away (state kept per tile)
+      const cut = body.indexOf('<div class="device-rows">'), head = cut < 0 ? body : body.slice(0,cut), more = cut < 0 ? '' : body.slice(cut);
+      const open = (this._ddOpen || new Set()).has(gt) ? ' open' : '';
+      return `<details class="tile ax-tile ax-dd ax-${artKey} ${cls}" data-dd="${gt}"${open}><summary><span class="label">${icon(glyph)}${escapeHTML(label)}</span>${gt ? this.gear(gt) : ''}<div class="card-body"><span class="big-value ax-big">${value}</span>${head}</div><span class="ax-chev">${icon('arrow')}</span></summary>${more ? `<div class="ax-ddb">${more}</div>` : ''}${artKey ? drawing(artKey) : ''}</details>`;
+    };
     const hhmm = ms => this.time(ms);
 
     // ---- today strip (top of Solar) ----
@@ -1274,11 +1283,26 @@ class AmpxHome extends HTMLElement {
        <div class="device-rows">${!this.shown('charge','To target') ? '' : row(`To ${target}%`,need != null ? `${kwh(need)} · ${hrs < 0.05 ? 'done' : `${Math.floor(hrs)}h ${Math.round((hrs % 1) * 60)}m`}` : null)}${row('Source',src,'charge')}${!this.shown('charge','Cost') ? '' : row(`Cost to ${target}%`,costNow != null ? (fromGrid < 0.05 ? `$0.00 (${bn}/solar)` : `${$(costNow)} at ${cRate}c`) : null)}${row('This session',session != null ? kwh(session) : null,'charge')}</div>
        ${this.shown('charge','Advice') ? `<p class="ax-advice-line">${escapeHTML(advice)}</p>` : ''}`,evKw > 0.2 ? 'active' : '','car','charge');
 
-    return this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.block('Teraz','spark',`<div class="cards">${price}${neo}${charge}</div>`);
+    this._nowHTML = `<div class="ax-now">${price}${neo}${charge}</div>`;
+    return this.block('Energia słoneczna','sun',today + this.ampxSolar(d));
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
     return adv.length ? `<div class="ax-advice">${adv.slice(0,5).map(([c,t])=>`<div class="${c}">${icon(c === 'bad' ? 'shield' : 'spark')}<span>${escapeHTML(t)}</span></div>`).join('')}</div>` : '';
+  }
+  /* Price / battery / EV cards sit next to the energy flow (flow card side panel is turned off). */
+  placeNow() {
+    const root = this.shadowRoot, slot = root && root.querySelector('#ampx-flow-slot'), html = this._nowHTML || '';
+    const fallback = root && root.querySelector('#ax-now-fallback');
+    if (!slot) { if (fallback) fallback.innerHTML = html; return; }
+    if (fallback) fallback.innerHTML = '';
+    let grid = slot.querySelector('.ax-flowgrid');
+    const card = slot.querySelector('ampx-flow-card');
+    if (!grid) { grid = document.createElement('div'); grid.className = 'ax-flowgrid'; slot.appendChild(grid); }
+    if (card && card.parentNode !== grid) grid.prepend(card);
+    let col = grid.querySelector('.ax-nowcol');
+    if (!col) { col = document.createElement('div'); col.className = 'ax-nowcol'; grid.appendChild(col); }
+    if (col.__html !== html) { col.innerHTML = html; col.__html = html; }
   }
   ampxSolar(d,compact = false) {
     const p = d.profile || {}, solar = p.solar || {}, e = d.energy || {};
@@ -1380,6 +1404,7 @@ class AmpxHome extends HTMLElement {
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
+    this.root.addEventListener('toggle', ev => { const d = ev.target; if (!d?.dataset?.dd) return; this._ddOpen = this._ddOpen || new Set(); d.open ? this._ddOpen.add(d.dataset.dd) : this._ddOpen.delete(d.dataset.dd); }, true);
     this.root.addEventListener('change', ev => { if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value)); });
     this.root.addEventListener('pointerdown',ev => { if (ev.target.matches?.('.dim')) this.dragging = true; });
     if (!this.pointerBound) { this.pointerBound = true; for (const type of ['pointerup','pointercancel']) window.addEventListener(type,() => { this.dragging = false; }); }
@@ -2241,9 +2266,10 @@ class AmpxHome extends HTMLElement {
       return this.entityTile(row,{name:d.name,glyph:'bolt',toggle:false,state:[today && `${T('dziś')} ${this.stateText(today)}`,power && this.stateText(power)].filter(Boolean).join(' · ')});
     }).join('');
     this.$('#energy-intro').textContent = energy && available(energy) ? T('Dom pobiera teraz {p}',{p:this.stateText(energy)}) : T('Zużycie i koszty z liczników');
-    const ax = this.ampxBlocks();
+    const ax = this.ampxBlocks() + '<div id="ax-now-fallback"></div>';
     const body = ax || (this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : ''));
     this.setHTML('#energy-body',body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`);
+    this.placeNow();
   }
 
   /* ---------- zakładka Ochrona ---------- */
