@@ -35,6 +35,7 @@ def summarise(hours: Iterable[Hour], capacity_kwh: float, l_per_100: float = 7.0
     parked_hours = 0
     months: dict[str, dict[str, float]] = {}
     prev_soc: float | None = None
+    series: list[dict[str, Any]] = []
     for h in rows:
         m = months.setdefault(h.start.strftime("%Y-%m"), {"km": 0.0, "kwh": 0.0, "cost": 0.0})
         km += h.km
@@ -57,6 +58,12 @@ def summarise(hours: Iterable[Hour], capacity_kwh: float, l_per_100: float = 7.0
                     drain_pct += drop
         if h.soc is not None:
             prev_soc = h.soc
+        day = h.start.date().isoformat()
+        point = {"d": day, "km": round(km, 1), "ev": round(cost, 2)}
+        if series and series[-1]["d"] == day:
+            series[-1] = point
+        else:
+            series.append(point)
     km_per_pct = km / drive_pct if drive_pct >= 5 else None
     kwh_per_100 = (drive_pct / 100 * capacity_kwh) / km * 100 if km_per_pct else None
     petrol = km * l_per_100 / 100 * fuel_price
@@ -68,5 +75,6 @@ def summarise(hours: Iterable[Hour], capacity_kwh: float, l_per_100: float = 7.0
         "km_per_pct": r(km_per_pct), "km_per_kwh": r(100 / kwh_per_100) if kwh_per_100 else None,
         "kwh_per_100": r(kwh_per_100, 1), "full_range": r(km_per_pct * 100, 0) if km_per_pct else None,
         "drain_kwh_day": r(drain_pct / 100 * capacity_kwh / (parked_hours / 24)) if parked_hours >= 24 else None,
+        "series": series,
         "months": [{"key": k, **{kk: round(vv, 2) for kk, vv in v.items()}} for k, v in sorted(months.items())],
     }

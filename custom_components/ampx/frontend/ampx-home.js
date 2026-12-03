@@ -65,6 +65,15 @@ const AURA_CSS = `
 .ax-row.active .ax-ri{background:var(--axc);color:#fff}.ax-row .ax-advice-line{margin-top:6px}
 .ax-tile .tile-art{top:8px;bottom:auto;right:44px;width:118px;height:70px;opacity:.55;mask-image:linear-gradient(200deg,#000 30%,transparent 95%)}.ax-tile .label .tile-icon,.ax-tile .label svg{color:var(--symbol)}.ax-price{--axc:#E9A23B}.ax-battery{--axc:#3FA77A}.ax-car{--axc:#9B6BD6}.ax-tile .tile-art{color:var(--axc)}.ax-tile .label svg{color:var(--axc)}.ax-tile.ax-tile.active .tile-art{color:var(--axc);opacity:.9}
 .ax-binchip{gap:4px}.ax-bin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--b);color:#fff;margin-left:2px}.ax-bin svg{width:14px;height:14px;stroke:#fff}
+.car-dash{display:grid;gap:14px}.car-hero{padding:18px 20px;border-radius:18px;background:#16283A;color:#fff}.car-hero h2{margin:0;font-size:clamp(19px,2.4vw,26px);font-weight:600;letter-spacing:-.02em}.car-hero p{margin:6px 0 0;font-size:12px;opacity:.7}
+.car-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.car-kpi{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);border-left:4px solid var(--c);display:flex;flex-direction:column;gap:2px}.car-kpi b{font-size:22px;font-weight:600;letter-spacing:-.02em}.car-kpi span{font-size:12.5px;font-weight:500}.car-kpi small{font-size:11px;color:var(--muted)}
+.car-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.car-row.r2{grid-template-columns:1.6fr 1fr}@media(max-width:760px){.car-row,.car-row.r2{grid-template-columns:1fr}}
+.car-card{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--muted) 7%,transparent);min-width:0}.car-card h3{margin:0;font-size:15px;font-weight:600}.car-card>p{margin:2px 0 10px;font-size:11.5px;color:var(--muted)}
+.car-hbars{display:grid;gap:14px;margin-top:6px}.hb{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}.hb-l{text-align:right;display:flex;flex-direction:column}.hb-l b{font-size:12.5px;font-weight:500}.hb-l small{font-size:10.5px;color:var(--muted)}.hb-t{display:flex;align-items:center;gap:8px}.hb-t i{display:block;height:30px;border-radius:4px;min-width:4px}.hb-t span{font-weight:600;font-size:14px}
+.rec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--muted) 18%,transparent)}.rec:last-child{border:0}.rec span{display:block;font-size:11.5px;color:var(--muted)}.rec small{font-size:12px}.rec b{font-size:20px;font-weight:600}
+.car-svg{width:100%;height:auto;display:block}.car-svg .ax{font-size:10px;fill:var(--muted)}.car-svg .vl{font-size:9.5px;fill:var(--muted);font-weight:500}.car-svg .vl.strong{fill:var(--ink);font-size:11px;font-weight:600}.car-svg .base{stroke:color-mix(in srgb,var(--muted) 40%,transparent)}.car-svg .grid{stroke:color-mix(in srgb,var(--muted) 15%,transparent)}
+.car-notes{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}.car-notes li{position:relative;padding-left:16px;display:flex;flex-direction:column;gap:2px}.car-notes li::before{content:'';position:absolute;left:0;top:5px;width:8px;height:8px;border-radius:50%;background:#1FA67A}.car-notes b{font-size:12.5px;font-weight:600}.car-notes small{font-size:11.5px;color:var(--muted)}
+.cm-key i{display:inline-block;width:10px;height:10px;border-radius:2px}
 .car-months{display:grid;gap:10px}.cm{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;font-size:12px}.cm-l{color:var(--muted)}.cm-bars{display:grid;gap:3px}.cm-bars i,.cm-key i{display:block;height:6px;border-radius:4px}.cm .km,.cm-key .km{background:#6C8EBF}.cm .ev,.cm-key .ev{background:#3FA77A}.cm .pe,.cm-key .pe{background:#E26D5A}.cm-v{color:var(--muted);white-space:nowrap}.cm-key{display:flex;gap:14px;font-size:11px;color:var(--muted)}.cm-key span{display:flex;align-items:center;gap:5px}.cm-key i{width:14px}
 #car-title{display:flex;align-items:center;gap:10px}#car-title .ax-gear{position:static}
 .ax-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.ax-stat{position:relative;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 9%,transparent);display:flex;flex-direction:column;gap:2px;overflow:hidden}.ax-stat small{font-size:11px;color:var(--muted)}.ax-stat b{font-size:19px;font-weight:600}.ax-stat em{font-style:normal;font-size:11px;color:var(--muted)}.ax-stat i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--good)}
@@ -1114,7 +1123,7 @@ class AmpxHome extends HTMLElement {
         n('good_mbps','Good download',100,'Mbps')],rows:['Ping','Packet loss','In use','Power']},
       car:{title:'Car',fields:[e('odometer','Odometer','sensor',null,{dc:'distance',re:/odometer|mileage/i,not:/service/i}),e('soc','Battery level','sensor','ev.soc',{unit:/%/,re:/(car|ev_|vehicle|tesla|byd|sealion|sl7|model_).*(batt|soc|level)/i}),
         e('range','Range (car estimate)','sensor',null,{dc:'distance',re:/range|endurance/i}),e('charger_energy','Home charger energy (lifetime kWh)','sensor','charger.energy',{dc:'energy',re:/(charger|wall.?connector|evse|wallbox).*energy/i,not:/session/i}),
-        n('l_per_100','Petrol car to compare (L/100 km)',7,'L/100km'),n('fuel_price','Petrol price',1.8,'$/L'),n('days','Period',365,'days')],rows:['Efficiency','Costs','Monthly']},
+        n('l_per_100','Petrol car to compare (L/100 km)',7,'L/100km'),n('fuel_price','Petrol price',1.8,'$/L'),n('public_spend','Public charging spent (not measured)',0,'$'),n('days','Period',365,'days')],rows:['Costs','Monthly','Efficiency']},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
         e('download','Internet download','sensor',null,{re:/(speedtest|internet|wan).*down/i}),e('ping','Internet ping','sensor',null,{re:/(speedtest|internet|wan).*ping/i}),
         n('good_solar_kwh','Good solar day',30,'kWh'),n('good_mbps','Good internet',100,'Mbps')],rows:['Batteries','Solar','Weather','Internet','Health'],rowsLabel:'Count in score'},
@@ -1209,28 +1218,91 @@ class AmpxHome extends HTMLElement {
     const d = this._car, num = id => { const v = parseFloat(S[id]?.state); return isFinite(v) ? v : null; };
     if (!d) { this.setHTML('#car-body', `<p class="empty">${escapeHTML(this._carErr || 'Loading…')}</p>`); return; }
     const soc = num(c.soc), odo = num(c.odometer), est = num(c.range), kpp = d.km_per_pct;
+    const L = Number(c.l_per_100) || 7, F = Number(c.fuel_price) || 1.8, pub = Math.max(Number(c.public_spend) || 0, 0);
+    const pet = km => km * L / 100 * F, $0 = v => v == null ? '—' : `$${Math.round(v).toLocaleString()}`, $2 = v => v == null ? '—' : `$${Number(v).toFixed(2)}`;
+    const ev = d.cost + pub, petrol = d.petrol_cost, saved = petrol - ev, per100 = d.km ? ev / d.km * 100 : null, home100 = d.cost_per_100;
+    const months = d.months.map(m => ({...m, pet: pet(m.km), lab: new Date(m.key + '-15').toLocaleDateString(undefined,{month:'short'}), long: new Date(m.key + '-15').toLocaleDateString(undefined,{month:'short',year:'numeric'})}));
+    const fmtD = iso => new Date(iso + 'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+    const end = d.series.length ? d.series[d.series.length - 1].d : d.since, nMonths = Math.max(months.length, 1), avgKm = d.km / nMonths;
+    const C = {ink:'var(--ink)', mut:'var(--muted)', ev:'#1FA67A', evd:'#167A5A', pe:'#EE8A2E', km:'#8D9CB0', hi:'#203247', blue:'#3C78D8'};
+    this.$('#car-title').innerHTML = `${escapeHTML(name)} ${this.gear('car')}`;
+    this.$('#car-intro').textContent = '';
+    const kpi = (v, l, sub, col) => `<div class="car-kpi" style="--c:${col}"><b style="color:${col === C.hi ? 'var(--ink)' : col}">${escapeHTML(v)}</b><span>${escapeHTML(l)}</span><small>${escapeHTML(sub)}</small></div>`;
+    const head = `<div class="car-hero"><h2>${escapeHTML(name)} running stats</h2><p>Charging costs &amp; kilometres · ${escapeHTML(fmtD(d.since))} – ${escapeHTML(fmtD(end))} · compared with a ${L} L/100 km petrol car at $${F.toFixed(2)}/L</p></div>
+      <div class="car-kpis">${kpi(`${Math.round(d.km).toLocaleString()} km`,'driven',`avg ${Math.round(avgKm).toLocaleString()} km / month`,C.hi)}
+      ${kpi($0(ev),'EV charging cost', pub ? `incl. ${$0(pub)} public charging` : `${Math.round(d.home_kwh).toLocaleString()} kWh at home`,C.ev)}
+      ${kpi($0(petrol),'same km in petrol',`${Math.round(d.km * L / 100).toLocaleString()} L at $${F.toFixed(2)}/L`,C.pe)}
+      ${kpi($0(saved),'saved vs petrol', petrol ? `${Math.round(saved / petrol * 100)}% cheaper to run` : '',C.ev)}
+      ${kpi($2(per100),'EV per 100 km',`petrol: ${$2(d.petrol_per_100)}`,C.blue)}</div>`;
+    /* cost per 100 km: horizontal bars */
+    const bars = [['Home charging', `${Math.round(d.km).toLocaleString()} km · ${Math.round(d.home_kwh).toLocaleString()} kWh`, home100, C.ev]];
+    if (pub) bars.push(['EV overall', 'home + public', per100, C.evd]);
+    bars.push(['Petrol car', `${L} L/100 km`, d.petrol_per_100, C.pe]);
+    const bmax = Math.max(...bars.map(b => b[2] || 0), 0.01);
+    const per = `<div class="car-card"><h3>Cost per 100 km</h3><p>${pub ? 'home charging, all charging' : 'home charging'} vs petrol</p><div class="car-hbars">${bars.map(([l,sub,v,col]) => `<div class="hb"><div class="hb-l"><b>${escapeHTML(l)}</b><small>${escapeHTML(sub)}</small></div><div class="hb-t"><i style="width:${(v || 0) / bmax * 82}%;background:${col}"></i><span>${$2(v)}</span></div></div>`).join('')}</div></div>`;
+    /* records */
+    const top = (k, dir = 1) => months.length ? months.reduce((a,m) => (m[k] - a[k]) * dir > 0 ? m : a) : null;
+    const hiKm = top('km'), hiSp = top('cost'), loSp = months.filter(m => m.km > 0).reduce((a,m) => !a || m.cost < a.cost ? m : a, null);
+    const last = months.slice(-4), lastAvg = last.length ? last.reduce((a,m) => a + m.cost,0) / last.length : null, lastPet = last.length ? last.reduce((a,m) => a + m.pet,0) / last.length : null;
+    const rec = (l, sub, v, col) => `<div class="rec"><div><span>${escapeHTML(l)}</span><small>${escapeHTML(sub)}</small></div><b style="color:${col}">${escapeHTML(v)}</b></div>`;
+    const records = `<div class="car-card"><h3>Monthly records</h3>${hiKm ? rec('Highest monthly travel', hiKm.long, `${Math.round(hiKm.km).toLocaleString()} km`, 'var(--ink)') : ''}${hiSp ? rec('Highest monthly spend', hiSp.long, $0(hiSp.cost), C.pe) : ''}${loSp ? rec('Lowest monthly spend', loSp.long, $0(loSp.cost), C.ev) : ''}${last.length ? rec(`Avg spend, last ${last.length} months`, `petrol would be ${$0(lastPet)}`, $0(lastAvg), C.ev) : ''}</div>`;
+    /* SVG helpers */
+    const W = 520, H = 220, P = {l:34, r:10, t:22, b:26}, iw = W - P.l - P.r, ih = H - P.t - P.b;
+    const axisX = (labels, slot) => labels.map((l,i) => `<text x="${P.l + slot * (i + .5)}" y="${H - 8}" text-anchor="middle" class="ax">${escapeHTML(l)}</text>`).join('');
+    const n = months.length || 1, slot = iw / n;
+    const kmMax = Math.max(...months.map(m => m.km), avgKm, 1) * 1.12;
+    const kmY = v => P.t + ih - v / kmMax * ih;
+    const kmChart = `<div class="car-card"><h3>Kilometres per month</h3><p>avg ${Math.round(avgKm).toLocaleString()} km / month</p><svg viewBox="0 0 ${W} ${H}" class="car-svg">
+      ${months.map((m,i) => { const bw = Math.min(slot * .62, 34), x = P.l + slot * (i + .5) - bw / 2, y = kmY(m.km); return `<rect x="${x}" y="${y}" width="${bw}" height="${P.t + ih - y}" rx="3" fill="${m === hiKm ? C.hi : C.km}"/><text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" class="vl">${Math.round(m.km).toLocaleString()}</text>`; }).join('')}
+      <line x1="${P.l}" x2="${W - P.r}" y1="${kmY(avgKm)}" y2="${kmY(avgKm)}" stroke="${C.pe}" stroke-dasharray="5 4" stroke-width="1.3"/>
+      <line x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" class="base"/>${axisX(months.map(m => m.lab), slot)}</svg></div>`;
+    const spMax = Math.max(...months.map(m => Math.max(m.cost, m.pet)), 1) * 1.12, spY = v => P.t + ih - v / spMax * ih;
+    const spChart = `<div class="car-card"><h3>Monthly spend: EV vs petrol</h3><p>same kilometres, ${L} L/100 km at $${F.toFixed(2)}/L</p><svg viewBox="0 0 ${W} ${H}" class="car-svg">
+      ${months.map((m,i) => { const bw = Math.min(slot * .34, 18), cx = P.l + slot * (i + .5); return `<rect x="${cx - bw - 1}" y="${spY(m.cost)}" width="${bw}" height="${P.t + ih - spY(m.cost)}" rx="2" fill="${C.ev}"/><rect x="${cx + 1}" y="${spY(m.pet)}" width="${bw}" height="${P.t + ih - spY(m.pet)}" rx="2" fill="${C.pe}" opacity=".55"/><text x="${cx - bw / 2 - 1}" y="${spY(m.cost) - 4}" text-anchor="middle" class="vl">${Math.round(m.cost)}</text>`; }).join('')}
+      <line x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" class="base"/>${axisX(months.map(m => m.lab), slot)}</svg>
+      <div class="cm-key"><span><i style="background:${C.ev}"></i>EV charging</span><span><i style="background:${C.pe};opacity:.55"></i>petrol equivalent</span></div></div>`;
+    /* cumulative cost vs distance */
+    const SR = d.series.length ? d.series : [{km:0, ev:0}], kmEnd = Math.max(SR[SR.length - 1].km, 1), yMax = Math.max(pet(kmEnd), SR[SR.length - 1].ev + pub, 1) * 1.08;
+    const cx = k => P.l + 8 + k / kmEnd * (iw - 70), cy = v => P.t + ih - v / yMax * ih;
+    const evPts = [[0,0], ...SR.map(p => [p.km, p.ev + pub * p.km / kmEnd])].map(([k,v]) => `${cx(k).toFixed(1)},${cy(v).toFixed(1)}`).join(' ');
+    const tick = v => { const e = 10 ** Math.floor(Math.log10(v || 1)), f = v / e; return (f < 2 ? 0.5 : f < 5 ? 1 : 2) * e; };
+    const yt = tick(yMax / 2), xt = tick(kmEnd / 2);
+    const ySc = [...Array(Math.floor(yMax / yt) + 1).keys()].map(i => i * yt), xSc = [...Array(Math.floor(kmEnd / xt) + 1).keys()].map(i => i * xt);
+    const gapX = cx(kmEnd), gy1 = cy(pet(kmEnd)), gy2 = cy(ev);
+    const cum = `<div class="car-card wide"><h3>Running cost vs distance</h3><p>cumulative dollars spent as the odometer climbs</p><svg viewBox="0 0 ${W} ${H + 10}" class="car-svg">
+      ${ySc.map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${cy(v)}" y2="${cy(v)}" class="grid"/><text x="${P.l - 4}" y="${cy(v) + 3}" text-anchor="end" class="ax">$${v >= 1000 ? (v / 1000) + 'k' : v}</text>`).join('')}
+      ${xSc.map(v => `<text x="${cx(v)}" y="${H - 6}" text-anchor="middle" class="ax">${v.toLocaleString()}</text>`).join('')}
+      <polygon points="${cx(0)},${cy(0)} ${cx(kmEnd)},${gy1} ${evPts.split(' ').reverse().join(' ')}" fill="${C.ev}" opacity=".12"/>
+      <line x1="${cx(0)}" y1="${cy(0)}" x2="${cx(kmEnd)}" y2="${gy1}" stroke="${C.pe}" stroke-width="2"/>
+      <polyline points="${evPts}" fill="none" stroke="${C.ev}" stroke-width="2.2" stroke-linejoin="round"/>
+      <line x1="${gapX - 8}" x2="${gapX - 8}" y1="${gy1 + 4}" y2="${gy2 - 4}" stroke="var(--ink)" stroke-width="1"/>
+      <text x="${gapX - 14}" y="${(gy1 + gy2) / 2}" text-anchor="end" class="vl strong">${$0(saved)} saved</text>
+      <text x="${gapX + 4}" y="${gy1 - 2}" class="vl" fill="${C.pe}">Petrol ${$0(petrol)}</text>
+      <text x="${gapX + 4}" y="${gy2 + 4}" class="vl" fill="${C.ev}">EV ${$0(ev)}</text></svg></div>`;
+    /* what stands out */
+    const notes = [];
+    if (home100 != null) notes.push([`Home charging is ${Math.round((1 - home100 / d.petrol_per_100) * 100)}% cheaper than petrol`, `${$2(home100)} vs ${$2(d.petrol_per_100)} per 100 km.`]);
+    if (d.home_kwh) notes.push([`Home energy cost ${(d.cost / d.home_kwh * 100).toFixed(1)}c per kWh on average`, `${Math.round((1 - d.grid_kwh / d.home_kwh) * 100)}% of charging came from solar or the NeoESS (free), the rest from the grid at the hourly rate.`]);
+    const priced = months.filter(m => m.kwh > 5).map(m => ({...m, c: m.cost / m.kwh * 100}));
+    if (priced.length > 1) { const a = priced[0], z = priced[priced.length - 1]; if (Math.abs(a.c - z.c) > 2) notes.push([`Home charging got ${z.c < a.c ? 'cheaper' : 'dearer'}`, `${a.c.toFixed(0)}c → ${z.c.toFixed(0)}c per kWh (${a.long} → ${z.long}).`]); }
+    if (hiSp) notes.push([`Biggest month: ${hiSp.long}`, `${$0(hiSp.cost)} for ${Math.round(hiSp.km).toLocaleString()} km; petrol: ${$0(hiSp.pet)}.`]);
+    if (!pub) notes.push(['Public charging not counted', 'Add what you spent on public DC in the settings (gear) to include it.']);
+    const stand = `<div class="car-card"><h3>What stands out</h3><ul class="car-notes">${notes.slice(0,4).map(([t,s]) => `<li><b>${escapeHTML(t)}</b><small>${escapeHTML(s)}</small></li>`).join('')}</ul></div>`;
+    /* live efficiency (kept) */
     const real = kpp != null && soc != null ? Math.round(kpp * soc) : null, to = p => kpp != null && soc != null ? Math.max(0, Math.round(kpp * (soc - p))) : null;
-    const $ = v => v == null ? '—' : `$${Number(v).toFixed(2)}`, km = v => v == null ? '—' : `${Math.round(v).toLocaleString()} km`;
     const stat = (label, val, sub, tint) => `<div class="ax-stat" style="--t:${tint}"><small>${escapeHTML(label)}</small><b>${escapeHTML(val)}</b>${sub ? `<em>${escapeHTML(sub)}</em>` : ''}</div>`;
-    this.$('#car-intro').textContent = `Since ${new Date(d.since + 'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})} · home charging only (public charging isn't measured)`;
-    const eff = !this.shown('car','Efficiency') ? '' : this.block('Efficiency','car',`<div class="ax-today">
+    const eff = !this.shown('car','Efficiency') ? '' : `<div class="car-card wide"><h3>Efficiency now</h3><div class="ax-today" style="margin:8px 0 0">
       ${stat('Real range now', real != null ? `${real} km` : '—', est != null ? `car says ${Math.round(est)} km` : '', '#9B6BD6')}
       ${stat('Full charge', d.full_range != null ? `${d.full_range} km` : '—', kpp != null ? `${kpp} km per 1%` : 'needs more driving', '#9B6BD6')}
-      ${stat('Efficiency', d.kwh_per_100 != null ? `${d.kwh_per_100} kWh/100km` : '—', d.km_per_kwh != null ? `${d.km_per_kwh} km/kWh` : '', '#3FA77A')}
-      ${stat('To 30% / 10%', to(30) != null ? `${to(30)} / ${to(10)} km` : '—', soc != null ? `at ${Math.round(soc)}% now` : '', '#E9A23B')}
-      ${stat('Odometer', km(odo), `${km(d.km)} in this period`, '#6C8EBF')}
-      ${stat('Parked drain', d.drain_kwh_day != null ? `${d.drain_kwh_day} kWh/day` : '—', 'while parked, not charging', '#C86FB5')}</div>`);
-    const costs = !this.shown('car','Costs') ? '' : this.block('Running costs','spark',`<div class="ax-today">
-      ${stat('Home charging', $(d.cost), `${d.home_kwh} kWh · ${d.grid_kwh} kWh from grid`, '#3FA77A')}
-      ${stat('Petrol equivalent', $(d.petrol_cost), `${c.l_per_100} L/100km at $${Number(c.fuel_price).toFixed(2)}/L`, '#E26D5A')}
-      ${stat('Saved', $(d.saved), '', '#3FA77A')}
-      ${stat('Cost per 100 km', d.cost_per_100 != null ? `${$(d.cost_per_100)} EV` : '—', `${$(d.petrol_per_100)} petrol`, '#6C8EBF')}</div>`);
-    const mx = Math.max(1, ...d.months.map(m => m.km)), mc = Math.max(0.01, ...d.months.map(m => Math.max(m.cost, m.km * c.l_per_100 / 100 * c.fuel_price)));
-    const monthly = !this.shown('car','Monthly') || !d.months.length ? '' : this.block('Monthly','calendar',`<div class="car-months">${d.months.map(m => {
-      const pet = m.km * c.l_per_100 / 100 * c.fuel_price, lab = new Date(m.key + '-15').toLocaleDateString(undefined,{month:'short'});
-      return `<div class="cm"><span class="cm-l">${escapeHTML(lab)}</span><div class="cm-bars"><i class="km" style="width:${m.km / mx * 100}%"></i><i class="ev" style="width:${m.cost / mc * 100}%"></i><i class="pe" style="width:${pet / mc * 100}%"></i></div><span class="cm-v">${Math.round(m.km)} km · ${$(m.cost)} vs ${$(pet)}</span></div>`; }).join('')}
-      <div class="cm-key"><span><i class="km"></i>km</span><span><i class="ev"></i>home charging</span><span><i class="pe"></i>petrol</span></div></div>`);
-    this.setHTML('#car-body', eff + costs + monthly);
+      ${stat('Efficiency', d.kwh_per_100 != null ? `${d.kwh_per_100} kWh/100km` : '—', d.km_per_kwh != null ? `${d.km_per_kwh} km/kWh` : '', C.ev)}
+      ${stat('To 30% / 10%', to(30) != null ? `${to(30)} / ${to(10)} km` : '—', soc != null ? `at ${Math.round(soc)}% now` : '', C.pe)}
+      ${stat('Odometer', odo != null ? `${Math.round(odo).toLocaleString()} km` : '—', '', C.km)}
+      ${stat('Parked drain', d.drain_kwh_day != null ? `${d.drain_kwh_day} kWh/day` : '—', 'parked, not charging', '#C86FB5')}</div></div>`;
+    const show = k => this.shown('car', k);
+    this.setHTML('#car-body', `<div class="car-dash">${head}
+      ${show('Costs') ? `<div class="car-row r2">${per}${records}</div>` : ''}
+      ${show('Monthly') && months.length ? `<div class="car-row">${kmChart}${spChart}</div>` : ''}
+      ${show('Costs') ? `<div class="car-row r2">${cum}${stand}</div>` : ''}${eff}</div>`);
   }
   /* Moon phase from the synodic month (no entity needed). */
   moonPhase(at = Date.now()) {

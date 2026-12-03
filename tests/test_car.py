@@ -18,3 +18,11 @@ def test_efficiency_cost_and_petrol():
     assert s["cost"] == pytest.approx(3 * 0.1111, abs=0.01)
     assert s["petrol_cost"] == pytest.approx(40 * 7 / 100 * 1.8)
     assert s["drain_kwh_day"] == 0 and s["months"][0]["key"] == "2026-11"
+
+
+def test_series_is_cumulative_per_day():
+    from datetime import datetime
+    from custom_components.ampx.car import Hour, summarise
+    hs = [Hour(datetime(2026, 12, 1, 8), km=10), Hour(datetime(2026, 12, 1, 12), kwh=5, grid=5, rate=20), Hour(datetime(2026, 12, 2, 8), km=5)]
+    s = summarise(hs, 80)["series"]
+    assert s == [{"d": "2026-12-01", "km": 10, "ev": 1.0}, {"d": "2026-12-02", "km": 15, "ev": 1.0}]
