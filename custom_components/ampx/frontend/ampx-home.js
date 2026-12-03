@@ -1263,6 +1263,7 @@ class AmpxHome extends HTMLElement {
     const leg = this.config?.energy_page?.ampx || {};
     const bn = this.tcfg('neoess').name || 'Home battery', en = this.tcfg('charge').name || 'EV';
     const cfg = {...this.tcfg('today',leg),...this.tcfg('neoess',leg),...this.tcfg('charge',leg)}, pc = this.tcfg('price',leg);
+    const money$ = id => { const v = parseFloat(h?.states[id]?.state); return isFinite(v) ? `$${v.toFixed(2)}` : null; };
     const num = id => { const v = parseFloat(h?.states[id]?.state); return isFinite(v) ? v : null; };
     const kw = id => { const s = h?.states[id], v = num(id); return v == null ? null : (s.attributes.unit_of_measurement || '').toLowerCase() === 'w' ? v / 1000 : v; };
     const kwh = v => v == null ? '—' : `${(Math.round(v * 10) / 10).toFixed(v >= 100 ? 0 : 1)} kWh`, $ = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
