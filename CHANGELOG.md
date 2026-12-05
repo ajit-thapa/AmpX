@@ -1,5 +1,9 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.2
+- Offline devices now grey out in tiles instead of looking live
+- "Stale" badge on a sensor that stopped updating (no change for 6h+)
+
 ## 0.49.1
 - Panel is English-only now; Polish retired (removed the language picker from Settings)
 

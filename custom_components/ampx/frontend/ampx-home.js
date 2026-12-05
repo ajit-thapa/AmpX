@@ -420,6 +420,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .entity[data-warn=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 16%,transparent),transparent 60%),var(--convex)}
 .entity[data-warn=true] .entity-state{color:var(--bad);font-weight:500}
 .entity[data-warn=true] .entity-icon{color:var(--bad)}
+.entity[data-off=true]{opacity:.45;filter:grayscale(1)}.entity[data-off=true] .toggle,.entity[data-off=true] .dim{pointer-events:none;opacity:.5}
+.entity-stale{font-size:9px;letter-spacing:.04em;text-transform:uppercase;padding:1px 5px;border-radius:6px;background:color-mix(in srgb,var(--warn,#E9A23B) 22%,transparent);color:var(--warn,#E9A23B);vertical-align:middle}
 .note-line{color:var(--muted);font-size:11px;margin-top:8px;max-width:40ch}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .cards .tile{min-height:180px;justify-content:flex-start}
@@ -904,6 +906,10 @@ function drawing(key,room=false) {
 }
 const fold = value => String(value ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
 const available = row => row && !['unknown','unavailable'].includes(row.state);
+// stale: a sensor/binary_sensor that is still "available" but has not updated in a long time
+// (generous 6h threshold so slow/daily sensors don't false-flag). SVG axis labels etc. never apply.
+const STALE_MS = 6 * 36e5;
+const stale = row => available(row) && ['sensor','binary_sensor'].includes(row?.domain) && row.lu && (Date.now() - Date.parse(row.lu)) > STALE_MS;
 // liczba z jednostką; jednostka pochodzi z atrybutów HA, więc usuwamy z niej znaki HTML
 // (wynik i tak trafia do HTML przez escapeHTML — to dodatkowe zabezpieczenie)
 const format = (value, unit = '') => { const u = String(unit ?? '').replace(/[<>&"'`]/g,''); return value == null || value === '' || !Number.isFinite(Number(value)) ? '—' : `${number.format(Number(value))}${u ? (u === '°' ? '' : ' ') + u : ''}`; };
@@ -2174,7 +2180,7 @@ class AmpxHome extends HTMLElement {
       const room = areas.get(entry?.area_id || devices[entry?.device_id]?.area_id) || unassigned;
       const attrs = entity.attributes || {};
       const name = attrs.friendly_name || entry?.name || entry?.original_name || id;
-      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
+      const row = {id,domain,state:entity.state,attrs,lu:entity.last_updated,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
       room.rows.push(row);
       byId.set(id,row);
       return row;
@@ -2801,9 +2807,10 @@ class AmpxHome extends HTMLElement {
     const canToggle = item.toggle !== false && toggleDomains.has(row.domain) && ['on','off'].includes(row.state);
     const dimmable = row.domain === 'light' && row.state === 'on' && row.attrs.brightness != null && !(row.attrs.supported_color_modes || []).every(mode=>mode === 'onoff');
     const warn = item.warn ?? (!available(row) || (row.domain === 'binary_sensor' && row.state === 'on' && (criticalClasses.has(row.attrs.device_class) || row.attrs.device_class === 'problem')));
+    const off = !available(row), old = stale(row);
     const glyph = item.glyph || (item.type && sensorGlyph[item.type]) || glyphFor[row.domain];
-    return `<article class="entity${dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn)}"><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
-      <span class="entity-icon">${icon(glyph)}</span><span class="entity-text"><span class="entity-name">${label}</span><span class="entity-state">${escapeHTML(item.state || this.stateText(row))}</span></span></button>
+    return `<article class="entity${dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn)}" data-off="${off}"><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
+      <span class="entity-icon">${icon(glyph)}</span><span class="entity-text"><span class="entity-name">${label}</span><span class="entity-state">${escapeHTML(item.state || this.stateText(row))}${old ? ` <span class="entity-stale">${T('stale')}</span>` : ''}</span></span></button>
       ${extra}${canToggle ? `<button class="toggle" data-act="toggle" data-id="${id}" aria-label="${T('Zasilanie')} · ${label}" aria-pressed="${row.state === 'on'}" ${this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}</button>` : ''}
       ${dimmable ? `<input class="dim" type="range" min="1" max="100" value="${Math.round(row.attrs.brightness / 2.55)}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
   }
