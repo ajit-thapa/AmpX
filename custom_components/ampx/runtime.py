@@ -506,7 +506,7 @@ class AmpX:
         num = lambda k, d: float(c[k]) if c.get(k) not in (None, "") else d  # noqa: E731
         hour = lambda v, d: int(str(v or d).split(":")[0])  # noqa: E731
         hide = {"Home battery low": "soc_battery", "EV low": "soc_ev", "Grid import": "grid_import",
-                "Cheap feed-in": "grid_export", "Device batteries": "soc_devices"}
+                "Cheap feed-in": "grid_export", "Device batteries": "soc_devices", "Bill over budget": "bill_budget"}
         skip = tuple(v for k, v in hide.items() if k in (c.get("hide") or []))
         live = self.live_flows()
         new = alerts_mod.evaluate(self.snapshot or {}, live, now, self._batteries(),
@@ -515,6 +515,7 @@ class AmpX:
                                   export_ok_c=num("export_ok_c", 20.0), sustain=self._alert_hold, skip=skip,
                                   big_kw=0.0 if "Big loads" in (c.get("hide") or []) else num("big_kw", 2.0))
         new += await self._gateway_alert(now)
+        new += self._budget_alert()
         before = {a["id"] for a in self.alerts}
         self.alerts = new
         if num("push", 1.0) >= 1:
@@ -529,6 +530,25 @@ class AmpX:
         names = [n for n in self.hass.services.async_services().get("notify", {}) if n.startswith("mobile_app_")]
         want = str(self.opts.get("notify") or "").split(".")[-1]
         return next((n for n in names if want and want in n), names[0] if names else None)
+
+    def _budget_alert(self) -> list[dict[str, Any]]:
+        """Warn when the retailer's projected bill is heading over the budget the user set."""
+        from .const import CONF_BILL_BUDGET
+        budget = float(self.opts.get(CONF_BILL_BUDGET) or 0)
+        if budget <= 0:
+            return []
+        proj = (self.ui.get("price") or {}).get("bill_projection") or ""
+        st = self.hass.states.get(proj) if proj else None
+        try:
+            projected = float(st.state)
+        except (AttributeError, TypeError, ValueError):
+            return []
+        if projected <= budget:
+            return []
+        over = projected - budget
+        return [{"id": "bill_budget", "level": "warn", "title": f"Bill heading to ${projected:.0f}",
+                 "text": f"${over:.0f} over your ${budget:.0f} budget.",
+                 "advice": "Shift big loads into the cheap window and lean on solar and the battery to pull it back."}]
 
     async def _gateway_alert(self, now: datetime) -> list[dict[str, Any]]:
         if not self.gateway:
@@ -545,7 +565,7 @@ class AmpX:
                 self._gw_ok = False
         if self._gw_ok is False:
             return [{"id": "ai_gateway", "level": "info", "title": "AI gateway offline",
-                     "text": "Domu is using its built-in rules.", "advice": "Check the OmniRoute server; AmpX retries every 10 minutes."}]
+                     "text": "Domu is using its built-in rules.", "advice": "Check the AI gateway or conversation agent; AmpX retries every 10 minutes."}]
         return []
 
     def _car_schedule(self) -> tuple[str | None, str | None, str | None]:

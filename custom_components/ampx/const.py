@@ -150,7 +150,9 @@ CONF_SL7_CHARGING = "sl7_charging"
 CONF_SL7_PURE_RANGE = "sl7_pure_range"
 CONF_SL7_TOTAL_RANGE = "sl7_total_range"
 CONF_SL7_FUEL = "sl7_fuel"
-CONF_SL7_SCHEDULE = "sl7_schedule"    # car's own scheduled charging switch/binary sensor
+CONF_SL7_SCHEDULE = "sl7_schedule"
+CONF_SL7_READY = "sl7_ready_hour"
+CONF_BILL_BUDGET = "bill_budget"    # monthly bill budget in $; 0 = off (alert if projection exceeds it)
 CONF_SL7_STOP = "sl7_stop"            # button or switch that stops charging
 CONF_EFFICIENCY = "battery_efficiency"
 CONF_ST_DAY_CHARGE = "studio_day_charge"
@@ -294,6 +296,8 @@ DEFAULTS: dict[str, object] = {
     CONF_PV_SOURCE: "primary",
     CONF_PV_AUTO_SCALE: True,
     CONF_PV_SCALE: 0.0,
+    CONF_SL7_READY: "",
+    CONF_BILL_BUDGET: 0.0,
     CONF_TOPUP_KW: 5.0,
     CONF_EXPORT_KW: 5.0,
     CONF_EXPORT_MIN_SOC: 35.0,

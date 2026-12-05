@@ -36,6 +36,7 @@ from .const import (
     CONF_SL7_VOLTAGE,
     CONF_SL7_WINDOW,
 )
+from .ev_plan import cheapest_window
 from . import tariff
 from .feature import Feature
 from .sealion7 import (
@@ -231,6 +232,28 @@ class Sealion7Feature(Feature):
         return "sent"
 
     # panel -----------------------------------------------------------------
+    def _ready_plan(self, soc, cfg):
+        """Cheapest hours to reach the target by the configured 'ready by' time, when plugged in."""
+        from .const import CONF_SL7_READY
+        from . import tariff
+        from homeassistant.util import dt as dt_util
+        ready = self.opts.get(CONF_SL7_READY)
+        if ready in (None, "") or not self.brain.energy:
+            return None
+        try:
+            ready_hour = int(str(ready).split(":")[0])
+        except (TypeError, ValueError):
+            return None
+        needed = energy_needed_kwh(soc, cfg)
+        if not needed:
+            return None
+        plan = self.brain.energy.plan()
+        now = dt_util.now()
+        rates = [(h, imp) for h, imp, _ in tariff.schedule(now.date(), plan)]
+        charger = float(self.opts.get("ev_charger_kw") or cfg.max_kw or 7.0)
+        p = cheapest_window(now, ready_hour, needed, charger, rates)
+        return {"ready_hour": ready_hour, **{k: p[k] for k in ("hours", "cost", "short", "summary")}}
+
     def status(self) -> dict[str, Any]:
         cfg = self.config()
         car = self.car
@@ -264,6 +287,7 @@ class Sealion7Feature(Feature):
             "warnings": d.warnings if d else [],
             "slow_alert": self.slow_alert,
             "last_action": self.last_action,
+            "ready": self._ready_plan(soc, cfg),
             "entities": {key: self.opts.get(key) or "" for key in ENTITY_KEYS},
             "updated": dt_util.now().isoformat(),
         }

@@ -121,10 +121,11 @@ svg.ic{width:var(--ic,16px);height:var(--ic,16px);flex:none}
 .ax-panel h4{font-weight:500}
 .bins-note{display:flex!important;gap:12px;align-items:flex-start}.bins-note p{font-size:13px!important;line-height:1.45}.bins-note b{display:block;font-size:13px;font-weight:500;color:var(--muted)}.bins-note p{margin:4px 0 0;font-size:14.5px;line-height:1.5}
 .bins-orb{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#3FA77A 60%,#1d6b4c);box-shadow:0 0 12px #3FA77A66}
+.ax-ver{text-align:center;padding:14px 0 6px;font-size:11px;color:var(--muted);opacity:.6}.ax-ver.stale{opacity:1}.ax-ver button{border:0;background:color-mix(in srgb,var(--symbol) 16%,transparent);color:var(--symbol);font:inherit;font-size:12px;padding:8px 16px;border-radius:99px;cursor:pointer}
 .cv{display:grid;gap:16px}.cv-card{position:relative;padding:16px 18px;border-radius:22px;background:var(--convex);box-shadow:var(--raised-sm);min-width:0}.cv-card h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}.cv-card>p,.cv-h p{margin:2px 0 12px;font-size:11.5px;color:var(--muted)}
 .cv-hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:20px 22px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#1FA67A 14%,transparent),transparent 55%),var(--convex)}
 .cv-hero-l{display:flex;align-items:center;gap:18px;min-width:0}.cv-hero-l img{width:min(46%,260px);max-height:130px;object-fit:contain;filter:drop-shadow(0 12px 14px #0003)}.cv-carsvg{width:96px;height:96px;display:grid;place-items:center;border-radius:28px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted)}.cv-carsvg svg{width:46px;height:46px}
-.cv-hero-t h2{margin:8px 0 2px;font-size:clamp(26px,3.4vw,38px);font-weight:600;letter-spacing:-.03em}.cv-hero-t p{margin:0;color:var(--muted);font-size:12.5px}
+.cv-hero-t h2{margin:8px 0 2px;font-size:clamp(26px,3.4vw,38px);font-weight:600;letter-spacing:-.03em}.cv-hero-t p{margin:0;color:var(--muted);font-size:12.5px}.cv-ready{margin-top:6px!important;display:flex;gap:6px;align-items:center;color:var(--symbol)!important;font-size:12.5px}.cv-ready svg{width:14px;height:14px}
 .cv-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:500;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}.cv-chip i{width:7px;height:7px;border-radius:50%;background:currentColor}.cv-chip.live i{animation:cvpulse 1.4s infinite}@keyframes cvpulse{50%{opacity:.25}}
 .cv-ring{border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--muted) 18%,transparent) 0);box-shadow:var(--raised-sm);flex:none}.cv-ring.dn{background:conic-gradient(var(--c) calc(var(--p)*1%),var(--c2) 0)}.cv-ring>div{width:78%;height:78%;border-radius:50%;background:var(--convex);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.cv-ring b{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1}.cv-ring.dn b{font-size:24px}.cv-ring b small{font-size:.45em;font-weight:500;margin-left:1px;color:var(--muted)}.cv-ring span{font-size:11.5px;font-weight:500;margin-top:3px}.cv-ring em{font-style:normal;font-size:10.5px;color:var(--muted)}
 .cv-ladder{grid-column:1/-1}.cv-track{position:relative;height:10px;border-radius:99px;background:var(--concave);box-shadow:var(--sunken-sm)}.cv-track i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#EE8A2E,#E9B23B 30%,#1FA67A 60%)}.cv-track b{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink);opacity:.45;border-radius:2px}.cv-lmarks{position:relative;height:16px;font-size:10.5px;color:var(--muted);margin-top:7px}.cv-lmarks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -1206,7 +1207,7 @@ class AmpxHome extends HTMLElement {
         n('grid_invert','Flip grid sign (1 = export is positive)',0,''),n('battery_invert','Flip battery sign (1 = charging is negative)',1,'')]},
       alerts:{title:'Energy alerts',fields:[n('soc_low','Alert when any SoC is below',30,'%'),n('ev_target','EV charge target for advice',80,'%'),
         n('import_kw','Grid import outside the cheap window above',0.3,'kW'),n('export_kw','Feed-in outside the cheap window above',0.3,'kW'),
-        n('export_ok_c','Feed-in is fine at or above',20,'c/kWh'),n('big_kw','Big load (house, excl. EV) above',2,'kW'),n('push','Phone push for warnings (1 on, 0 off)',1,''),n('offer_ev','Ask on the phone to schedule EV charging (1/0)',1,''),n('live_push','Live charging notification (1/0)',1,'')],rows:['Home battery low','EV low','Grid import','Cheap feed-in','Big loads','Device batteries'],rowsLabel:'Alert on'},
+        n('export_ok_c','Feed-in is fine at or above',20,'c/kWh'),n('big_kw','Big load (house, excl. EV) above',2,'kW'),n('push','Phone push for warnings (1 on, 0 off)',1,''),n('offer_ev','Ask on the phone to schedule EV charging (1/0)',1,''),n('live_push','Live charging notification (1/0)',1,'')],rows:['Home battery low','EV low','Grid import','Cheap feed-in','Big loads','Bill over budget','Device batteries'],rowsLabel:'Alert on'},
       plan:{title:'Plan, bill & history',fields:[],rows:['Timeline','Bill','Forecast','History']},
       bins:{title:'Bins',fields:[],rows:['Waste note']},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
@@ -1277,7 +1278,7 @@ class AmpxHome extends HTMLElement {
         t('ev_name','Car name'), t('charger_name','Charger name'), e('ev_soc','Car battery level'), e('ev_plug','Plugged in','binary_sensor'),
         e('sl7_charging','Charging','binary_sensor'), e('sl7_power','Charging power'), e('sl7_pure_range','Range'),
         e('sl7_schedule','Car’s own charge schedule','switch'), e('ev_target_soc','Target level','number'), e('ev_energy','Charger energy counter'),
-        n('ev_kwh','Car battery','kWh'), n('ev_charger_kw','Charger','kW'), n('sl7_target','Charge target','%'), n('sl7_min','Never go below','%')]},
+        n('ev_kwh','Car battery','kWh'), n('ev_charger_kw','Charger','kW'), n('sl7_target','Charge target','%'), n('sl7_min','Never go below','%'), n('sl7_ready_hour','Ready by (hour 0-23)','h')]},
       solar:{title:'Solar forecast', store:'opt', fields:[
         e('pv_forecast_now','Forecast now'), e('pv_forecast_today','Forecast today'), e('pv_forecast_tomorrow','Forecast tomorrow'),
         e('pv_forecast_today_alt','Second provider today'), e('pv_forecast_tomorrow_alt','Second provider tomorrow'),
@@ -1292,7 +1293,7 @@ class AmpxHome extends HTMLElement {
         hr('shoulder_start','Cheap window starts'), hr('shoulder_end','Cheap window ends'),
         hr('peak_start','Peak starts'), hr('peak_end','Peak ends'),
         sel('peak_days','Peak applies on',['business','weekdays','everyday']),
-        lst('bill_sensors','Retailer bill sensors')]},
+        lst('bill_sensors','Retailer bill sensors'), n('bill_budget','Monthly bill budget (0 = off)','$')]},
       control:{title:'Control & limits', store:'opt', fields:[
         sel('decision_engine','Who decides',['ampx','hermes','emhass','inverter']),
         sel('autopilot_mode','Autopilot',['off','shadow','auto']),
@@ -1432,6 +1433,20 @@ class AmpxHome extends HTMLElement {
     sheet.querySelector('input')?.focus();
   }
   chartW() { return Math.round(Math.max(320, Math.min(1100, (this.$('#energy-body')?.clientWidth || 600) - 40))); }
+  versionCheck() {
+    const want = (this.ampx() || {}).version;
+    const have = this.version();
+    if (!want || have === 'dev') return;
+    let foot = this.$('#ax-ver');
+    if (!foot) { foot = document.createElement('div'); foot.id = 'ax-ver'; this.root.appendChild(foot); }
+    if (want !== have && !this._reloaded) {
+      foot.className = 'ax-ver stale';
+      foot.innerHTML = `<button data-act="reload">AmpX ${escapeHTML(want)} ready — tap to refresh</button>`;
+    } else {
+      foot.className = 'ax-ver';
+      foot.textContent = `AmpX ${escapeHTML(have)}`;
+    }
+  }
   version() {
     const src = [...document.querySelectorAll('script[src*="ampx-home.js"]')].map(s => s.src)[0] || '';
     return (src.match(/[?&]v=([\w.-]+)/) || [])[1] || 'dev';
@@ -1742,9 +1757,11 @@ class AmpxHome extends HTMLElement {
     /* hero */
     const status = charging ? `<span class="cv-chip live" style="--c:${C.ev}"><i></i>Charging ${kwNow.toFixed(1)} kW</span>` : plugged ? `<span class="cv-chip" style="--c:${C.km}"><i></i>Plugged in</span>` : `<span class="cv-chip" style="--c:var(--muted)"><i></i>Parked · unplugged</span>`;
     const ladder = soc == null ? '' : `<div class="cv-ladder"><div class="cv-track"><i style="width:${soc}%"></i><b style="left:30%"></b><b style="left:10%"></b></div><div class="cv-lmarks"><span style="left:10%">10% · ${to(10) ?? '—'} km</span><span style="left:30%">30% · ${to(30) ?? '—'} km</span><span style="left:100%;transform:translateX(-100%)">full ${d.full_range ?? '—'} km</span></div></div>`;
+    const rp = (o.sealion7 || {}).ready;
+    const readyLine = rp && rp.hours ? `<p class="cv-ready">${icon('clock')} Ready by ${String(rp.ready_hour).padStart(2,'0')}:00 — ${escapeHTML(rp.summary)}</p>` : '';
     const hero = `<div class="cv-card cv-hero">
       <div class="cv-hero-l">${photo ? `<img src="${escapeHTML(photo)}" alt="">` : `<div class="cv-carsvg">${icon('car')}</div>`}
-        <div class="cv-hero-t">${status}<h2>${escapeHTML(name)}</h2><p>${odo != null ? `${Math.round(odo).toLocaleString()} km on the clock` : ''}</p></div></div>
+        <div class="cv-hero-t">${status}<h2>${escapeHTML(name)}</h2><p>${odo != null ? `${Math.round(odo).toLocaleString()} km on the clock` : ''}</p>${readyLine}</div></div>
       <div class="cv-hero-r">${ring(soc, C.ev, 150, `<b>${soc != null ? Math.round(soc) : '—'}<small>%</small></b><span>${real != null ? `${real} km real` : 'range —'}</span>${est != null ? `<em>car says ${Math.round(est)} km</em>` : ''}`)}</div>
       ${ladder}</div>`;
     /* KPI tiles with sparklines */
@@ -2689,6 +2706,7 @@ class AmpxHome extends HTMLElement {
     if (page === 'car') this.renderCar();
     if (page === 'f1') this.renderF1();
     this.applyLayout(page);
+    this.versionCheck();
     if (this.playEnter) { this.playEnter = false; this.playSectionEnter(page); }
     this.revealTab();
   }
@@ -3524,6 +3542,7 @@ class AmpxHome extends HTMLElement {
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
     if (act === 'hub') { this.openHub(); return; }
+    if (act === 'reload') { this._reloaded = true; try { location.reload(true); } catch (e) { location.reload(); } return; }
     if (act === 'builder') { this.openBuilder(); return; }
     if (act === 'hist') { this._histDays = Number(button.dataset.step) || 7; this.render(); return; }
     if (act === 'snooze') { try { const m = JSON.parse(localStorage.getItem('aura-alert-snooze') || '{}'); m[button.dataset.id] = Date.now() + 4 * 3600e3; localStorage.setItem('aura-alert-snooze', JSON.stringify(m)); } catch (e) { /* storage blocked: hide until reload */ this._snoozeMem = {...(this._snoozeMem || {}), [button.dataset.id]: 1}; button.closest('.ax-al')?.remove(); } this.invalidate?.(); this.render(); return; }

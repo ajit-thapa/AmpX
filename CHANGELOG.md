@@ -1,5 +1,11 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.0
+- EV ready-by charging: set an hour you want the SL7 charged by (Settings → Car); car hero shows the cheapest charge window to hit it
+- Bill budget alert: set a monthly $ budget (Settings → Tariff); alerts when the projected bill goes over
+- Version footer on the panel: shows the running AmpX version, taps to refresh when a new build is live (cache-bust)
+- Clearer AI advice text when the gateway/agent is down
+
 ## 0.48.0
 - Solar forecast self-tuning: AmpX learns how far each day's forecast sat from actual production and corrects what it plans with
 - Pick the forecast source: Solcast, Helios, or a blend of both (Settings → Solar forecast)

@@ -17,6 +17,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import analysis
+
+
+def _frontend_version() -> str:
+    try:
+        from . import FRONTEND_VERSION
+        return FRONTEND_VERSION
+    except Exception:  # noqa: BLE001
+        return ""
 from .const import (
     CONF_SOC,
     CONF_ST_BATT,
@@ -143,6 +151,7 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_orb)
     websocket_api.async_register_command(hass, ws_orb_ask)
     websocket_api.async_register_command(hass, ws_bins_note)
+    websocket_api.async_register_command(hass, ws_solar_seed)
     websocket_api.async_register_command(hass, ws_memory_add)
     websocket_api.async_register_command(hass, ws_memory_delete)
     websocket_api.async_register_command(hass, ws_hush)
@@ -273,6 +282,7 @@ async def ws_overview(hass: HomeAssistant, connection, msg) -> None:
                 "active": brain.autopilot.active,
                 "decisions": brain.autopilot.decisions[-6:][::-1],
             },
+            "version": _frontend_version(),
             "advice": brain.advice(),
             "alerts": list(getattr(brain, "alerts", [])),
             "plan": brain.energy.plan_result,
@@ -461,6 +471,8 @@ WIRING_OPTIONS = {
     CONF_PV_SOURCE: vol.In(("primary", "alt", "blend")),
     CONF_PV_AUTO_SCALE: bool,
     CONF_PV_SCALE: vol.All(vol.Coerce(float), vol.Range(min=0, max=3)),
+    CONF_SL7_READY: vol.All(vol.Coerce(str), vol.Strip, vol.Length(max=8)),
+    CONF_BILL_BUDGET: vol.All(vol.Coerce(float), vol.Range(min=0, max=100000)),
     CONF_ST_GRID_INVERT: bool,
     CONF_ST_BATT_INVERT: bool,
     CONF_HOUSE_SENSORS: _ENT_LIST,
@@ -929,3 +941,24 @@ async def ws_bins_note(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
         return
     connection.send_result(msg["id"], await brain.bins_note(msg["force"]))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ampx/solar_seed",
+    vol.Required("days"): [{vol.Required("d"): str, vol.Optional("forecast"): vol.Any(float, int, None), vol.Optional("actual"): vol.Any(float, int, None)}],
+})
+@websocket_api.async_response
+async def ws_solar_seed(hass: HomeAssistant, connection, msg) -> None:
+    """Backfill the solar forecast-vs-actual history (admin)."""
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    for row in msg["days"]:
+        entry = brain.solar.days.setdefault(row["d"], {})
+        if row.get("forecast") is not None:
+            entry["forecast"] = round(float(row["forecast"]), 2)
+        if row.get("actual") is not None:
+            entry["actual"] = round(float(row["actual"]), 2)
+    brain.save()
+    connection.send_result(msg["id"], {"days": len(brain.solar.days), "factor": brain.solar.factor})
