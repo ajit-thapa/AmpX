@@ -43,6 +43,7 @@ def normalize_base_url(url: str) -> str:
 
 
 OPENROUTER_AUTO = "openrouter/auto"
+OPENROUTER_FREE = "openrouter/free"  # routes only to models that cost nothing
 
 
 def is_openrouter(base_url: str) -> bool:
@@ -57,8 +58,14 @@ def ping_path(base_url: str) -> str:
 
 def default_model(models: list[str], base_url: str) -> str:
     """A sensible model id for this gateway: its own auto router when it has one, else the first listed."""
-    if is_openrouter(base_url) and (OPENROUTER_AUTO in models or not models):
-        return OPENROUTER_AUTO
+    if is_openrouter(base_url):
+        # free first: this house only wants OpenRouter's free models
+        for pick in (OPENROUTER_FREE, OPENROUTER_AUTO):
+            if pick in models or not models:
+                return pick
+        free = [m for m in models if m.endswith(":free")]
+        if free:
+            return free[0]
     if "auto" in models:
         return "auto"
     return models[0] if models else "auto"

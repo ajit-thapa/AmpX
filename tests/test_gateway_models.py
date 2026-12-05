@@ -6,9 +6,13 @@ def test_openrouter_detected_from_base_url():
     assert not is_openrouter("https://or.ajitthapa.me/v1")
 
 
-def test_openrouter_prefers_its_own_auto_router():
-    models = ["anthropic/claude-sonnet-4.5", "openrouter/auto", "z-ai/glm-4.6"]
-    assert default_model(models, "https://openrouter.ai/api/v1") == "openrouter/auto"
+def test_openrouter_prefers_the_free_router():
+    models = ["anthropic/claude-sonnet-4.5", "openrouter/auto", "openrouter/free", "z-ai/glm-4.6"]
+    assert default_model(models, "https://openrouter.ai/api/v1") == "openrouter/free"
+
+
+def test_openrouter_without_the_free_router_takes_a_free_model():
+    assert default_model(["anthropic/claude-sonnet-4.5", "nvidia/nemotron:free"], "https://openrouter.ai/api/v1") == "nvidia/nemotron:free"
 
 
 def test_omniroute_keeps_auto():
