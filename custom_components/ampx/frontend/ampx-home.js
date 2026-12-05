@@ -772,7 +772,7 @@ const signalScenes = `
   <svg class="scene-alert" viewBox="0 0 340 220"><g fill="none" stroke="currentColor"><circle class="bell-wave" cx="170" cy="108" r="94" stroke-width=".7"/><circle cx="170" cy="108" r="64" stroke-width=".7" opacity=".6"/><path class="beam" pathLength="1" d="m170 72 34 64h-68z M170 94v20" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="170" cy="125" r="1.9" fill="currentColor"/></svg>
   <svg class="scene-status" viewBox="0 0 340 220"><g fill="none" stroke="currentColor"><path class="beam" pathLength="1" d="m170 27 114 61v53l-114 56-114-56V88z M56 88l114 57 114-57 M170 145v52 M113 57l114 61v50 M227 57l-114 61v50 M56 113l114 57 114-57" stroke-width="1"/><path d="M170 15v11M38 141h17m230 0h17m-132 57v10" stroke-width=".7" opacity=".65"/></g><circle class="status-dot" cx="170" cy="145" r="4" fill="currentColor"/><circle class="status-dot" cx="227" cy="118" r="3" fill="currentColor"/></svg>`;
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
-let LANG = 'pl';
+let LANG = 'en';
 const EN = {
   'Kalendarz':'Calendar','Do zrobienia':'To do','do zrobienia':'to do','Wszystko zrobione':'All done','Wolne':'Free','Brak wydarzeń w tym tygodniu':'Nothing this week',
   'Dziś':'Today','z':'of','Najlepiej':'Best',
@@ -1047,12 +1047,9 @@ class AmpxHome extends HTMLElement {
 
   // język: wybór tego urządzenia (Ustawienia, localStorage), potem `language: en|pl` z konfiguracji,
   // a domyślnie język profilu użytkownika HA (polski → pl, każdy inny → en)
-  langPref() { try { const v = localStorage.getItem('ampx-home:lang'); return v === 'pl' || v === 'en' ? v : 'auto'; } catch { return 'auto'; } }
+  langPref() { return 'en'; }
   applyLang() {
-    const pref = this.langPref();
-    const want = pref !== 'auto' ? pref : String(this.config?.language || 'auto').toLowerCase();
-    const src = want !== 'auto' ? want : this._hass?.locale?.language || this._hass?.language || navigator.language || 'en';
-    const lang = /^pl/.test(String(src).toLowerCase()) ? 'pl' : 'en';
+    const lang = 'en';  // English only — Polish path retired
     if (lang === this.lang) return;
     this.lang = lang;
     setLang(lang);
@@ -2655,7 +2652,7 @@ class AmpxHome extends HTMLElement {
   tabVisible(key) { return this.tabAvailable(key) && !this.hiddenTabs().includes(key); }
 
   render() {
-    setLang(this.lang || 'pl');
+    setLang(this.lang || 'en');
     this.nameMap = null;
     const {rows,rooms} = this.getModel();
     const tabKey = this.ui.page === 'room' ? 'rooms' : this.ui.page;
@@ -3447,10 +3444,7 @@ class AmpxHome extends HTMLElement {
     const mode = (key,label,glyph) => `<button class="preset" data-act="theme-mode" data-mode="${key}" aria-pressed="${this.themeMode === key}">${icon(glyph)}${T(label)}</button>`;
     const row = (k,v) => `<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`;
     const tile = (glyph,title,body) => `<article class="tile"><span class="label">${icon(glyph)}${escapeHTML(T(title))}</span><div class="card-body">${body}</div></article>`;
-    const pref = this.langPref();
-    const lang = (key,label) => `<button class="preset" data-act="lang-mode" data-mode="${key}" aria-pressed="${pref === key}">${icon(key === 'auto' ? 'settings' : 'spark')}${label}</button>`;
-    const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Motyw i język zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
-      <p class="note-line">${T('Język')}</p><div class="modes">${lang('auto',T('Jak w Home Assistant'))}${lang('pl','Polski')}${lang('en','English')}</div>`);
+    const screen = tile('sun','Ten ekran',`<p class="note-line">Theme is remembered on this device. Other screens keep their own choice.</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>`);
     const dash = tile('rooms','Pulpit',`<div class="device-rows">${row('Pokoje',String(rooms.length))}${row('Światła',String(lights))}${row('Urządzenia',String(devices))}</div>
       <p class="note-line">${T(admin ? 'Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).' : 'Pulpit może zmieniać tylko administrator.')}</p>
       <div class="device-actions">${admin ? `<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km&edit=1">${icon('arrow')}${T('Edytuj pulpit')}</button>` : ''}<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km">${icon('arrow')}${T('Pokaż menu HA')}</button></div>`);
@@ -3549,11 +3543,6 @@ class AmpxHome extends HTMLElement {
     if (act === 'theme' || act === 'theme-mode') {
       this.themeMode = act === 'theme' ? (this.theme === 'dark' ? 'light' : 'dark') : button.dataset.mode;
       try { localStorage.setItem('ampx-home:theme',this.themeMode); } catch {}
-      this.queue();
-    }
-    if (act === 'lang-mode') {
-      try { if (button.dataset.mode === 'auto') localStorage.removeItem('ampx-home:lang'); else localStorage.setItem('ampx-home:lang',button.dataset.mode); } catch {}
-      this.applyLang();
       this.queue();
     }
     if (act === 'ha-nav') this.haNav(button.dataset.to);

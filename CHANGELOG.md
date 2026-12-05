@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.1
+- Panel is English-only now; Polish retired (removed the language picker from Settings)
+
 ## 0.49.0
 - EV ready-by charging: set an hour you want the SL7 charged by (Settings → Car); car hero shows the cheapest charge window to hit it
 - Bill budget alert: set a monthly $ budget (Settings → Tariff); alerts when the projected bill goes over
