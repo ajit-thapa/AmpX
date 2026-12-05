@@ -89,6 +89,12 @@ const AURA_CSS = `
 .ax-al{position:relative}.ax-al-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:17px;cursor:pointer;opacity:.6}.ax-al-x:hover{opacity:1;background:color-mix(in srgb,var(--muted) 14%,transparent)}.ax-al>div{padding-right:22px}
 .ax-al-sum{border-radius:18px;background:var(--convex);box-shadow:var(--raised-sm);padding:0}.ax-al-sum>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;min-width:0}.ax-al-sum>summary::-webkit-details-marker{display:none}.ax-al-sum b{font-size:14px;font-weight:600;flex:none}.ax-al-peek{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ax-al-dot{width:9px;height:9px;border-radius:50%;flex:none;background:#E9A23B}.ax-al-dot.warn{background:#E26D5A;box-shadow:0 0 0 4px color-mix(in srgb,#E26D5A 20%,transparent)}.ax-al-sum[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}.ax-al-sum .ax-al-list{padding:12px}.ax-al-sum .ax-al{box-shadow:none;background:var(--concave)}
 .section-head .ax-gear,.block-head .ax-gear,.ax-al-sum>summary .ax-gear{position:static;flex:none}.block-head>.count{margin-left:auto}.ax-alerts .section-head{display:flex;align-items:center;justify-content:space-between}.ax-al-list{display:grid;gap:10px}.ax-al{display:flex;gap:12px;padding:13px 15px;border-radius:18px;background:var(--convex);box-shadow:var(--raised-sm);border-left:4px solid var(--ac)}.ax-al.warn{--ac:#E26D5A}.ax-al.info{--ac:#E9A23B}.ax-al-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}.ax-al-ic svg{width:18px;height:18px}.ax-al b{font-size:14px;font-weight:600}.ax-al p{margin:2px 0 0;font-size:12px;color:var(--muted)}.ax-al .ax-al-adv{color:var(--ink);display:flex;gap:6px;align-items:flex-start;margin-top:6px}.ax-al-adv svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--ac)}
+/* --- type scale: a touch larger than before, so the small print is readable --- */
+.ax-note,.cv-card>p,.cv-kpi small,.ax-al p,.cv-ic+p,.cv-key,.hb-l small,.rec span{font-size:12.5px}
+.cv-kpi span,.ax-cw-t,.dm-act span{font-size:12.5px}
+.ax-f span,.ax-r,.ax-wi,.ax-hub-nav button{font-size:13.5px}
+.ax-al b{font-size:15px}
+.cv-card h3{font-size:16px}
 /* --- Aura house style: one scale for icons, cards and numbers, taken from the weather screen --- */
 svg.ic{width:var(--ic,16px);height:var(--ic,16px);flex:none}
 .ax-gear,.ax-settings{color:var(--symbol)}
@@ -149,7 +155,7 @@ svg.ic{width:var(--ic,16px);height:var(--ic,16px);flex:none}
 .ax-ticks{display:flex;justify-content:space-between;width:100%;font-size:10px;color:var(--muted);margin-bottom:6px}
 .ax-advice{display:grid;gap:8px}.ax-advice div{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:18px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm);font-size:13px}.ax-advice svg{width:17px;height:17px;flex:none}.ax-advice .good svg{color:var(--good)}.ax-advice .bad svg{color:var(--bad)}
 
-:host{display:block;font:400 14px/1.45 'Inter Tight',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+:host{display:block;font:400 15.5px/1.5 'Inter Tight',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
@@ -1242,7 +1248,7 @@ class AmpxHome extends HTMLElement {
     return {...def,...legacy,...((this.uiPrefs || {})[tile] || {})};
   }
   shown(tile,row) { return !(((this.uiPrefs || {})[tile] || {}).hide || []).includes(row); }
-  gear(tile) { return `<button class="ax-gear" data-gear="${tile}" aria-label="${escapeHTML((this.tileSchema()[tile] || {}).title || tile)} settings">${icon('settings')}</button>`; }
+  gear() { return ''; }  // settings live in one hub (top-bar gear), not on every widget
   /* ---- One settings hub: every AmpX option and every dashboard tile, in one window ---- */
   optGroups() {
     const e = (key,label,dom = 'sensor') => ({key,label,type:'entity',dom});
@@ -2021,7 +2027,7 @@ class AmpxHome extends HTMLElement {
           <g class="ring-calibration"><circle cx="180" cy="180" r="165" stroke-dasharray="1 10" opacity=".78"/><path d="M180 13v16m0 302v17M13 180h16m302 0h17M62 62l13 13m210 210 13 13M298 62l-13 13M75 285l-13 13" opacity=".55"/></g>
           <path class="trace" pathLength="1" d="M180 61a119 119 0 1 1-119 119"/><circle cx="180" cy="61" r="3.5" class="point"/><circle cx="180" cy="319" r="2.1" class="point secondary"/><g id="room-signals"></g>
         </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"></button><span class="orb-caption"></span></div>
-        <div class="stage-foot"><span id="stage-weather" class="weather"></span><button class="quiet ax-vibe-gear" data-gear="vibe">${icon('settings')} Vibe</button><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
+        <div class="stage-foot"><span id="stage-weather" class="weather"></span><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
         <div class="presets" id="presets" role="group" aria-label="${T('Sceny')}" hidden></div>
         <div id="ax-advice"></div>
         <section class="section" aria-labelledby="now-heading"><div class="section-head"><h2 id="now-heading">${T('Teraz')}</h2></div><div class="overview"></div></section>

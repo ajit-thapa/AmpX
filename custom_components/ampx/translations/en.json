@@ -26,7 +26,10 @@
           "house": "House, cameras and learning",
           "studio": "Energy Studio sources",
           "autopilot": "Autopilot (local AI energy plan)",
-          "gateway": "AI gateway"
+          "gateway": "AI gateway",
+          "dash_alerts": "Aura: energy alerts",
+          "dash_car": "Aura: car tab",
+          "dash_tiles": "Aura: dashboard tiles"
         }
       },
       "general": {
@@ -210,6 +213,21 @@
           "gateway_stream": "Turn off for servers that do not stream.",
           "gateway_structured": "How to ask for JSON. Auto tries strict schema, then JSON mode, then the prompt."
         }
+      },
+      "dash_alerts": {
+        "title": "Energy alerts",
+        "description": "Thresholds and phone notifications for the alerts shown in Aura and AmpX.",
+        "data": {}
+      },
+      "dash_car": {
+        "title": "Car tab",
+        "description": "Entities and petrol comparison for the car tab.",
+        "data": {}
+      },
+      "dash_tiles": {
+        "title": "Dashboard tiles",
+        "description": "Entities the Aura tiles read.",
+        "data": {}
       }
     },
     "error": {

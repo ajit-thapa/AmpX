@@ -199,7 +199,8 @@ FACE_HIDDEN = frozenset({
     CONF_EXPORT_MIN_SOC, CONF_HOUSE_RULE, CONF_EV_PRIORITY, CONF_EV_TRICKLE_KW, CONF_EXPORT_FLOOR,
     CONF_AUTO_TOPUP, CONF_AUTO_EXPORT, CONF_EV_GATE,
 })
-MENU = ["profile", "general", "gateway", "briefing", "house", "autopilot", "studio", "energy", "tariff"]
+MENU = ["profile", "general", "gateway", "briefing", "house", "autopilot", "studio", "energy", "tariff",
+        "dash_alerts", "dash_car", "dash_tiles"]
 
 
 def is_face(current: dict[str, Any]) -> bool:
@@ -368,3 +369,40 @@ class AmpXOptionsFlow(OptionsFlow):
 
     async def async_step_tariff(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._section("tariff", user_input)
+
+    # Aura (dashboard) settings: stored with the panel's own, so both screens show one set.
+    def _brain(self):
+        return (self.hass.data.get(DOMAIN) or {}).get(self.config_entry.entry_id)
+
+    async def _dash(self, category: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        from .dashboard import DASH_FIELDS, flatten, unflatten
+
+        brain = self._brain()
+        if brain is None:
+            return self.async_abort(reason="not_loaded")
+        fields = [f for f in DASH_FIELDS if f.category == category]
+        if user_input is not None:
+            edits = {f.key: user_input.get(f.key) for f in fields}
+            brain.ui = unflatten(edits, dict(brain.ui))
+            brain.save()
+            return self.async_create_entry(data=self._current())
+        current = flatten(dict(brain.ui))
+        schema: dict[Any, Any] = {}
+        for f in fields:
+            marker = vol.Optional(f.key, description={"suggested_value": current.get(f.key)})
+            if f.kind == "entity":
+                schema[marker] = _entity(f.domain)
+            elif f.kind == "number":
+                schema[marker] = sel.NumberSelector(sel.NumberSelectorConfig(mode=sel.NumberSelectorMode.BOX, step="any"))
+            else:
+                schema[marker] = sel.TextSelector()
+        return self.async_show_form(step_id=f"dash_{category}", data_schema=vol.Schema(schema))
+
+    async def async_step_dash_alerts(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._dash("alerts", user_input)
+
+    async def async_step_dash_car(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._dash("car", user_input)
+
+    async def async_step_dash_tiles(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._dash("tiles", user_input)

@@ -241,8 +241,6 @@ ha-card{container-type:inline-size}
     const cfg = { ...(evkw ? { ev_power: evkw } : {}), ...(flow && typeof flow === "object" ? flow : {}), ...saved, embedded: true, ...(aura.localName === "ampx-home" ? { side: false, slot: true } : {}) };
     const sig = JSON.stringify(cfg), card = slot.querySelector("ampx-flow-card");
     if (slot.__cfg !== sig) { card.setConfig(cfg); slot.__cfg = sig; }
-    const head = slot.querySelector(".block-head");
-    if (head && typeof aura.gear === "function" && !head.querySelector("[data-gear]")) head.insertAdjacentHTML("beforeend", aura.gear("flow"));
     card.hass = aura._hass;
     if (typeof aura.placeNow === "function") aura.placeNow();
   };
