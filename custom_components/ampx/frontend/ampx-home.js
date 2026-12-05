@@ -892,7 +892,7 @@ const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
 const collator = new Intl.Collator('pl',{numeric:true,sensitivity:'base'});
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-const AURA_NEWS = [['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backup buttons, big-load & AI-gateway alerts, phone approval for EV charging, live charging notification.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.'],['0.41','SL7 tab redesign.']];
+const AURA_NEWS = [['0.46','One settings hub for AmpX and Aura, larger type, no per-widget gears; free-only OpenRouter models and AI fallback.'],['0.45','Settings hub with search; one house style across every screen.'],['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backups, big-load and gateway alerts, phone-approved EV charging.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.']];
 const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[key] || glyphs.device}"/></svg>`;
 function drawing(key,room=false) {
   const design = room && roomArt[key];

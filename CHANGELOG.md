@@ -1,0 +1,60 @@
+# AmpX / Aura Domu — changelog
+
+## 0.46.2
+- OpenRouter: AmpX never picks a paid model; it defaults to the free router
+- Both OpenRouter agents (chat and AI task) set to a free model
+
+## 0.46.1
+- AI falls back gateway → conversation agent → rules, so a dead gateway no longer stops Domu
+- Gateway URL and model editable in the settings hub (the API key stays on the integration page)
+
+## 0.46.0
+- Aura type larger (14 → 15.5 px base, bigger small print)
+- Per-widget gears removed; settings live in one place
+- Integration options gained Aura categories: energy alerts, car tab, dashboard tiles
+
+## 0.45.1
+- One house style across every screen, taken from the weather page: lighter numerals, convex cards
+- Gear buttons all 32 px with the symbol colour
+
+## 0.45.0
+- One settings hub: every AmpX option and every dashboard tile in one searchable window
+- The panel can now wire every entity AmpX reads (was integration-page only)
+
+## 0.44.1
+- OpenRouter support: its own auto router, cheap /key health probe, HTTP-Referer header
+- Health checks only run while the gateway looks down
+
+## 0.44.0
+- Energy tab: plan timeline for the next 24 h, bill vs last month, 7/30-day history charts
+- Alerts for big house loads and an offline AI gateway
+- Phone: approve EV charging in the cheap window, live charging notification
+- Widget builder: hide sections on phones, back up and restore, what's new
+- EV power read from the charger when the studio EV is a placeholder
+
+## 0.43.0
+- Domu: the orb reads the home with AI (rules when no AI), with insight and suggested actions
+- Tap the orb to ask the home a question
+- Pop-up panels fixed in dark mode
+
+## 0.42.1
+- Compact, snoozable alerts on Home; gear placement fixed; flow power to one decimal
+
+## 0.42.0
+- Widget builder: show, hide, reorder sections and add your own tiles
+- Energy flow gained its own entity settings
+- Energy alerts: low state of charge, grid import and cheap feed-in outside the window
+
+## 0.41.0
+- SL7 tab redesigned: status hero with battery ring and range ladder, sparkline figures,
+  driving chart, charge-source ring, efficiency gauge, cumulative cost vs petrol
+
+## 0.40.0
+- SL7 year stats: headline numbers, cost per 100 km, monthly records and charts, insights
+
+## 0.39.1
+- Energy flow: the EV node used the charger's kWh counter as power; energy units now refused
+
+## 0.39.0
+- New SL7 tab: efficiency and running cost vs petrol
+- Inter Tight served from Home Assistant instead of Google Fonts
