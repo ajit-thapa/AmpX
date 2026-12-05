@@ -462,6 +462,9 @@ WIRING_OPTIONS = {
     CONF_BILL_SENSORS: _ENT_LIST,
     CONF_AUTOMATIONS: _ENT_LIST,
 }
+# The AI gateway's address and model are settings like any other; the API key stays in the integration page.
+WIRING_OPTIONS[CONF_GW_URL] = vol.All(vol.Coerce(str), vol.Strip, vol.Length(max=300))
+WIRING_OPTIONS[CONF_GW_MODEL] = vol.All(vol.Coerce(str), vol.Strip, vol.Length(max=120))
 CONTROL_OPTIONS.update(WIRING_OPTIONS)
 
 _BAND = vol.Schema({

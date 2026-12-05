@@ -1295,6 +1295,7 @@ class AmpxHome extends HTMLElement {
         b('ev_priority','Pause export while the car charges'), b('house_off_grid','Never buy for the house outside the window'),
         n('ev_trickle_kw','Trickle export','kW')]},
       assistant:{title:'Assistant & AI', store:'opt', fields:[
+        t('gateway_url','AI gateway URL (blank = use the agent)'), t('gateway_model','Gateway model'),
         e('conversation_agent','Conversation agent','conversation'), n('ai_per_hour','AI calls an hour'),
         sel('assistant_style','Reply style',['brief','normal','detailed']), t('assistant_notes','Notes for the assistant')]},
       house:{title:'House & notify', store:'opt', fields:[

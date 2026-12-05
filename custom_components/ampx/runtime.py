@@ -323,11 +323,16 @@ class AmpX:
         data = None
         if (self.gateway or self.opts.get(CONF_AGENT) or self.gateway_agent) and self.ai_allowed():
             try:
+                text = ""
                 if self.gateway:
-                    r = await self.gateway.async_chat({"model": self.opts.get(CONF_GW_MODEL) or "auto", "temperature": 0.4, "max_tokens": 300,
-                                                       "messages": [{"role": "system", "content": orb_mod.SYSTEM}, {"role": "user", "content": ctx}]})
-                    text = ((r.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-                else:
+                    try:
+                        r = await self.gateway.async_chat({"model": self.opts.get(CONF_GW_MODEL) or "auto", "temperature": 0.4, "max_tokens": 300,
+                                                           "messages": [{"role": "system", "content": orb_mod.SYSTEM}, {"role": "user", "content": ctx}]})
+                        text = ((r.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+                    except Exception as err:  # noqa: BLE001 - gateway down: the conversation agent is the other way to an AI
+                        self._gw_ok, self._gw_at = False, None
+                        _LOGGER.debug("Gateway read failed, trying the conversation agent: %s", err)
+                if not text:
                     text = await self.ask_agent(orb_mod.SYSTEM + "\n\n" + ctx)
                 data = orb_mod.parse(text)
                 self._gw_ok = True
