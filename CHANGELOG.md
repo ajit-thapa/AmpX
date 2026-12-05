@@ -1,5 +1,9 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.5
+- First-run setup card: shows until the core power/battery sensors are set, with a checklist and a button into the right settings
+- Plan card: Approve button — applies the plan when AmpX drives the battery, otherwise logs it (respects observe mode / an external inverter engine)
+
 ## 0.49.4
 - Names a sudden jump in home power ("looks like the kettle just turned on") on the Energy tab
 

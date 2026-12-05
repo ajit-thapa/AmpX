@@ -422,6 +422,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .entity[data-warn=true] .entity-icon{color:var(--bad)}
 .entity[data-off=true]{opacity:.45;filter:grayscale(1)}.entity[data-off=true] .toggle,.entity[data-off=true] .dim{pointer-events:none;opacity:.5}
 .entity-stale{font-size:9px;letter-spacing:.04em;text-transform:uppercase;padding:1px 5px;border-radius:6px;background:color-mix(in srgb,var(--warn,#E9A23B) 22%,transparent);color:var(--warn,#E9A23B);vertical-align:middle}
+.ax-plan-foot{display:flex;align-items:center;gap:12px;margin-top:10px}.ax-plan-foot .ax-plan-msg{font-size:12px;color:var(--muted)}
+.ax-setup .ax-steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}.ax-setup .ax-steps li{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted)}.ax-setup .ax-steps li.ok{color:var(--ink)}.ax-setup .ax-steps svg{width:16px;height:16px;color:var(--good)}.ax-step-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--edge);flex:none;box-sizing:border-box}
 .ax-more{margin-top:4px}.ax-more>summary{cursor:pointer;list-style:none;color:var(--muted);font-size:13px;padding:10px 2px;display:flex;align-items:center;gap:8px}.ax-more>summary::-webkit-details-marker{display:none}.ax-more>summary::before{content:'›';display:inline-block;transition:transform .2s;font-size:16px}.ax-more[open]>summary::before{transform:rotate(90deg)}
 .note-line{color:var(--muted);font-size:11px;margin-top:8px;max-width:40ch}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
@@ -1482,6 +1484,39 @@ class AmpxHome extends HTMLElement {
     return (src.match(/[?&]v=([\w.-]+)/) || [])[1] || 'dev';
   }
   /* Today's battery plan: 30-min cells coloured by action, SoC line on top. */
+  // first-run wizard entry: shown only until the core power/battery sensors are set
+  setupCard() {
+    const o = this.ampx()?.options || {};
+    const core = ['studio_pv','studio_grid','studio_battery','battery_soc'];
+    if (core.filter(k => o[k]).length >= 2) return '';
+    const groups = this.optGroups();
+    const steps = [['power','Power sensors'],['battery','Home battery'],['ev','EV & charger'],['solar','Solar forecast'],['tariff','Tariff & bill']];
+    const done = g => { const ent = (groups[g]?.fields || []).filter(f => f.type === 'entity'); return ent.length > 0 && ent.every(f => o[f.key]); };
+    const first = (steps.find(([g]) => !done(g)) || steps[0])[0];
+    const list = steps.map(([g,label]) => `<li class="${done(g) ? 'ok' : ''}">${done(g) ? icon('check') : '<i class="ax-step-dot"></i>'}${escapeHTML(label)}</li>`).join('');
+    return `<section class="block ax-setup"><div class="block-head"><h2>${icon('spark')}Set up AmpX</h2></div>
+      <p class="note-line">Point AmpX at your Home Assistant sensors to light up the dashboard. It takes a minute.</p>
+      <ul class="ax-steps">${list}</ul>
+      <button class="mini" data-setup data-first="${first}">${icon('arrow')}Start setup</button></section>`;
+  }
+  async approvePlan(button) {
+    const d = this.ampx() || {}, ctrl = d.control || {}, pl = d.plan || {};
+    const msg = t => { const m = button.parentElement?.querySelector('.ax-plan-msg'); if (m) m.textContent = t; };
+    // respect the safety flags: only actually drive the battery when AmpX is the engine AND not in observe mode
+    const enact = !ctrl.face && ctrl.observe === false;
+    button.disabled = true; msg(T('Working…'));
+    try {
+      if (enact) {
+        await this._hass.callWS({type:'ampx/action', action:'manual_export', kw:pl.export_kw || undefined, soc:pl.floor || undefined});
+        msg(T('Approved — exporting now per the plan.'));
+      } else {
+        await this._hass.callWS({type:'ampx/action', action:'autopilot_export'});
+        msg(ctrl.face ? T('Logged. Your inverter runs the battery, so AmpX only advises.') : T('Logged (observe mode — no change made).'));
+      }
+      this._ampxAt = 0;
+    } catch (err) { msg(err?.message || T('Could not approve')); }
+    finally { button.disabled = false; }
+  }
   ampxPlan(d) {
     const pl = d.plan || {}, rows = (pl.rows || []).slice(0, 48);
     if (!rows.length || !this.shown('plan','Timeline')) return '';
@@ -1492,7 +1527,8 @@ class AmpxHome extends HTMLElement {
     const legend = [...new Set(rows.map(r => r.action))].map(a => `<span><i style="background:${col[a] || '#8D9CB0'}"></i>${escapeHTML(a)}</span>`).join('');
     const body = `<div class="cv-card"><div class="cv-h"><div><p style="margin:0 0 8px">${escapeHTML(pl.summary || '')}${pl.saving ? ` · saves $${Number(pl.saving).toFixed(2)}` : ''}</p></div><div class="cv-key">${legend}</div></div>
       <svg viewBox="0 0 ${W} ${H}" class="cv-svg">${rows.map((r,i) => `<rect x="${(i * cw + .5).toFixed(1)}" y="${H - 30}" width="${(cw - 1).toFixed(1)}" height="14" rx="2" fill="${col[r.action] || '#8D9CB0'}" opacity="${r.rate >= 40 ? 1 : r.rate <= 15 ? .55 : .8}"><title>${new Date(r.t).toTimeString().slice(0,5)} · ${r.action} · ${r.rate}c · SoC ${r.soc}%</title></rect>`).join('')}
-      <polyline points="${soc}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".7"/>${ticks}</svg></div>`;
+      <polyline points="${soc}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".7"/>${ticks}</svg>
+      <div class="ax-plan-foot"><button class="mini" data-approve-plan>${T('Approve plan')}</button><span class="ax-plan-msg"></span></div></div>`;
     return this.block('Plan · next 24 h','clock',body,this.gear('plan'));
   }
   /* Bill: this month so far vs last month, plus the retailer's projection. */
@@ -2004,7 +2040,7 @@ class AmpxHome extends HTMLElement {
     const phone = typeof matchMedia === 'function' && matchMedia('(max-width:700px)').matches;
     const more = this.ampxForecast(d) + this.ampxHistory();
     const moreBlock = more ? `<details class="ax-more"${phone ? '' : ' open'}><summary>${T('Forecast & history')}</summary>${more}</details>` : '';
-    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + moreBlock;
+    return this.setupCard() + this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + moreBlock;
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
@@ -3574,6 +3610,8 @@ class AmpxHome extends HTMLElement {
     if (room) this.navigate('room',room);
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
+    if (button.hasAttribute('data-approve-plan')) { void this.approvePlan(button); return; }
+    if (button.hasAttribute('data-setup')) { this.openHub(button.dataset.first || 'power'); return; }
     if (act === 'hub') { this.openHub(); return; }
     if (act === 'reload') { this._reloaded = true; try { location.reload(true); } catch (e) { location.reload(); } return; }
     if (act === 'builder') { this.openBuilder(); return; }
