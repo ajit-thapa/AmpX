@@ -1,5 +1,10 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.3
+- Settings hub: red dot on a category whose entity is missing/unavailable, so broken config is obvious
+- Settings hub: Export / Import buttons — back up all AmpX + dashboard settings to a JSON file and restore them
+- Phone: Energy tab tucks Forecast & history behind a collapsible so it isn't a mile long
+
 ## 0.49.2
 - Offline devices now grey out in tiles instead of looking live
 - "Stale" badge on a sensor that stopped updating (no change for 6h+)

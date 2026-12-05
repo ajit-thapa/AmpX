@@ -79,7 +79,7 @@ const AURA_CSS = `
 .ax-ph{flex:none!important;font-size:12px;gap:3px!important;opacity:.85}.ax-bk{display:flex;gap:8px}.ax-bk button{flex:1;padding:9px;border:0;border-radius:12px;background:var(--convex);box-shadow:var(--raised-xs);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-new{margin-top:12px;font-size:12px}.ax-new summary{cursor:pointer;color:var(--muted)}.ax-new ul{padding-left:18px;margin:8px 0 0;display:grid;gap:6px}
 .ax-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm)}.ax-seg button{border:0;background:transparent;padding:4px 10px;border-radius:9px;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}.ax-seg button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:600}
 .ax-hub{max-width:min(900px,96vw);width:900px}.ax-hub header{display:flex;align-items:center;gap:10px}.ax-hub header b{flex:none}.ax-hs{flex:1;min-width:0;padding:8px 12px;border:0;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:13px;outline:none}
-.ax-hub-body{display:grid;grid-template-columns:200px 1fr;gap:16px;max-height:62vh;min-height:300px}.ax-hub-nav{overflow:auto;display:grid;gap:4px;align-content:start}.ax-hub-nav button{text-align:left;border:0;padding:8px 11px;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;align-items:center}.ax-hub-nav button em{font-style:normal;font-size:9.5px;opacity:.6}.ax-hub-nav button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:600}
+.ax-hub-body{display:grid;grid-template-columns:200px 1fr;gap:16px;max-height:62vh;min-height:300px}.ax-hub-nav{overflow:auto;display:grid;gap:4px;align-content:start}.ax-hub-nav button{text-align:left;border:0;padding:8px 11px;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;align-items:center}.ax-hub-nav button em{font-style:normal;font-size:9.5px;opacity:.6}.ax-hub-nav button .ax-dot{width:7px;height:7px;border-radius:50%;background:var(--bad,#E26D5A);flex:none;margin-left:auto}.ax-hub-nav button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:600}
 .ax-hub-main{overflow:auto;padding-right:4px}.ax-hub-main h3{margin:0 0 10px;font-size:15px}.ax-hub .ax-fb{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px}.ax-hub .ax-fb input{width:20px;height:20px;accent-color:var(--symbol)}
 @media(max-width:700px){.ax-hub{width:auto}.ax-hub-body{grid-template-columns:1fr;max-height:70vh}.ax-hub-nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}}
 .ax-cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.ax-cw{padding:14px 16px;border-radius:20px;background:var(--convex);box-shadow:var(--raised-sm);display:flex;flex-direction:column;gap:6px;min-width:0}.ax-cw>svg{width:20px;height:20px;color:var(--muted)}.ax-cw-t{font-size:12px;color:var(--muted)}.ax-cw-v{font-size:26px;font-weight:600;letter-spacing:-.03em}.ax-cw .cv-ring{align-self:center;margin:4px 0}.ax-cw-l{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid color-mix(in srgb,var(--muted) 15%,transparent);padding-top:5px}.ax-cw-l span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -422,6 +422,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .entity[data-warn=true] .entity-icon{color:var(--bad)}
 .entity[data-off=true]{opacity:.45;filter:grayscale(1)}.entity[data-off=true] .toggle,.entity[data-off=true] .dim{pointer-events:none;opacity:.5}
 .entity-stale{font-size:9px;letter-spacing:.04em;text-transform:uppercase;padding:1px 5px;border-radius:6px;background:color-mix(in srgb,var(--warn,#E9A23B) 22%,transparent);color:var(--warn,#E9A23B);vertical-align:middle}
+.ax-more{margin-top:4px}.ax-more>summary{cursor:pointer;list-style:none;color:var(--muted);font-size:13px;padding:10px 2px;display:flex;align-items:center;gap:8px}.ax-more>summary::-webkit-details-marker{display:none}.ax-more>summary::before{content:'›';display:inline-block;transition:transform .2s;font-size:16px}.ax-more[open]>summary::before{transform:rotate(90deg)}
 .note-line{color:var(--muted);font-size:11px;margin-top:8px;max-width:40ch}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .cards .tile{min-height:180px;justify-content:flex-start}
@@ -1328,6 +1329,30 @@ class AmpxHome extends HTMLElement {
     const sheet = document.createElement('div'); sheet.className = 'ax-sheet';
     const optVal = k => (this.ampx()?.options || {})[k];
     const status = id => { const st = S()[id]; return !id ? ['—','var(--muted)'] : !st ? ['not found','var(--bad,#E26D5A)'] : ['unknown','unavailable'].includes(st.state) ? [st.state,'var(--warn,#E9A23B)'] : [`${st.state}${st.attributes.unit_of_measurement ? ' ' + st.attributes.unit_of_measurement : ''}`,'var(--good,#1FA67A)']; };
+    const gval = (g,key) => g.store === 'ui' ? (this.tcfg(g.tile)[key] ?? '') : (optVal(key) ?? '');
+    // red-dot flag: an entity field that IS set but points at a missing/unavailable entity (broken), not merely blank
+    const badCount = g => g.fields.filter(f => f.type === 'entity').filter(f => { const v = String(gval(g,f.key) || '').trim(); if (!v) return false; const st = S()[v]; return !st || ['unknown','unavailable'].includes(st.state); }).length;
+    const exportSettings = () => {
+      const data = {ampx: this.ampx()?.version || 'unknown', exported: new Date().toISOString(), options: this.ampx()?.options || {}, ui: this.uiPrefs || {}};
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ampx-settings.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    const importSettings = () => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+      inp.addEventListener('change', async () => {
+        const file = inp.files?.[0]; if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (!data || typeof data.options !== 'object') throw new Error('Not an AmpX settings file');
+          msg('Importing…');
+          if (Object.keys(data.options).length) await this._hass.callWS({type:'ampx/set_options', options:data.options});
+          if (data.ui && typeof data.ui === 'object') for (const [tile,settings] of Object.entries(data.ui)) await this._hass.callWS({type:'ampx/ui_set', tile, settings});
+          if (data.ui) this.uiPrefs = data.ui;
+          this._ampxAt = 0; this._dayAt = 0; msg('Imported'); draw(); this.render(); setTimeout(() => msg(''), 1500);
+        } catch (err) { msg(err?.message || 'Bad settings file'); }
+      });
+      inp.click();
+    };
     const draw = () => {
       const g = groups[gid], tileCur = g.store === 'ui' ? this.tcfg(g.tile) : null;
       const val = f => g.store === 'ui' ? (tileCur[f.key] ?? '') : (optVal(f.key) ?? '');
@@ -1347,7 +1372,7 @@ class AmpxHome extends HTMLElement {
       const fields = g.fields.filter(show);
       const rows = (g.rows || []).map(r => `<label class="ax-r"><input type="checkbox" data-row="${escapeHTML(r)}" ${(tileCur?.hide || []).includes(r) ? '' : 'checked'}>${escapeHTML(r)}</label>`).join('');
       const nav = ids.filter(i => !filter || groups[i].fields.some(show) || i === gid)
-        .map(i => `<button data-g="${i}" aria-pressed="${i === gid}">${escapeHTML(groups[i].title)}${i.startsWith('tile:') ? '<em>tile</em>' : ''}</button>`).join('');
+        .map(i => `<button data-g="${i}" aria-pressed="${i === gid}">${escapeHTML(groups[i].title)}${badCount(groups[i]) ? '<i class="ax-dot" title="an entity here is missing or unavailable"></i>' : ''}${i.startsWith('tile:') ? '<em>tile</em>' : ''}</button>`).join('');
       sheet.innerHTML = `<div class="ax-panel ax-hub" role="dialog" aria-label="AmpX settings">
         <header><b>${icon('settings')} Settings</b><input class="ax-hs" placeholder="Search settings…" value="${escapeHTML(filter)}" aria-label="Search settings"><button data-x aria-label="Close">×</button></header>
         <div class="ax-hub-body"><nav class="ax-hub-nav">${nav}</nav><div class="ax-hub-main">
@@ -1355,7 +1380,7 @@ class AmpxHome extends HTMLElement {
           <div class="ax-fields">${fields.length ? fields.map(field).join('') : '<p class="ax-note">Nothing here matches.</p>'}</div>
           ${rows ? `<h4>${escapeHTML(g.rowsLabel || 'Show')}</h4><div class="ax-rows">${rows}</div>` : ''}
         </div></div>
-        <footer>${g.store === 'ui' ? '<button data-reset class="quiet">Reset tile</button>' : ''}<span class="ax-msg"></span><button data-save>Save</button></footer>
+        <footer>${g.store === 'ui' ? '<button data-reset class="quiet">Reset tile</button>' : ''}<button data-export class="quiet">Export</button><button data-import class="quiet">Import</button><span class="ax-msg"></span><button data-save>Save</button></footer>
         <p class="ax-note">${g.store === 'ui' ? 'Dashboard setting, saved in AmpX for every screen.' : 'AmpX setting — the same one the integration page uses.'}</p></div>`;
       sheet.querySelectorAll('input[data-t=entity]').forEach(inp => inp.addEventListener('input', () => { const [txt,c] = status(inp.value.trim()); const em = inp.nextElementSibling; em.textContent = txt; em.style.color = c; }));
     };
@@ -1390,6 +1415,8 @@ class AmpxHome extends HTMLElement {
       const t = ev.target;
       if (t === sheet || t.closest('[data-x]')) { sheet.remove(); return; }
       const g = t.closest('[data-g]'); if (g) { gid = g.dataset.g; draw(); return; }
+      if (t.closest('[data-export]')) { exportSettings(); return; }
+      if (t.closest('[data-import]')) { importSettings(); return; }
       if (t.closest('[data-save]')) return save();
       if (t.closest('[data-reset]')) { try { const r = await this._hass.callWS({type:'ampx/ui_set', tile:groups[gid].tile, settings:null}); this.uiPrefs = r.ui || {}; draw(); this.render(); } catch (e) { msg(e?.message || 'Could not reset'); } }
     });
@@ -1973,7 +2000,11 @@ class AmpxHome extends HTMLElement {
        ${this.shown('charge','Advice') ? `<p class="ax-advice-line">${escapeHTML(advice)}</p>` : ''}`,evKw > 0.2 ? 'active' : '','car','charge');
 
     this._nowHTML = `<div class="ax-now">${price}${neo}${charge}</div>`;
-    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + this.ampxForecast(d) + this.ampxHistory();
+    // phone: tuck the detail blocks (forecast + history) behind a collapsible so the Energy tab isn't a mile long
+    const phone = typeof matchMedia === 'function' && matchMedia('(max-width:700px)').matches;
+    const more = this.ampxForecast(d) + this.ampxHistory();
+    const moreBlock = more ? `<details class="ax-more"${phone ? '' : ' open'}><summary>${T('Forecast & history')}</summary>${more}</details>` : '';
+    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + moreBlock;
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
