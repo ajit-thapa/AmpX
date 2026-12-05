@@ -78,6 +78,10 @@ const AURA_CSS = `
 .dm-ask{display:flex;gap:8px}.dm-ask input{flex:1;padding:11px 14px;border-radius:14px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:14px;outline:none}.dm-ask button{width:44px;border:0;border-radius:14px;background:var(--m);color:#fff;cursor:pointer;display:grid;place-items:center}.dm-ask button svg{width:18px;height:18px}
 .ax-ph{flex:none!important;font-size:12px;gap:3px!important;opacity:.85}.ax-bk{display:flex;gap:8px}.ax-bk button{flex:1;padding:9px;border:0;border-radius:12px;background:var(--convex);box-shadow:var(--raised-xs);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-new{margin-top:12px;font-size:12px}.ax-new summary{cursor:pointer;color:var(--muted)}.ax-new ul{padding-left:18px;margin:8px 0 0;display:grid;gap:6px}
 .ax-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm)}.ax-seg button{border:0;background:transparent;padding:4px 10px;border-radius:9px;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}.ax-seg button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:600}
+.ax-hub{max-width:min(900px,96vw);width:900px}.ax-hub header{display:flex;align-items:center;gap:10px}.ax-hub header b{flex:none}.ax-hs{flex:1;min-width:0;padding:8px 12px;border:0;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:13px;outline:none}
+.ax-hub-body{display:grid;grid-template-columns:200px 1fr;gap:16px;max-height:62vh;min-height:300px}.ax-hub-nav{overflow:auto;display:grid;gap:4px;align-content:start}.ax-hub-nav button{text-align:left;border:0;padding:8px 11px;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;align-items:center}.ax-hub-nav button em{font-style:normal;font-size:9.5px;opacity:.6}.ax-hub-nav button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:600}
+.ax-hub-main{overflow:auto;padding-right:4px}.ax-hub-main h3{margin:0 0 10px;font-size:15px}.ax-hub .ax-fb{flex-direction:row!important;align-items:center;justify-content:space-between}
+@media(max-width:700px){.ax-hub{width:auto}.ax-hub-body{grid-template-columns:1fr;max-height:70vh}.ax-hub-nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}}
 .ax-cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.ax-cw{padding:14px 16px;border-radius:20px;background:var(--convex);box-shadow:var(--raised-sm);display:flex;flex-direction:column;gap:6px;min-width:0}.ax-cw>svg{width:20px;height:20px;color:var(--muted)}.ax-cw-t{font-size:12px;color:var(--muted)}.ax-cw-v{font-size:26px;font-weight:600;letter-spacing:-.03em}.ax-cw .cv-ring{align-self:center;margin:4px 0}.ax-cw-l{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid color-mix(in srgb,var(--muted) 15%,transparent);padding-top:5px}.ax-cw-l span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ax-builder{max-width:520px}.ax-tabs{display:flex;gap:6px;margin:4px 0 8px}.ax-tabs button{flex:1;padding:8px;border-radius:12px;border:0;background:var(--concave);box-shadow:var(--sunken-sm);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ax-tabs button[aria-pressed=true]{background:var(--convex);box-shadow:var(--raised-xs);font-weight:600}
 .ax-wl{display:grid;gap:6px}.ax-wi{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:12.5px}.ax-wi>label,.ax-wi>span{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.ax-wi svg{width:15px;height:15px}.ax-wi button{border:0;background:var(--convex);box-shadow:var(--raised-xs);border-radius:8px;min-width:28px;height:26px;color:inherit;font:inherit;font-size:12px;cursor:pointer}.ax-wi button:disabled{opacity:.3}
@@ -1215,7 +1219,145 @@ class AmpxHome extends HTMLElement {
   }
   shown(tile,row) { return !(((this.uiPrefs || {})[tile] || {}).hide || []).includes(row); }
   gear(tile) { return `<button class="ax-gear" data-gear="${tile}" aria-label="${escapeHTML((this.tileSchema()[tile] || {}).title || tile)} settings">${icon('settings')}</button>`; }
-  openSettings(tile) {
+  /* ---- One settings hub: every AmpX option and every dashboard tile, in one window ---- */
+  optGroups() {
+    const e = (key,label,dom = 'sensor') => ({key,label,type:'entity',dom});
+    const n = (key,label,unit = '') => ({key,label,type:'number',unit});
+    const t = (key,label) => ({key,label,type:'text'});
+    const b = (key,label) => ({key,label,type:'bool'});
+    const sel = (key,label,opts) => ({key,label,type:'select',opts});
+    const lst = (key,label,dom = 'sensor') => ({key,label,type:'list',dom});
+    const hr = (key,label) => ({key,label,type:'hour'});
+    return {
+      power:{title:'Live power', store:'opt', fields:[
+        e('studio_pv','Solar power'), e('studio_grid','Grid power (+ import)'), e('studio_battery','Battery power'),
+        e('studio_load','House power'), e('studio_ev','EV charger power'),
+        b('studio_grid_invert','Grid: export is positive'), b('studio_battery_invert','Battery: charging is negative')]},
+      today:{title:'Today’s counters', store:'opt', fields:[
+        e('studio_day_pv','Solar today'), e('studio_day_load','House today'), e('studio_day_import','Grid import today'),
+        e('studio_day_export','Feed-in today'), e('studio_day_charge','Battery charged today'), e('studio_day_discharge','Battery discharged today')]},
+      battery:{title:'Home battery', store:'opt', fields:[
+        t('battery_name','Name'), e('battery_soc','State of charge'), e('dispatch_mode','Mode control','select'),
+        n('battery_kwh','Capacity','kWh'), n('battery_reserve_pct','Reserve','%'), n('battery_efficiency','Round-trip efficiency','%'),
+        n('battery_max_kw','Most it can deliver','kW')]},
+      ev:{title:'EV & charger', store:'opt', fields:[
+        t('ev_name','Car name'), t('charger_name','Charger name'), e('ev_soc','Car battery level'), e('ev_plug','Plugged in','binary_sensor'),
+        e('sl7_charging','Charging','binary_sensor'), e('sl7_power','Charging power'), e('sl7_pure_range','Range'),
+        e('sl7_schedule','Car’s own charge schedule','switch'), e('ev_target_soc','Target level','number'), e('ev_energy','Charger energy counter'),
+        n('ev_kwh','Car battery','kWh'), n('ev_charger_kw','Charger','kW'), n('sl7_target','Charge target','%'), n('sl7_min','Never go below','%')]},
+      solar:{title:'Solar forecast', store:'opt', fields:[
+        e('pv_forecast_now','Forecast now'), e('pv_forecast_today','Forecast today'), e('pv_forecast_tomorrow','Forecast tomorrow')]},
+      tariff:{title:'Tariff & bill', store:'opt', fields:[
+        t('plan_name','Plan name'),
+        n('rate_shoulder','Cheap window rate','c/kWh'), n('rate_off_peak','Off-peak rate','c/kWh'),
+        n('rate_high_peak','Peak rate, high season','c/kWh'), n('rate_low_peak','Peak rate, low season','c/kWh'),
+        n('fit_evening','Feed-in, evening','c/kWh'), n('fit_morning','Feed-in, morning','c/kWh'), n('fit_other','Feed-in, rest','c/kWh'),
+        n('supply_charge','Daily supply charge','c/day'),
+        hr('shoulder_start','Cheap window starts'), hr('shoulder_end','Cheap window ends'),
+        hr('peak_start','Peak starts'), hr('peak_end','Peak ends'),
+        sel('peak_days','Peak applies on',['business','weekdays','everyday']),
+        lst('bill_sensors','Retailer bill sensors')]},
+      control:{title:'Control & limits', store:'opt', fields:[
+        sel('decision_engine','Who decides',['ampx','hermes','emhass','inverter']),
+        sel('autopilot_mode','Autopilot',['off','shadow','auto']),
+        b('observe_only','Observe only (never write)'), b('auto_topup','Auto grid top-up'), b('auto_export','Auto evening export'),
+        n('topup_kw','Top-up power','kW'), n('export_kw','Export power','kW'), n('export_floor_soc','Stop exporting at','%'),
+        b('ev_priority','Pause export while the car charges'), b('house_off_grid','Never buy for the house outside the window'),
+        n('ev_trickle_kw','Trickle export','kW')]},
+      assistant:{title:'Assistant & AI', store:'opt', fields:[
+        e('conversation_agent','Conversation agent','conversation'), n('ai_per_hour','AI calls an hour'),
+        sel('assistant_style','Reply style',['brief','normal','detailed']), t('assistant_notes','Notes for the assistant')]},
+      house:{title:'House & notify', store:'opt', fields:[
+        e('weather_entity','Weather','weather'), e('notify','Notify service','notify'), e('holiday_calendar','Public holidays','calendar'),
+        e('summary_sensor','Summary sensor'), e('best_time_sensor','Best-time sensor'),
+        lst('house_sensors','House sensors'), lst('related_automations','Related automations','automation')]},
+    };
+  }
+  allGroups() {
+    const tiles = this.tileSchema(), out = {};
+    for (const [id,g] of Object.entries(this.optGroups())) out[id] = g;
+    for (const [id,g] of Object.entries(tiles)) out['tile:' + id] = {...g, store:'ui', tile:id};
+    return out;
+  }
+  openHub(focus) {
+    const groups = this.allGroups(), ids = Object.keys(groups);
+    let gid = focus && groups[focus] ? focus : (focus && groups['tile:' + focus] ? 'tile:' + focus : ids[0]);
+    let filter = '';
+    const S = () => this._hass?.states || {};
+    const sheet = document.createElement('div'); sheet.className = 'ax-sheet';
+    const optVal = k => (this.ampx()?.options || {})[k];
+    const status = id => { const st = S()[id]; return !id ? ['—','var(--muted)'] : !st ? ['not found','var(--bad,#E26D5A)'] : ['unknown','unavailable'].includes(st.state) ? [st.state,'var(--warn,#E9A23B)'] : [`${st.state}${st.attributes.unit_of_measurement ? ' ' + st.attributes.unit_of_measurement : ''}`,'var(--good,#1FA67A)']; };
+    const draw = () => {
+      const g = groups[gid], tileCur = g.store === 'ui' ? this.tcfg(g.tile) : null;
+      const val = f => g.store === 'ui' ? (tileCur[f.key] ?? '') : (optVal(f.key) ?? '');
+      const doms = [...new Set(g.fields.filter(f => ['entity','list'].includes(f.type)).map(f => f.dom || 'sensor'))];
+      const lists = doms.map(d => `<datalist id="axh-${d}">${Object.keys(S()).filter(id => id.startsWith(d + '.')).sort().map(id => `<option value="${id}">${escapeHTML(S()[id].attributes.friendly_name || '')}</option>`).join('')}</datalist>`).join('');
+      const show = f => !filter || (f.label + ' ' + f.key).toLowerCase().includes(filter);
+      const field = f => {
+        const v = val(f), id = `axf-${f.key}`;
+        if (f.type === 'entity') { const [txt,c] = status(String(v)); return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><input id="${id}" data-k="${f.key}" data-t="entity" list="axh-${f.dom || 'sensor'}" spellcheck="false" value="${escapeHTML(String(v))}"><em style="color:${c}">${escapeHTML(txt)}</em></label>`; }
+        if (f.type === 'list') return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><input id="${id}" data-k="${f.key}" data-t="list" list="axh-${f.dom || 'sensor'}" spellcheck="false" value="${escapeHTML((Array.isArray(v) ? v : []).join(', '))}"><em>comma separated</em></label>`;
+        if (f.type === 'bool') return `<label class="ax-f ax-fb"><span>${escapeHTML(f.label)}</span><input id="${id}" data-k="${f.key}" data-t="bool" type="checkbox" ${v ? 'checked' : ''}></label>`;
+        if (f.type === 'select') return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><select id="${id}" data-k="${f.key}" data-t="text">${f.opts.map(o => `<option${String(v) === o ? ' selected' : ''}>${escapeHTML(o)}</option>`).join('')}</select></label>`;
+        if (f.type === 'hour') return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><input id="${id}" data-k="${f.key}" data-t="hour" type="number" min="0" max="24" step="1" value="${escapeHTML(String(v).split(':')[0] || '')}"><em>hour</em></label>`;
+        if (f.type === 'number') return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><input id="${id}" data-k="${f.key}" data-t="number" type="number" step="any" value="${escapeHTML(String(v))}"><em>${escapeHTML(f.unit || '')}</em></label>`;
+        return `<label class="ax-f"><span>${escapeHTML(f.label)}</span><input id="${id}" data-k="${f.key}" data-t="text" value="${escapeHTML(String(v))}"></label>`;
+      };
+      const fields = g.fields.filter(show);
+      const rows = (g.rows || []).map(r => `<label class="ax-r"><input type="checkbox" data-row="${escapeHTML(r)}" ${(tileCur?.hide || []).includes(r) ? '' : 'checked'}>${escapeHTML(r)}</label>`).join('');
+      const nav = ids.filter(i => !filter || groups[i].fields.some(show) || i === gid)
+        .map(i => `<button data-g="${i}" aria-pressed="${i === gid}">${escapeHTML(groups[i].title)}${i.startsWith('tile:') ? '<em>tile</em>' : ''}</button>`).join('');
+      sheet.innerHTML = `<div class="ax-panel ax-hub" role="dialog" aria-label="AmpX settings">
+        <header><b>${icon('settings')} Settings</b><input class="ax-hs" placeholder="Search settings…" value="${escapeHTML(filter)}" aria-label="Search settings"><button data-x aria-label="Close">×</button></header>
+        <div class="ax-hub-body"><nav class="ax-hub-nav">${nav}</nav><div class="ax-hub-main">
+          <h3>${escapeHTML(g.title)}</h3>${lists}
+          <div class="ax-fields">${fields.length ? fields.map(field).join('') : '<p class="ax-note">Nothing here matches.</p>'}</div>
+          ${rows ? `<h4>${escapeHTML(g.rowsLabel || 'Show')}</h4><div class="ax-rows">${rows}</div>` : ''}
+        </div></div>
+        <footer>${g.store === 'ui' ? '<button data-reset class="quiet">Reset tile</button>' : ''}<span class="ax-msg"></span><button data-save>Save</button></footer>
+        <p class="ax-note">${g.store === 'ui' ? 'Dashboard setting, saved in AmpX for every screen.' : 'AmpX setting — the same one the integration page uses.'}</p></div>`;
+      sheet.querySelectorAll('input[data-t=entity]').forEach(inp => inp.addEventListener('input', () => { const [txt,c] = status(inp.value.trim()); const em = inp.nextElementSibling; em.textContent = txt; em.style.color = c; }));
+    };
+    const msg = t => { const m = sheet.querySelector('.ax-msg'); if (m) m.textContent = t; };
+    const save = async () => {
+      const g = groups[gid], out = {};
+      sheet.querySelectorAll('[data-k]').forEach(i => {
+        const k = i.dataset.k, type = i.dataset.t;
+        if (type === 'bool') { out[k] = i.checked; return; }
+        const v = i.value.trim();
+        if (type === 'list') { out[k] = v ? v.split(',').map(x => x.trim()).filter(Boolean) : []; return; }
+        if (type === 'number' || type === 'hour') { if (v !== '') out[k] = Number(v); return; }
+        out[k] = v;
+      });
+      msg('Saving…');
+      try {
+        if (g.store === 'ui') {
+          const hidden = [...sheet.querySelectorAll('input[data-row]')].filter(i => !i.checked).map(i => i.dataset.row);
+          const clean = Object.fromEntries(Object.entries(out).filter(([,v]) => v !== '' && v !== null));
+          if (hidden.length) clean.hide = hidden;
+          const r = await this._hass.callWS({type:'ampx/ui_set', tile:g.tile, settings:Object.keys(clean).length ? clean : null});
+          this.uiPrefs = r.ui || {};
+        } else {
+          await this._hass.callWS({type:'ampx/set_options', options:out});
+          this._ampxAt = 0;
+        }
+        msg('Saved'); this._dayAt = 0; this.render();
+        setTimeout(() => msg(''), 1500);
+      } catch (err) { msg(err?.message || 'Could not save (admin only)'); }
+    };
+    sheet.addEventListener('click', async ev => {
+      const t = ev.target;
+      if (t === sheet || t.closest('[data-x]')) { sheet.remove(); return; }
+      const g = t.closest('[data-g]'); if (g) { gid = g.dataset.g; draw(); return; }
+      if (t.closest('[data-save]')) return save();
+      if (t.closest('[data-reset]')) { try { const r = await this._hass.callWS({type:'ampx/ui_set', tile:groups[gid].tile, settings:null}); this.uiPrefs = r.ui || {}; draw(); this.render(); } catch (e) { msg(e?.message || 'Could not reset'); } }
+    });
+    sheet.addEventListener('input', ev => { const s = ev.target.closest('.ax-hs'); if (!s) return; filter = s.value.trim().toLowerCase(); const at = s.selectionStart; draw(); const n = sheet.querySelector('.ax-hs'); n.focus(); n.setSelectionRange(at, at); });
+    draw();
+    this.root.appendChild(sheet);
+  }
+  openSettings(tile) { this.openHub(tile); }
+  openSettingsOld(tile) {
     const sc = this.tileSchema()[tile]; if (!sc) return;
     const saved = (this.uiPrefs || {})[tile]; if (this.uiPrefs) this.uiPrefs[tile] = undefined;
     this._defaults = this.tcfg(tile); if (this.uiPrefs) this.uiPrefs[tile] = saved;
@@ -1846,7 +1988,7 @@ class AmpxHome extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Home</span></div>
         <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home">${T('Dom')}</button><button data-go="energy">${T('Energia')}</button><button data-go="weather" hidden>${T('Pogoda')}</button><button data-go="bins" hidden>${T('Kosze')}</button><button data-go="car" hidden>Car</button><button data-go="rooms">${T('Pokoje')}</button><button data-go="climate">${T('Klimat')}</button><button data-go="heating" hidden>${T('Ogrzewanie')}</button><button data-go="security">${T('Ochrona')}</button><button data-go="f1" hidden>F1</button></nav>
-        <div class="top-right"><span class="connection" id="connection"></span><button class="theme ax-settings" data-act="builder" aria-label="Widgets">${icon('rooms')}</button><button class="theme ax-settings" data-go="settings" aria-label="${T('Ustawienia')}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
+        <div class="top-right"><span class="connection" id="connection"></span><button class="theme ax-settings" data-act="builder" aria-label="Widgets">${icon('rooms')}</button><button class="theme ax-settings" data-act="hub" aria-label="Settings">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
         <div class="orb-zone"><div class="orbit-halo" aria-hidden="true"></div><svg class="orbit" viewBox="0 0 360 360" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".65">
@@ -3307,6 +3449,7 @@ class AmpxHome extends HTMLElement {
     if (room) this.navigate('room',room);
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
+    if (act === 'hub') { this.openHub(); return; }
     if (act === 'builder') { this.openBuilder(); return; }
     if (act === 'hist') { this._histDays = Number(button.dataset.step) || 7; this.render(); return; }
     if (act === 'snooze') { try { const m = JSON.parse(localStorage.getItem('aura-alert-snooze') || '{}'); m[button.dataset.id] = Date.now() + 4 * 3600e3; localStorage.setItem('aura-alert-snooze', JSON.stringify(m)); } catch (e) { /* storage blocked: hide until reload */ this._snoozeMem = {...(this._snoozeMem || {}), [button.dataset.id]: 1}; button.closest('.ax-al')?.remove(); } this.invalidate?.(); this.render(); return; }

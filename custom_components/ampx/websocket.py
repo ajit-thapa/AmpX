@@ -246,6 +246,8 @@ async def ws_overview(hass: HomeAssistant, connection, msg) -> None:
                 "day_export": brain.opts.get("studio_day_export"),
                 "day_import": brain.opts.get("studio_day_import"),
             },
+            # every setting one screen may change, flat; secrets (API keys) are not in CONTROL_OPTIONS
+            "options": {k: brain.opts.get(k) for k in CONTROL_OPTIONS},
             "control": {
                 "autopilot_mode": brain.autopilot.mode,
                 "use_ai": bool(brain.opts.get(CONF_AP_LLM)),
@@ -442,6 +444,25 @@ CONTROL_OPTIONS.update({
     CONF_PEAK_DAYS: vol.In(PEAK_DAYS),
     CONF_HIGH_MONTHS: _months_opt,
 })
+
+# Every entity AmpX reads, so one settings screen can wire the whole system (the config flow still works).
+_ENT = vol.All(vol.Coerce(str), vol.Strip, vol.Length(max=120))
+_ENT_LIST = vol.All([vol.All(vol.Coerce(str), vol.Strip, vol.Length(max=120))], vol.Length(max=60))
+WIRING_OPTIONS = {
+    **{k: _ENT for k in (
+        CONF_ST_PV, CONF_ST_GRID, CONF_ST_BATT, CONF_ST_EV, CONF_ST_LOAD,
+        CONF_ST_DAY_PV, CONF_ST_DAY_LOAD, CONF_ST_DAY_EXPORT, CONF_ST_DAY_IMPORT,
+        CONF_ST_DAY_CHARGE, CONF_ST_DAY_DISCHARGE,
+        CONF_SOC, CONF_MODE, CONF_PV_NOW, CONF_PV_TODAY, CONF_PV_TOMORROW,
+        CONF_EV_ENERGY, CONF_EV_TARGET, CONF_WEATHER, CONF_NOTIFY,
+        CONF_SUMMARY, CONF_BEST_TIME, CONF_HOLIDAYS)},
+    CONF_ST_GRID_INVERT: bool,
+    CONF_ST_BATT_INVERT: bool,
+    CONF_HOUSE_SENSORS: _ENT_LIST,
+    CONF_BILL_SENSORS: _ENT_LIST,
+    CONF_AUTOMATIONS: _ENT_LIST,
+}
+CONTROL_OPTIONS.update(WIRING_OPTIONS)
 
 _BAND = vol.Schema({
     vol.Required("from"): vol.All(vol.Coerce(int), vol.Range(min=0, max=23)),
