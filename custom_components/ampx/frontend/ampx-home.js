@@ -119,6 +119,8 @@ svg.ic{width:var(--ic,16px);height:var(--ic,16px);flex:none}
 .cv-svg .vl.strong,.cv-gauge .gv,.cm-v{font-weight:400;font-variant-numeric:tabular-nums}
 .ax-hub-nav button[aria-pressed=true],.ax-tabs button[aria-pressed=true],.ax-seg button[aria-pressed=true]{font-weight:500}
 .ax-panel h4{font-weight:500}
+.bins-note{display:flex;gap:14px;align-items:flex-start;margin-top:14px}.bins-note b{display:block;font-size:13px;font-weight:500;color:var(--muted)}.bins-note p{margin:4px 0 0;font-size:14.5px;line-height:1.5}
+.bins-orb{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#3FA77A 60%,#1d6b4c);box-shadow:0 0 12px #3FA77A66}
 .cv{display:grid;gap:16px}.cv-card{position:relative;padding:16px 18px;border-radius:22px;background:var(--convex);box-shadow:var(--raised-sm);min-width:0}.cv-card h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}.cv-card>p,.cv-h p{margin:2px 0 12px;font-size:11.5px;color:var(--muted)}
 .cv-hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:20px 22px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#1FA67A 14%,transparent),transparent 55%),var(--convex)}
 .cv-hero-l{display:flex;align-items:center;gap:18px;min-width:0}.cv-hero-l img{width:min(46%,260px);max-height:130px;object-fit:contain;filter:drop-shadow(0 12px 14px #0003)}.cv-carsvg{width:96px;height:96px;display:grid;place-items:center;border-radius:28px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted)}.cv-carsvg svg{width:46px;height:46px}
@@ -892,7 +894,7 @@ const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
 const collator = new Intl.Collator('pl',{numeric:true,sensitivity:'base'});
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-const AURA_NEWS = [['0.46','One settings hub for AmpX and Aura, larger type, no per-widget gears; free-only OpenRouter models and AI fallback.'],['0.45','Settings hub with search; one house style across every screen.'],['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backups, big-load and gateway alerts, phone-approved EV charging.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.']];
+const AURA_NEWS = [['0.47','Bins: a daily note from Domu on landfill, recycling and cutting waste.'],['0.46','One settings hub for AmpX and Aura, larger type, no per-widget gears; free-only OpenRouter models and AI fallback.'],['0.45','Settings hub with search; one house style across every screen.'],['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backups, big-load and gateway alerts, phone-approved EV charging.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.']];
 const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[key] || glyphs.device}"/></svg>`;
 function drawing(key,room=false) {
   const design = room && roomArt[key];
@@ -1206,6 +1208,7 @@ class AmpxHome extends HTMLElement {
         n('import_kw','Grid import outside the cheap window above',0.3,'kW'),n('export_kw','Feed-in outside the cheap window above',0.3,'kW'),
         n('export_ok_c','Feed-in is fine at or above',20,'c/kWh'),n('big_kw','Big load (house, excl. EV) above',2,'kW'),n('push','Phone push for warnings (1 on, 0 off)',1,''),n('offer_ev','Ask on the phone to schedule EV charging (1/0)',1,''),n('live_push','Live charging notification (1/0)',1,'')],rows:['Home battery low','EV low','Grid import','Cheap feed-in','Big loads','Device batteries'],rowsLabel:'Alert on'},
       plan:{title:'Plan, bill & history',fields:[],rows:['Timeline','Bill','History']},
+      bins:{title:'Bins',fields:[],rows:['Waste note']},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
         e('download','Internet download','sensor',null,{re:/(speedtest|internet|wan).*down/i}),e('ping','Internet ping','sensor',null,{re:/(speedtest|internet|wan).*ping/i}),
         n('good_solar_kwh','Good solar day',30,'kWh'),n('good_mbps','Good internet',100,'Mbps')],rows:['Batteries','Solar','Weather','Internet','Health'],rowsLabel:'Count in score'},
@@ -3153,6 +3156,18 @@ class AmpxHome extends HTMLElement {
   binWhat(bins) { return bins.length > 1 ? cap(andList(bins.map(b=>b.adj))) : bins[0].name; }
   binDots(bins) { return `<span class="bin-dots">${bins.map(b=>`<span class="bin-dot" style="--bin:${b.col}">${icon('bin')}</span>`).join('')}</span>`; }
 
+  /* Domu's short note about waste, one a day, from the AI when there is one. */
+  binsNote() {
+    if (!this.ampx() || !this.shown('bins','Waste note')) return '';
+    if (this._hass && !this._wasteBusy && (!this._wasteAt || Date.now() - this._wasteAt > 6 * 3600e3)) {
+      this._wasteBusy = true;
+      this._hass.callWS({type:'ampx/bins_note'}).then(d => { this._waste = d; }).catch(() => {})
+        .finally(() => { this._wasteBusy = false; this._wasteAt = Date.now(); this.invalidate?.(); this.queue?.(); });
+    }
+    const w = this._waste;
+    if (!w?.note) return '';
+    return `<section class="section"><article class="cv-card bins-note"><span class="bins-orb"></span><div><b>Domu on waste</b><p>${escapeHTML(w.note)}</p></div></article></section>`;
+  }
   renderBins() {
     const src = this.binSource(), list = this.binCollections(), x = list[0];
     const sourceName = !src?.calendar && !src?.sensor ? T('Własny harmonogram') : String(this.row(src?.calendar)?.attrs.friendly_name || 'Waste Collection Schedule').replace(/^Waste Collection Schedule\s*/i,'') || 'Waste Collection Schedule';
@@ -3171,7 +3186,7 @@ class AmpxHome extends HTMLElement {
     const per = `<div class="bin-rows">${Object.values(kinds).map(({b,d})=>`<div class="bin-row${d.n <= 1 ? ' soon' : ''}">${this.binDots([b])}<div><b>${escapeHTML(b.name)}</b><small>${escapeHTML([b.type ? cap(b.type) : '',cap(this.binDate(d.k,{weekday:'long',day:'numeric',month:'long'}))].filter(Boolean).join(' · '))}</small></div><span class="when">${escapeHTML(this.binRel(d.n))}</span></div>`).join('')}</div>`;
     const later = list.slice(1,9);
     const upcoming = later.length ? `<div class="bin-rows">${later.map(d=>`<div class="bin-row"><span class="bin-date"><b>${escapeHTML(this.binDate(d.k,{day:'numeric'}))}</b><small>${escapeHTML(this.binDate(d.k,{month:'short'}).replace('.',''))}</small></span>${this.binDots(d.bins)}<div><b>${escapeHTML(this.binWhat(d.bins))}</b><small>${escapeHTML([types(d.bins),cap(this.binDate(d.k,{weekday:'long'})),this.binRel(d.n)].filter(Boolean).join(' · '))}</small></div></div>`).join('')}</div>` : `<p class="empty">${T('Kolejne terminy pojawią się, gdy rada je opublikuje.')}</p>`;
-    this.setHTML('#bins-body',`${next}${this.block('Najbliższe terminy dla każdego kosza','bin',per)}${this.block('Nadchodzące odbiory','clock',upcoming)}<p class="note-line">${T('Źródło')}: ${escapeHTML(sourceName)}</p>`);
+    this.setHTML('#bins-body',`${next}${this.binsNote()}${this.block('Najbliższe terminy dla każdego kosza','bin',per)}${this.block('Nadchodzące odbiory','clock',upcoming)}<p class="note-line">${T('Źródło')}: ${escapeHTML(sourceName)}</p>`);
   }
 
   /* ---------- zakładka Pogoda ---------- */

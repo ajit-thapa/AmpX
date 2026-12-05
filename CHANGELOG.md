@@ -1,5 +1,9 @@
 # AmpX / Aura Domu — changelog
 
+## 0.47.0
+- Bins tab: a short note from Domu about waste (landfill, recycling, cutting waste), new topic each day
+- Written by the AI when one is set up, otherwise from a built-in rotation; hide it under Settings → Bins
+
 ## 0.46.2
 - OpenRouter: AmpX never picks a paid model; it defaults to the free router
 - Both OpenRouter agents (chat and AI task) set to a free model

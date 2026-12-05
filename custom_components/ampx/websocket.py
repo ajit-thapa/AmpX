@@ -142,6 +142,7 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_ui_set)
     websocket_api.async_register_command(hass, ws_orb)
     websocket_api.async_register_command(hass, ws_orb_ask)
+    websocket_api.async_register_command(hass, ws_bins_note)
     websocket_api.async_register_command(hass, ws_memory_add)
     websocket_api.async_register_command(hass, ws_memory_delete)
     websocket_api.async_register_command(hass, ws_hush)
@@ -913,3 +914,14 @@ async def ws_orb_ask(hass: HomeAssistant, connection, msg) -> None:
         connection.send_result(msg["id"], {"answer": await brain.orb_ask(msg["question"], msg.get("vibe"))})
     except Exception as err:  # noqa: BLE001 - surface to the panel
         connection.send_error(msg["id"], "orb_failed", str(err))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ampx/bins_note", vol.Optional("force", default=False): bool})
+@websocket_api.async_response
+async def ws_bins_note(hass: HomeAssistant, connection, msg) -> None:
+    """Domu's short note about waste for bin day."""
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    connection.send_result(msg["id"], await brain.bins_note(msg["force"]))

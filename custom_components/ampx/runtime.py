@@ -347,6 +347,33 @@ class AmpX:
         self.orb_cache = {"at": now, "alerts": alert_ids, "data": data}
         return data
 
+    async def bins_note(self, force: bool = False) -> dict[str, Any]:
+        """A short note from Domu about waste for bin day; cached for the day, rules when no AI."""
+        from .const import CONF_GW_MODEL
+
+        now = dt_util.now()
+        cache = getattr(self, "_bins_note", None)
+        if cache and cache.get("day") == now.date() and not force:
+            return cache["data"]
+        bins = self.household.bins()
+        ctx = orb_mod.bins_context(bins, now)
+        text = ""
+        if self.ai_allowed():
+            try:
+                if self.gateway:
+                    r = await self.gateway.async_chat({"model": self.opts.get(CONF_GW_MODEL) or "auto", "temperature": 0.7, "max_tokens": 160,
+                                                       "messages": [{"role": "system", "content": orb_mod.BINS_SYSTEM}, {"role": "user", "content": ctx}]})
+                    text = ((r.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+                elif self.opts.get(CONF_AGENT) or self.gateway_agent:
+                    text = await self.ask_agent(orb_mod.BINS_SYSTEM + "\n\n" + ctx)
+            except Exception as err:  # noqa: BLE001 - the note is nice to have, never required
+                _LOGGER.debug("Bin note failed: %s", err)
+        note = orb_mod.clean_note(text)
+        data = {"note": note or orb_mod.bins_fallback(bins, now), "source": "ai" if note else "rules",
+                "topic": orb_mod.bins_topic(now), "at": now.isoformat(timespec="seconds")}
+        self._bins_note = {"day": now.date(), "data": data}
+        return data
+
     async def orb_ask(self, question: str, vibe: dict[str, Any] | None = None) -> str:
         """Ask the home anything; the agent gets the live picture first and can act through its tools."""
         if not self.ai_allowed():
