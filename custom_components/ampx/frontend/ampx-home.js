@@ -119,7 +119,7 @@ svg.ic{width:var(--ic,16px);height:var(--ic,16px);flex:none}
 .cv-svg .vl.strong,.cv-gauge .gv,.cm-v{font-weight:400;font-variant-numeric:tabular-nums}
 .ax-hub-nav button[aria-pressed=true],.ax-tabs button[aria-pressed=true],.ax-seg button[aria-pressed=true]{font-weight:500}
 .ax-panel h4{font-weight:500}
-.bins-note{display:flex;gap:14px;align-items:flex-start;margin-top:14px}.bins-note b{display:block;font-size:13px;font-weight:500;color:var(--muted)}.bins-note p{margin:4px 0 0;font-size:14.5px;line-height:1.5}
+.bins-note{display:flex!important;gap:12px;align-items:flex-start}.bins-note p{font-size:13px!important;line-height:1.45}.bins-note b{display:block;font-size:13px;font-weight:500;color:var(--muted)}.bins-note p{margin:4px 0 0;font-size:14.5px;line-height:1.5}
 .bins-orb{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#3FA77A 60%,#1d6b4c);box-shadow:0 0 12px #3FA77A66}
 .cv{display:grid;gap:16px}.cv-card{position:relative;padding:16px 18px;border-radius:22px;background:var(--convex);box-shadow:var(--raised-sm);min-width:0}.cv-card h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}.cv-card>p,.cv-h p{margin:2px 0 12px;font-size:11.5px;color:var(--muted)}
 .cv-hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:20px 22px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#1FA67A 14%,transparent),transparent 55%),var(--convex)}
@@ -3166,7 +3166,7 @@ class AmpxHome extends HTMLElement {
     }
     const w = this._waste;
     if (!w?.note) return '';
-    return `<section class="section"><article class="cv-card bins-note"><span class="bins-orb"></span><div><b>Domu on waste</b><p>${escapeHTML(w.note)}</p></div></article></section>`;
+    return `<div class="bin-row bins-note"><span class="bins-orb"></span><div><b>Domu on waste</b><p>${escapeHTML(w.note)}</p></div></div>`;
   }
   renderBins() {
     const src = this.binSource(), list = this.binCollections(), x = list[0];
@@ -3186,7 +3186,7 @@ class AmpxHome extends HTMLElement {
     const per = `<div class="bin-rows">${Object.values(kinds).map(({b,d})=>`<div class="bin-row${d.n <= 1 ? ' soon' : ''}">${this.binDots([b])}<div><b>${escapeHTML(b.name)}</b><small>${escapeHTML([b.type ? cap(b.type) : '',cap(this.binDate(d.k,{weekday:'long',day:'numeric',month:'long'}))].filter(Boolean).join(' · '))}</small></div><span class="when">${escapeHTML(this.binRel(d.n))}</span></div>`).join('')}</div>`;
     const later = list.slice(1,9);
     const upcoming = later.length ? `<div class="bin-rows">${later.map(d=>`<div class="bin-row"><span class="bin-date"><b>${escapeHTML(this.binDate(d.k,{day:'numeric'}))}</b><small>${escapeHTML(this.binDate(d.k,{month:'short'}).replace('.',''))}</small></span>${this.binDots(d.bins)}<div><b>${escapeHTML(this.binWhat(d.bins))}</b><small>${escapeHTML([types(d.bins),cap(this.binDate(d.k,{weekday:'long'})),this.binRel(d.n)].filter(Boolean).join(' · '))}</small></div></div>`).join('')}</div>` : `<p class="empty">${T('Kolejne terminy pojawią się, gdy rada je opublikuje.')}</p>`;
-    this.setHTML('#bins-body',`${next}${this.binsNote()}${this.block('Najbliższe terminy dla każdego kosza','bin',per)}${this.block('Nadchodzące odbiory','clock',upcoming)}<p class="note-line">${T('Źródło')}: ${escapeHTML(sourceName)}</p>`);
+    this.setHTML('#bins-body',`${next}${this.block('Najbliższe terminy dla każdego kosza','bin',per.replace(/<\/div>$/, this.binsNote() + '</div>'))}${this.block('Nadchodzące odbiory','clock',upcoming)}<p class="note-line">${T('Źródło')}: ${escapeHTML(sourceName)}</p>`);
   }
 
   /* ---------- zakładka Pogoda ---------- */

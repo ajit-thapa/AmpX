@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.47.1
+- Domu's waste note moved into the empty slot of the bins schedule
+
 ## 0.47.0
 - Bins tab: a short note from Domu about waste (landfill, recycling, cutting waste), new topic each day
 - Written by the AI when one is set up, otherwise from a built-in rotation; hide it under Settings → Bins
