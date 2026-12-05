@@ -25,6 +25,7 @@ from homeassistant.core import Event
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from .appliances import guess_spike
 from .feature import Feature
 
 BIN_REMIND = time(18, 30)
@@ -62,6 +63,7 @@ class Household(Feature):
         self.events: deque[dict[str, Any]] = deque(maxlen=20)
         self._watched: tuple[str, ...] = ()
         self._watch_unsub = None
+        self._last_house: float | None = None
 
     # ---- discovery -------------------------------------------------------
     def bins(self) -> list[dict[str, Any]]:
@@ -115,6 +117,22 @@ class Household(Feature):
             out.append({"entity_id": s.entity_id, "name": name, "kw": round(kw, 3)})
         return sorted(out, key=lambda x: -x["kw"])[:limit]
 
+    def house_kw(self) -> float | None:
+        eid = self.brain.opts.get("studio_load") or self.brain.opts.get("load")
+        s = self.hass.states.get(eid) if eid else None
+        v = _number(s.state) if s else None
+        if v is None:
+            return None
+        return v / 1000 if str(s.attributes.get("unit_of_measurement") or "") == "W" else v
+
+    def spike(self) -> dict[str, Any] | None:
+        """Name a step up in whole-home power since the last snapshot."""
+        kw, prev = self.house_kw(), self._last_house
+        self._last_house = kw
+        if kw is None or prev is None:
+            return None
+        return guess_spike(kw - prev)
+
     def status(self) -> dict[str, Any]:
         cut = dt_util.now() - timedelta(hours=EVENT_HOURS)
         return {
@@ -124,6 +142,7 @@ class Household(Feature):
             "appliances": self.appliances(),
             "events": [e for e in self.events if dt_util.parse_datetime(e["time"]) >= cut],
             "loads": self.loads(),
+            "spike": self.spike(),
         }
 
     # ---- listeners -------------------------------------------------------

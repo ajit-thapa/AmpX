@@ -21,7 +21,7 @@ async def _setup(hass: HomeAssistant, **opts):
 async def test_nothing_found_means_empty(hass: HomeAssistant):
     brain, _ = await _setup(hass)
     st = brain.household.status()
-    assert st == {"bins": [], "bins_tomorrow": None, "safety": [], "appliances": [], "events": [], "loads": []}
+    assert st == {"bins": [], "bins_tomorrow": None, "safety": [], "appliances": [], "events": [], "loads": [], "spike": None}
 
 
 async def test_bins_from_waste_collection_schedule(hass: HomeAssistant):

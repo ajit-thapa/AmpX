@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.4
+- Names a sudden jump in home power ("looks like the kettle just turned on") on the Energy tab
+
 ## 0.49.3
 - Settings hub: red dot on a category whose entity is missing/unavailable, so broken config is obvious
 - Settings hub: Export / Import buttons — back up all AmpX + dashboard settings to a JSON file and restore them
