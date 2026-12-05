@@ -204,9 +204,10 @@ class EnergyBrain:
         soc = self._num(CONF_SOC)
         ev_soc = self._num(CONF_EV_SOC)
         ev_target = self._num(CONF_EV_TARGET)
-        pv = self._num(CONF_PV_TODAY)
-        pv_state = self.hass.states.get(o.get(CONF_PV_TOMORROW) or "")
-        tomorrow = self._tomorrow_estimate(pv_state)
+        pv = self.brain.solar.today()
+        tomorrow = self.brain.solar.tomorrow()
+        if tomorrow is None:
+            tomorrow = self._tomorrow_estimate(self.hass.states.get(o.get(CONF_PV_TOMORROW) or ""))
         plugged = self._is_on(CONF_EV_PLUG)
         shortfall = (
             tariff.pv_shortfall(pv, soc, bat_kwh, plugged, ev_soc, ev_target, ev_kwh)
@@ -241,6 +242,7 @@ class EnergyBrain:
             "low_solar": float(o[CONF_LOW_SOLAR]),
         }
         data["export_earned"] = round(self.earned["cents"] / 100, 2)
+        data["solar_forecast"] = self.brain.solar.snapshot()
         data["demand"] = self.demand_status(now)
         data["supply_left"] = round(self.supply_left(), 2)
         data["battery_runtime"] = tariff.battery_runtime(now, soc, bat_kwh, reserve, self.profile, self.house_kwh_day, plan)
@@ -398,9 +400,11 @@ class EnergyBrain:
             return self.plan_result
         o = self.brain.opts
         made = self._num(CONF_ST_DAY_PV)
-        fc_today = self._num(CONF_PV_TODAY)
+        fc_today = self.brain.solar.today()
         left = max((fc_today or 0.0) - (made or 0.0), 0.0)
-        tomorrow = self._tomorrow_estimate(self.hass.states.get(o.get(CONF_PV_TOMORROW) or ""))
+        tomorrow = self.brain.solar.tomorrow()
+        if tomorrow is None:
+            tomorrow = self._tomorrow_estimate(self.hass.states.get(o.get(CONF_PV_TOMORROW) or ""))
         profile = self.profile or [self.house_kwh_day / 24] * 24
         tar = tariff.FixedTOU(self.plan(), self.is_holiday)
         result = planner.best_plan(now, tar, soc, self.spec(), profile, left, tomorrow if tomorrow is not None else (fc_today or 0.0))

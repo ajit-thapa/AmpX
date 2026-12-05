@@ -1,5 +1,11 @@
 # AmpX / Aura Domu — changelog
 
+## 0.48.0
+- Solar forecast self-tuning: AmpX learns how far each day's forecast sat from actual production and corrects what it plans with
+- Pick the forecast source: Solcast, Helios, or a blend of both (Settings → Solar forecast)
+- New "Solar forecast accuracy" card on the Energy tab: forecast vs actual, the correction applied, and average error
+- Disabled unused/offline entities (Starlink sleep times, dead AmpX assistant/AI-task); Domu voice now uses the free OpenRouter agent
+
 ## 0.47.1
 - Domu's waste note moved into the empty slot of the bins schedule
 

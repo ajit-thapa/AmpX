@@ -894,7 +894,7 @@ const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
 const collator = new Intl.Collator('pl',{numeric:true,sensitivity:'base'});
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-const AURA_NEWS = [['0.47','Bins: a daily note from Domu on landfill, recycling and cutting waste.'],['0.46','One settings hub for AmpX and Aura, larger type, no per-widget gears; free-only OpenRouter models and AI fallback.'],['0.45','Settings hub with search; one house style across every screen.'],['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backups, big-load and gateway alerts, phone-approved EV charging.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.']];
+const AURA_NEWS = [['0.48','Solar forecast self-tuning (Solcast/Helios/blend) and a forecast-vs-actual accuracy card.'],['0.47','Bins: a daily note from Domu on landfill, recycling and cutting waste.'],['0.46','One settings hub for AmpX and Aura, larger type, no per-widget gears; free-only OpenRouter models and AI fallback.'],['0.45','Settings hub with search; one house style across every screen.'],['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backups, big-load and gateway alerts, phone-approved EV charging.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.']];
 const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[key] || glyphs.device}"/></svg>`;
 function drawing(key,room=false) {
   const design = room && roomArt[key];
@@ -1207,7 +1207,7 @@ class AmpxHome extends HTMLElement {
       alerts:{title:'Energy alerts',fields:[n('soc_low','Alert when any SoC is below',30,'%'),n('ev_target','EV charge target for advice',80,'%'),
         n('import_kw','Grid import outside the cheap window above',0.3,'kW'),n('export_kw','Feed-in outside the cheap window above',0.3,'kW'),
         n('export_ok_c','Feed-in is fine at or above',20,'c/kWh'),n('big_kw','Big load (house, excl. EV) above',2,'kW'),n('push','Phone push for warnings (1 on, 0 off)',1,''),n('offer_ev','Ask on the phone to schedule EV charging (1/0)',1,''),n('live_push','Live charging notification (1/0)',1,'')],rows:['Home battery low','EV low','Grid import','Cheap feed-in','Big loads','Device batteries'],rowsLabel:'Alert on'},
-      plan:{title:'Plan, bill & history',fields:[],rows:['Timeline','Bill','History']},
+      plan:{title:'Plan, bill & history',fields:[],rows:['Timeline','Bill','Forecast','History']},
       bins:{title:'Bins',fields:[],rows:['Waste note']},
       vibe:{title:'Orb vibe',fields:[e('ess','Home battery SoC','sensor','battery.soc',bsoc),e('ev','EV SoC','sensor','ev.soc',evsoc),e('forecast','PV forecast today','sensor','solar.today',fc),e('produced','PV produced today','sensor','day.pv',pvDay),
         e('download','Internet download','sensor',null,{re:/(speedtest|internet|wan).*down/i}),e('ping','Internet ping','sensor',null,{re:/(speedtest|internet|wan).*ping/i}),
@@ -1279,7 +1279,10 @@ class AmpxHome extends HTMLElement {
         e('sl7_schedule','Car’s own charge schedule','switch'), e('ev_target_soc','Target level','number'), e('ev_energy','Charger energy counter'),
         n('ev_kwh','Car battery','kWh'), n('ev_charger_kw','Charger','kW'), n('sl7_target','Charge target','%'), n('sl7_min','Never go below','%')]},
       solar:{title:'Solar forecast', store:'opt', fields:[
-        e('pv_forecast_now','Forecast now'), e('pv_forecast_today','Forecast today'), e('pv_forecast_tomorrow','Forecast tomorrow')]},
+        e('pv_forecast_now','Forecast now'), e('pv_forecast_today','Forecast today'), e('pv_forecast_tomorrow','Forecast tomorrow'),
+        e('pv_forecast_today_alt','Second provider today'), e('pv_forecast_tomorrow_alt','Second provider tomorrow'),
+        sel('pv_source','Forecast source',['primary','alt','blend']), b('pv_auto_scale','Auto-correct from actual production'),
+        n('pv_scale_manual','Manual scale (0 = auto)','×')]},
       tariff:{title:'Tariff & bill', store:'opt', fields:[
         t('plan_name','Plan name'),
         n('rate_shoulder','Cheap window rate','c/kWh'), n('rate_off_peak','Off-peak rate','c/kWh'),
@@ -1468,6 +1471,31 @@ class AmpxHome extends HTMLElement {
       <div class="cv-card cv-kpi" style="--c:var(--ink);padding-bottom:12px"><span>On track for</span><b>${$(run)}</b><small>${isFinite(proj) ? `retailer says ${$(proj)} for the bill` : 'at this month’s pace'}</small></div>
       <div class="cv-card cv-kpi" style="--c:${delta > 0 ? '#E26D5A' : '#1FA67A'};padding-bottom:12px"><span>vs last month</span><b>${delta > 0 ? '+' : '−'}${$(Math.abs(delta))}</b><small>last month ${$(last)}</small></div></div>`;
     return this.block('Bill','power',body);
+  }
+  /* Solar forecast vs actual: how close the provider is, and the correction AmpX applies. */
+  ampxForecast(d) {
+    const f = (d.energy || {}).solar_forecast; if (!f || !this.shown('plan','Forecast')) return '';
+    const kwh = v => v == null ? '—' : `${Math.round(v)} kWh`, days = f.days || [];
+    const src = {primary:'Primary', alt:'Second provider', blend:'Blend'}[f.source] || 'Primary';
+    const fc = kwh(f.today), raw = f.raw_today, corr = f.today;
+    const corrNote = f.factor && raw != null && Math.abs((corr ?? raw) - raw) >= 1 ? ` (raw ${kwh(raw)})` : '';
+    const factorPct = f.factor ? Math.round((f.factor - 1) * 100) : 0;
+    const factorTxt = f.factor == null ? 'learning…' : factorPct === 0 ? 'no correction' : `${factorPct > 0 ? '+' : ''}${factorPct}%`;
+    const W = this.chartW(), H = 150, P = {l:30, r:8, t:10, b:22}, iw = W - P.l - P.r, ih = H - P.t - P.b;
+    const mx = Math.max(1, ...days.flatMap(x => [x.forecast || 0, x.actual || 0])) * 1.12;
+    const n = Math.max(days.length, 1), slot = iw / n, y = v => P.t + ih - (v || 0) / mx * ih;
+    const bars = days.map((x, i) => { const bw = Math.min(slot * .34, 16), cx = P.l + slot * (i + .5);
+      return `<rect x="${cx - bw - 1}" y="${y(x.forecast)}" width="${bw}" height="${P.t + ih - y(x.forecast)}" rx="2" fill="#E9A23B" opacity=".6"><title>forecast ${Math.round(x.forecast || 0)} kWh</title></rect>` +
+             `<rect x="${cx + 1}" y="${y(x.actual)}" width="${bw}" height="${P.t + ih - y(x.actual)}" rx="2" fill="#1FA67A"><title>actual ${Math.round(x.actual || 0)} kWh · ${x.d}</title></rect>`; }).join('');
+    const chart = days.length >= 2 ? `<svg viewBox="0 0 ${W} ${H}" class="cv-svg">${[.5,1].map(g => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(mx * g / 1.12)}" y2="${y(mx * g / 1.12)}" class="g"/>`).join('')}${bars}
+      <line x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" class="g"/></svg>
+      <div class="cv-key"><span><i style="background:#E9A23B;opacity:.6"></i>forecast</span><span><i style="background:#1FA67A"></i>actual</span></div>` : '<p class="ax-note">Collecting a few days of forecast and actual to compare…</p>';
+    const body = `<div class="cv-kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:14px">
+      <div class="cv-card cv-kpi" style="--c:#E9A23B;padding-bottom:12px"><span>Forecast today</span><b>${fc}</b><small>${escapeHTML(src)}${escapeHTML(corrNote)}</small></div>
+      <div class="cv-card cv-kpi" style="--c:#1FA67A;padding-bottom:12px"><span>AmpX correction</span><b>${escapeHTML(factorTxt)}</b><small>${f.auto ? 'learned from actual' : f.factor ? 'manual' : 'off'}</small></div>
+      <div class="cv-card cv-kpi" style="--c:#6C8EBF;padding-bottom:12px"><span>Avg error</span><b>${f.accuracy == null ? '—' : f.accuracy + '%'}</b><small>last ${days.length} days</small></div></div>
+      <div class="cv-card">${chart}</div>`;
+    return this.block('Solar forecast accuracy','sun',body);
   }
   /* History: NeoESS SoC (hourly mean) and daily grid import over 7 or 30 days, from recorder statistics. */
   ampxHistory() {
@@ -1925,7 +1953,7 @@ class AmpxHome extends HTMLElement {
        ${this.shown('charge','Advice') ? `<p class="ax-advice-line">${escapeHTML(advice)}</p>` : ''}`,evKw > 0.2 ? 'active' : '','car','charge');
 
     this._nowHTML = `<div class="ax-now">${price}${neo}${charge}</div>`;
-    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + this.ampxHistory();
+    return this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + this.ampxForecast(d) + this.ampxHistory();
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];

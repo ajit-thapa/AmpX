@@ -157,6 +157,11 @@ CONF_ST_DAY_CHARGE = "studio_day_charge"
 CONF_ST_DAY_DISCHARGE = "studio_day_discharge"
 CONF_ST_LOAD = "studio_load"  # house load power, optional (peak power history)
 CONF_PV_NOW = "pv_forecast_now"  # forecast solar power right now, optional (solar vs forecast chart)
+CONF_PV_TODAY_ALT = "pv_forecast_today_alt"        # second provider (e.g. Helios) day-ahead today
+CONF_PV_TOMORROW_ALT = "pv_forecast_tomorrow_alt"
+CONF_PV_SOURCE = "pv_source"                       # primary | alt | blend
+CONF_PV_AUTO_SCALE = "pv_auto_scale"               # learn a correction from forecast vs actual
+CONF_PV_SCALE = "pv_scale_manual"
 CONF_SUMMARY = "summary_sensor"
 CONF_BEST_TIME = "best_time_sensor"
 CONF_HOUSE_SENSORS = "house_sensors"
@@ -284,6 +289,11 @@ DEFAULTS: dict[str, object] = {
     CONF_EFFICIENCY: 90.0,
     CONF_RESERVE: 20.0,
     CONF_LOW_SOLAR: 20.0,
+    CONF_PV_TODAY_ALT: "",
+    CONF_PV_TOMORROW_ALT: "",
+    CONF_PV_SOURCE: "primary",
+    CONF_PV_AUTO_SCALE: True,
+    CONF_PV_SCALE: 0.0,
     CONF_TOPUP_KW: 5.0,
     CONF_EXPORT_KW: 5.0,
     CONF_EXPORT_MIN_SOC: 35.0,

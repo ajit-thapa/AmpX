@@ -392,6 +392,13 @@
         "json_object": "JSON mode, schema in the prompt",
         "prompt": "Schema in the prompt only"
       }
+    },
+    "pv_source": {
+      "options": {
+        "primary": "Primary provider",
+        "alt": "Second provider",
+        "blend": "Blend of both"
+      }
     }
   }
 }
