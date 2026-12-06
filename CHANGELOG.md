@@ -1,5 +1,10 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.6
+- New power flow look (powerloop style): a dot-cloud disc coloured by the dominant source, whole-home draw in the middle, curved readouts for PV, battery, self-sufficiency and self-consumption, plus live Saved / Grid cost per hour
+- Self-sufficiency = (house − grid import) ÷ house; self-consumption = (solar − export) ÷ solar, from today's counters
+- Applies to both the AmpX card and the Aura Domu panel (shared card)
+
 ## 0.49.5
 - First-run setup card: shows until the core power/battery sensors are set, with a checklist and a button into the right settings
 - Plan card: Approve button — applies the plan when AmpX drives the battery, otherwise logs it (respects observe mode / an external inverter engine)

@@ -39,6 +39,7 @@
     set hass(hass) {
       this._hass = hass;
       if (!this._map && !this._loading) this._loadMap();
+      else if (this._map && !this._loading && Date.now() - (this._mapAt || 0) > 90000) this._loadMap(); // refresh rates + day counters
       const now = Date.now();
       if (this._last && now - this._last < 1000) { clearTimeout(this._t); this._t = setTimeout(() => this._paint(), 1000); return; }
       this._last = now;
@@ -49,18 +50,33 @@
       this._loading = true;
       try {
         const d = await this._hass.callWS({ type: "ampx/overview" });
-        const s = d.studio || {}, p = d.profile || {};
+        const s = d.studio || {}, p = d.profile || {}, day = p.day || {}, en = d.energy || {};
         this._map = { pv: s.pv, grid: s.grid, battery: s.battery, load: p.load, soc: s.soc, ev_soc: s.ev_soc,
           ev_power: [s.ev, (p.charger || {}).power].find(id => id && !/placeholder/.test(id)) || null, // power only, never the kWh counter
           grid_invert: !!s.grid_invert, battery_invert: !!s.battery_invert,
-          names: p.names || {}, pv_today: (p.day || {}).pv, solar_fc: (p.solar || {}).today,
+          names: p.names || {}, pv_today: day.pv, solar_fc: (p.solar || {}).today,
+          d_pv: day.pv, d_load: day.load, d_import: day.import, d_export: day.export,
+          import_rate: en.import_rate, feed_in_rate: en.feed_in_rate, period: en.period,
           battery_kwh: (p.battery || {}).capacity, ev_kwh: (p.ev || {}).capacity };
       } catch (e) {
         this._map = {}; // AmpX not installed: config must name the entities
       }
       this._loading = false;
+      this._mapAt = Date.now();
       this._paint();
     }
+
+    /* self-sufficiency (autarky) and self-consumption from today's energy counters */
+    _energy() {
+      const n = id => this._num(this._opt(id));
+      const load = n("d_load"), imp = n("d_import"), pv = n("d_pv"), exp = n("d_export");
+      const cl = v => Math.max(0, Math.min(100, v));
+      return {
+        autarky: load && load > 0 ? cl((load - (imp || 0)) / load * 100) : null,
+        selfc: pv && pv > 0 ? cl((pv - (exp || 0)) / pv * 100) : null,
+      };
+    }
+    _rate() { const r = (this._map || {}).import_rate; return Number.isFinite(r) ? r : null; }
 
     _opt(k) { return this._cfg[k] !== undefined ? this._cfg[k] : (this._map || {})[k]; }
     _kw(id, inv) {
@@ -117,39 +133,47 @@
       if (sig === this._sig) return;
       this._sig = sig;
 
-      // star layout around the home; dots travel in the direction energy moves
-      const W = 600, H = 440, C = [300, 222], P = { solar: [300, 80], grid: [84, 222], batt: [516, 222], car: [300, 364] };
-      const link = (from, to, kw, color, key) => {
-        const on = Math.abs(kw) >= 0.05, [x1, y1] = from, [x2, y2] = to;
-        const d = `M${x1} ${y1} L${x2} ${y2}`, dur = Math.max(0.6, 3.2 - Math.min(Math.abs(kw), 8) * 0.32).toFixed(2);
-        const dots = on ? [0, 1, 2].map(i => `<circle r="4.5" fill="${color}"><animateMotion dur="${dur}s" begin="-${(i * dur / 3).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`).join("") : "";
-        return `<path d="${d}" class="ln ${on ? "on" : ""}" style="--lc:${color}"/>${dots}<title>${esc(key)}</title>`;
-      };
-      const node = ([x, y], ic, color, label, value, sub, big, labelAt = "below") => {
-        const r = big ? 58 : 48, ly = labelAt === "above" ? y - r - 9 : y + r + 18;
-        return `<g class="nd" style="--nc:${color}"><circle cx="${x}" cy="${y}" r="${r}" class="disc"/>
-          <circle cx="${x}" cy="${y}" r="${r}" class="ring"/>
-          <svg x="${x - 11}" y="${y - r + 12}" width="22" height="22" viewBox="0 0 24 24" class="ic"><path d="${ICON[ic]}"/></svg>
-          <text x="${x}" y="${y + 6}" class="val">${esc(value)}</text>
-          <text x="${x}" y="${y + 22}" class="sub">${esc(sub)}</text>
-          ${label ? `<text x="${x}" y="${ly}" class="lab">${esc(label)}</text>` : ""}</g>`;
-      };
-
+      // powerloop look: a dense disc of dots coloured by the dominant source, the
+      // whole-home draw in the middle, four curved corner readouts, saved / grid cost.
+      const W = 560, H = 470, C = [280, 215];
+      const use = f.home + f.ev, en = this._energy(), rate = this._rate();
       const bName = this._cfg.battery_name || names.battery || "Battery", eName = this._cfg.ev_name || names.ev || "Car";
-      const gridCol = f.grid > 0.05 ? COL.imp : f.grid < -0.05 ? COL.exp : COL.grid;
-      const lines =
-        link(P.solar, C, f.pv, COL.solar, "solar") +
-        (f.grid >= 0 ? link(P.grid, C, f.grid, gridCol, "grid") : link(C, P.grid, -f.grid, gridCol, "grid")) +
-        (f.batt <= 0 ? link(P.batt, C, -f.batt, COL.batt, "battery") : link(C, P.batt, f.batt, COL.batt, "battery")) +
-        link(C, P.car, f.ev, COL.car, "car");
-      const nodes =
-        node(P.solar, "sun", COL.solar, "Solar", fmt(f.pv), pvToday !== null ? `${pvToday.toFixed(1)} kWh today` : "", false, "above") +
-        node(P.grid, "grid", gridCol, "Grid", fmt(f.grid), f.grid > 0.05 ? "importing" : f.grid < -0.05 ? "exporting" : "idle", false) +
-        node(P.batt, "batt", COL.batt, bName, soc !== null ? `${Math.round(soc)}%` : fmt(f.batt),
-          f.batt > 0.05 ? `charging ${fmt(f.batt)}` : f.batt < -0.05 ? `giving ${fmt(f.batt)}` : "standby", false) +
-        node(P.car, "car", COL.car, eName, f.ev >= 0.05 ? fmt(f.ev) : evSoc !== null ? `${Math.round(evSoc)}%` : "—",
-          f.ev >= 0.05 ? (evSoc !== null ? `charging · ${Math.round(evSoc)}%` : "charging") : "not charging", false) +
-        node(C, "home", COL.home, "", fmt(f.home), f.pv > 0.05 ? `${Math.min(100, Math.round((f.pv / Math.max(f.home + f.ev, 0.01)) * 100))}% solar` : "", true);
+      const dom = f.grid > 0.15 ? "grid" : (f.pv > 0.05 && f.pv >= use - 0.05) ? "pv" : f.batt < -0.05 ? "batt" : "home";
+      const dcol = { grid: COL.imp, pv: COL.solar, batt: COL.batt, home: COL.home }[dom];
+      let cloudDots = "";
+      for (let ring = 0, r = 30; r <= 150; r += 12.4, ring++) {
+        const cnt = Math.max(1, Math.round(2 * Math.PI * r / 13));
+        for (let i = 0; i < cnt; i++) {
+          const a = i / cnt * 2 * Math.PI + ring * 0.35, x = (C[0] + r * Math.cos(a)).toFixed(1), y = (C[1] + r * Math.sin(a)).toFixed(1);
+          const dl = ((r - 30) / 120 * 1.6 + (i % 3) * 0.12).toFixed(2);
+          cloudDots += `<circle class="pdot" cx="${x}" cy="${y}" r="3" fill="${dcol}" style="animation-delay:${dl}s"/>`;
+        }
+      }
+      const arcD = (r, a0, a1) => { const R = d => d * Math.PI / 180, X = d => (C[0] + r * Math.cos(R(d))).toFixed(1), Y = d => (C[1] + r * Math.sin(R(d))).toFixed(1); const big = Math.abs(a1 - a0) > 180 ? 1 : 0, sw = a1 > a0 ? 1 : 0; return `M${X(a0)},${Y(a0)} A${r},${r} 0 ${big} ${sw} ${X(a1)},${Y(a1)}`; };
+      const atext = (id, a0, a1, text, color) => `<path id="${id}" class="parc" d="${arcD(196, a0, a1)}"/><text class="plab" style="fill:${color}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(text)}</textPath></text>`;
+      const n1 = v => Math.abs(v) >= 10 ? Math.round(Math.abs(v)).toString() : Math.abs(v).toFixed(1);
+      const pctT = v => v == null ? "—" : Math.round(v) + "%";
+      const ssCol = en.autarky == null ? COL.grid : en.autarky > 50 ? COL.exp : COL.imp;
+      const scCol = en.selfc == null ? COL.grid : en.selfc > 50 ? COL.exp : COL.imp;
+      const money = v => v == null ? "—" : "$" + v.toFixed(2) + "/h";
+      const gridCostH = rate != null ? money(Math.max(0, f.grid) * rate / 100) : "—";
+      const savedH = rate != null ? money(Math.max(0, use - Math.max(0, f.grid)) * rate / 100) : "—";
+      const cloud = `
+        <defs><radialGradient id="afc-core"><stop offset="0%" stop-color="var(--bg)" stop-opacity=".92"/><stop offset="62%" stop-color="var(--bg)" stop-opacity=".75"/><stop offset="100%" stop-color="var(--bg)" stop-opacity="0"/></radialGradient></defs>
+        ${cloudDots}
+        <circle cx="${C[0]}" cy="${C[1]}" r="94" fill="url(#afc-core)"/>
+        <text class="pbase" x="${C[0]}" y="${C[1] - 54}">${esc(fmt(f.home))}</text>
+        <text class="pbasel" x="${C[0]}" y="${C[1] - 38}">House</text>
+        <text class="pbig" x="${C[0]}" y="${C[1] + 8}">${n1(use)}</text>
+        <text class="punit" x="${C[0]}" y="${C[1] + 32}">kilowatt</text>
+        ${atext("afc-pv", 210, 255, `PV  ${fmt(f.pv)}`, COL.solar)}
+        ${atext("afc-bat", -75, -30, `Battery  ${soc !== null ? Math.round(soc) + "%" : fmt(f.batt)}`, COL.batt)}
+        ${atext("afc-ss", 165, 120, `Self-sufficiency  ${pctT(en.autarky)}`, ssCol)}
+        ${atext("afc-sc", 15, 60, `Self-consumption  ${pctT(en.selfc)}`, scCol)}
+        <text class="plab" x="8" y="${C[1] - 4}">Saved</text><text class="psidev" x="8" y="${C[1] + 13}" style="fill:var(--tx)">${savedH}</text>
+        <text class="plab" x="552" y="${C[1] - 4}" text-anchor="end">Grid cost</text><text class="psidev" x="552" y="${C[1] + 13}" text-anchor="end" style="fill:${COL.imp}">${gridCostH}</text>
+        <g transform="translate(${C[0] - 9},${C[1] + 148})"><path d="M9 0 0 8h2v8h14V8h2z" fill="none" stroke="${COL.home}" stroke-width="1.6"/></g>
+        <text class="pbasel" x="${C[0]}" y="${C[1] + 184}">${esc(fmt(use))}${f.ev >= 0.05 ? " · car " + fmt(f.ev) : ""}</text>`;
 
       // side panel: charge of the home battery and the car, each in its own colour
       const gauge = (name, pct, kwh, color, status) => {
@@ -165,7 +189,7 @@
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
         <ha-card class="${emb ? "emb" : dark ? "dark" : "light"}">
           ${this._cfg.title && !emb ? `<div class="hd"><span>${esc(this._cfg.title)}</span><span class="live"><i></i>Live</span></div>` : ""}
-          <div class="wrap${this._cfg.side === false ? (this._cfg.slot ? " slotted" : " solo") : ""}"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${lines}${nodes}</svg>${side}${this._cfg.slot ? '<slot name="side"></slot>' : ""}</div>
+          <div class="wrap${this._cfg.side === false ? (this._cfg.slot ? " slotted" : " solo") : ""}"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${cloud}</svg>${side}${this._cfg.slot ? '<slot name="side"></slot>' : ""}</div>
         </ha-card>`;
     }
   }
@@ -185,7 +209,17 @@ ha-card.emb{--bg:transparent;--surf:var(--high,#EEF1F5);--hi:var(--lift,#fff);--
 .live i{width:7px;height:7px;border-radius:50%;background:#3FA77A;animation:bl 1.6s ease-in-out infinite}
 @keyframes bl{50%{opacity:.3}}
 .fl{width:100%;height:auto;display:block}
-ha-card.emb .fl{max-height:440px;margin:0 auto}
+ha-card.emb .fl{max-height:470px;margin:0 auto}
+.pdot{animation:pdot 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pdot{0%,100%{opacity:.28}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pdot{animation:none;opacity:.7}}
+.pbig{font-size:46px;font-weight:300;fill:var(--tx);text-anchor:middle;letter-spacing:-.02em}
+.punit{font-size:11px;letter-spacing:.2em;fill:var(--mu);text-anchor:middle;text-transform:uppercase}
+.pbase{font-size:19px;font-weight:650;fill:var(--home,#5B8DEF);text-anchor:middle}
+.pbasel{font-size:11px;fill:var(--mu);text-anchor:middle}
+.plab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;fill:var(--mu)}
+.psidev{font-size:13px;font-weight:700}
+.parc{fill:none;stroke:color-mix(in srgb,var(--mu) 28%,transparent);stroke-width:2}
 .ln{fill:none;stroke:var(--track);stroke-width:4;stroke-linecap:round}
 .ln.on{stroke:color-mix(in srgb,var(--lc) 45%,var(--track))}
 .disc{fill:var(--surf);filter:drop-shadow(5px 5px 9px var(--lo)) drop-shadow(-5px -5px 9px var(--hi))}
