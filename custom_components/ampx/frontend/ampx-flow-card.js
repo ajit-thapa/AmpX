@@ -133,47 +133,55 @@
       if (sig === this._sig) return;
       this._sig = sig;
 
-      // powerloop look: a dense disc of dots coloured by the dominant source, the
-      // whole-home draw in the middle, four curved corner readouts, saved / grid cost.
-      const W = 560, H = 470, C = [280, 215];
+      // home in the centre; solar/grid/battery/car around it; particles travel each
+      // link in the real direction, speed + number scaled by kW. stats row below.
+      const W = 520, H = 360, C = [260, 170];
       const use = f.home + f.ev, en = this._energy(), rate = this._rate();
       const bName = this._cfg.battery_name || names.battery || "Battery", eName = this._cfg.ev_name || names.ev || "Car";
-      const dom = f.grid > 0.15 ? "grid" : (f.pv > 0.05 && f.pv >= use - 0.05) ? "pv" : f.batt < -0.05 ? "batt" : "home";
-      const dcol = { grid: COL.imp, pv: COL.solar, batt: COL.batt, home: COL.home }[dom];
-      let cloudDots = "";
-      for (let ring = 0, r = 30; r <= 150; r += 12.4, ring++) {
-        const cnt = Math.max(1, Math.round(2 * Math.PI * r / 13));
-        for (let i = 0; i < cnt; i++) {
-          const a = i / cnt * 2 * Math.PI + ring * 0.35, x = (C[0] + r * Math.cos(a)).toFixed(1), y = (C[1] + r * Math.sin(a)).toFixed(1);
-          const dl = ((r - 30) / 120 * 1.6 + (i % 3) * 0.12).toFixed(2);
-          cloudDots += `<circle class="pdot" cx="${x}" cy="${y}" r="3" fill="${dcol}" style="animation-delay:${dl}s"/>`;
-        }
-      }
-      const arcD = (r, a0, a1) => { const R = d => d * Math.PI / 180, X = d => (C[0] + r * Math.cos(R(d))).toFixed(1), Y = d => (C[1] + r * Math.sin(R(d))).toFixed(1); const big = Math.abs(a1 - a0) > 180 ? 1 : 0, sw = a1 > a0 ? 1 : 0; return `M${X(a0)},${Y(a0)} A${r},${r} 0 ${big} ${sw} ${X(a1)},${Y(a1)}`; };
-      const atext = (id, a0, a1, text, color) => `<path id="${id}" class="parc" d="${arcD(196, a0, a1)}"/><text class="plab" style="fill:${color}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(text)}</textPath></text>`;
-      const n1 = v => Math.abs(v) >= 10 ? Math.round(Math.abs(v)).toString() : Math.abs(v).toFixed(1);
+      const POS = { solar: [260, 48], grid: [64, 170], batt: [456, 170], car: [260, 292] };
+      const curve = ([x, y]) => { const mx = (x + C[0]) / 2, my = (y + C[1]) / 2, dx = (C[1] - y) * .1, dy = (x - C[0]) * .1; return `M${x},${y} Q${(mx + dx).toFixed(1)},${(my + dy).toFixed(1)} ${C[0]},${C[1]}`; };
+      const flowDots = (path, color, on, power, dir) => {
+        if (!on) return "";
+        const nP = Math.min(5, Math.max(2, Math.round(Math.abs(power) * 0.6 + 2)));
+        const dur = Math.max(1.0, 2.6 - Math.min(Math.abs(power), 8) * 0.2).toFixed(2);
+        const kp = dir > 0 ? "0;1" : "1;0";
+        return Array.from({ length: nP }, (_, i) => `<circle class="fp" r="3.4" fill="${color}"><animateMotion dur="${dur}s" begin="-${(i * dur / nP).toFixed(2)}s" repeatCount="indefinite" keyPoints="${kp}" keyTimes="0;1" calcMode="linear" path="${path}"/></circle>`).join("");
+      };
+      const mkNode = (key) => {
+        const [x, y] = POS[key]; let power, on, dir, ic, col, val, lbl;
+        if (key === "solar") { power = f.pv; on = power > 0.05; dir = 1; ic = "sun"; col = COL.solar; val = fmt(power); lbl = "Solar"; }
+        else if (key === "grid") { power = f.grid; on = Math.abs(power) > 0.05; dir = power > 0 ? 1 : -1; ic = "plug"; col = power > 0.05 ? COL.imp : power < -0.05 ? COL.exp : COL.grid; val = fmt(power); lbl = power < -0.05 ? "Export" : power > 0.05 ? "Import" : "Grid"; }
+        else if (key === "batt") { power = f.batt; on = Math.abs(power) > 0.05; dir = power > 0 ? -1 : 1; ic = "batt"; col = COL.batt; val = soc !== null ? Math.round(soc) + "%" : fmt(power); lbl = power > 0.05 ? "Charging" : power < -0.05 ? "Discharging" : bName; }
+        else { power = f.ev; on = power > 0.05; dir = -1; ic = "car"; col = COL.car; val = power > 0.05 ? fmt(power) : evSoc !== null ? Math.round(evSoc) + "%" : "—"; lbl = power > 0.05 ? "Charging" : eName; }
+        const p = curve([x, y]);
+        return {
+          link: `<path class="ln ${on ? "on" : ""}" style="${on ? `stroke:${col}` : ""}" d="${p}"/>${flowDots(p, col, on, power, dir)}`,
+          node: `<g class="nd ${on ? "on" : ""}" style="--nc:${col}"><circle class="disc" cx="${x}" cy="${y}" r="29"/>
+            <svg x="${x - 11}" y="${y - 22}" width="22" height="22" viewBox="0 0 24 24" class="ic"><path d="${ICON[ic]}"/></svg>
+            <text class="nv" x="${x}" y="${y + 9}">${esc(val)}</text><text class="nl" x="${x}" y="${y + 43}">${esc(lbl)}</text></g>`,
+        };
+      };
+      const N = Object.keys(POS).map(mkNode);
+      const solarPct = use > 0.05 && f.pv > 0.05 ? Math.min(100, Math.round(Math.min(f.pv, use) / use * 100)) : 0;
+      const flow = `
+        ${N.map(n => n.link).join("")}
+        <circle cx="${C[0]}" cy="${C[1]}" r="58" fill="var(--surf)" stroke="var(--track)" stroke-width="1.5"/>
+        <svg x="${C[0] - 13}" y="${C[1] - 40}" width="26" height="26" viewBox="0 0 24 24" class="homeic"><path d="${ICON.home}"/></svg>
+        <text class="fbig" x="${C[0]}" y="${C[1] + 10}">${esc(fmt(use))}</text>
+        <text class="fcl" x="${C[0]}" y="${C[1] + 28}">home now</text>
+        ${solarPct ? `<text class="fsp" x="${C[0]}" y="${C[1] + 44}">${solarPct}% solar</text>` : ""}
+        ${N.map(n => n.node).join("")}`;
       const pctT = v => v == null ? "—" : Math.round(v) + "%";
-      const ssCol = en.autarky == null ? COL.grid : en.autarky > 50 ? COL.exp : COL.imp;
-      const scCol = en.selfc == null ? COL.grid : en.selfc > 50 ? COL.exp : COL.imp;
+      const ssCol = en.autarky == null ? "var(--mu)" : en.autarky > 50 ? COL.exp : COL.imp;
+      const scCol = en.selfc == null ? "var(--mu)" : en.selfc > 50 ? COL.exp : COL.imp;
       const money = v => v == null ? "—" : "$" + v.toFixed(2) + "/h";
       const gridCostH = rate != null ? money(Math.max(0, f.grid) * rate / 100) : "—";
       const savedH = rate != null ? money(Math.max(0, use - Math.max(0, f.grid)) * rate / 100) : "—";
-      const cloud = `
-        <defs><radialGradient id="afc-core"><stop offset="0%" stop-color="var(--bg)" stop-opacity=".92"/><stop offset="62%" stop-color="var(--bg)" stop-opacity=".75"/><stop offset="100%" stop-color="var(--bg)" stop-opacity="0"/></radialGradient></defs>
-        ${cloudDots}
-        <circle cx="${C[0]}" cy="${C[1]}" r="94" fill="url(#afc-core)"/>
-        <text class="pbase" x="${C[0]}" y="${C[1] - 54}">${esc(fmt(f.home))}</text>
-        <text class="pbasel" x="${C[0]}" y="${C[1] - 38}">House</text>
-        <text class="pbig" x="${C[0]}" y="${C[1] + 8}">${n1(use)}</text>
-        <text class="punit" x="${C[0]}" y="${C[1] + 32}">kilowatt</text>
-        ${atext("afc-pv", 210, 255, `PV  ${fmt(f.pv)}`, COL.solar)}
-        ${atext("afc-bat", -75, -30, `Battery  ${soc !== null ? Math.round(soc) + "%" : fmt(f.batt)}`, COL.batt)}
-        ${atext("afc-ss", 165, 120, `Self-sufficiency  ${pctT(en.autarky)}`, ssCol)}
-        ${atext("afc-sc", 15, 60, `Self-consumption  ${pctT(en.selfc)}`, scCol)}
-        <text class="plab" x="8" y="${C[1] - 4}">Saved</text><text class="psidev" x="8" y="${C[1] + 13}" style="fill:var(--tx)">${savedH}</text>
-        <text class="plab" x="552" y="${C[1] - 4}" text-anchor="end">Grid cost</text><text class="psidev" x="552" y="${C[1] + 13}" text-anchor="end" style="fill:${COL.imp}">${gridCostH}</text>
-        <g transform="translate(${C[0] - 9},${C[1] + 148})"><path d="M9 0 0 8h2v8h14V8h2z" fill="none" stroke="${COL.home}" stroke-width="1.6"/></g>
-        <text class="pbasel" x="${C[0]}" y="${C[1] + 184}">${esc(fmt(use))}${f.ev >= 0.05 ? " · car " + fmt(f.ev) : ""}</text>`;
+      const stats = `<div class="fstats">
+        <div class="fstat"><span class="k">Self-suffic.</span><span class="n" style="color:${ssCol}">${pctT(en.autarky)}</span></div>
+        <div class="fstat"><span class="k">Self-consum.</span><span class="n" style="color:${scCol}">${pctT(en.selfc)}</span></div>
+        <div class="fstat"><span class="k">Saved</span><span class="n">${savedH}</span></div>
+        <div class="fstat"><span class="k">Grid cost</span><span class="n" style="color:${COL.imp}">${gridCostH}</span></div></div>`;
 
       // side panel: charge of the home battery and the car, each in its own colour
       const gauge = (name, pct, kwh, color, status) => {
@@ -189,7 +197,7 @@
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
         <ha-card class="${emb ? "emb" : dark ? "dark" : "light"}">
           ${this._cfg.title && !emb ? `<div class="hd"><span>${esc(this._cfg.title)}</span><span class="live"><i></i>Live</span></div>` : ""}
-          <div class="wrap${this._cfg.side === false ? (this._cfg.slot ? " slotted" : " solo") : ""}"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${cloud}</svg>${side}${this._cfg.slot ? '<slot name="side"></slot>' : ""}</div>
+          <div class="wrap${this._cfg.side === false ? (this._cfg.slot ? " slotted" : " solo") : ""}"><div class="flowcol"><svg class="fl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live energy flow">${flow}</svg>${stats}</div>${side}${this._cfg.slot ? '<slot name="side"></slot>' : ""}</div>
         </ha-card>`;
     }
   }
@@ -209,17 +217,25 @@ ha-card.emb{--bg:transparent;--surf:var(--high,#EEF1F5);--hi:var(--lift,#fff);--
 .live i{width:7px;height:7px;border-radius:50%;background:#3FA77A;animation:bl 1.6s ease-in-out infinite}
 @keyframes bl{50%{opacity:.3}}
 .fl{width:100%;height:auto;display:block}
-ha-card.emb .fl{max-height:470px;margin:0 auto}
-.pdot{animation:pdot 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pdot{0%,100%{opacity:.28}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.pdot{animation:none;opacity:.7}}
-.pbig{font-size:46px;font-weight:300;fill:var(--tx);text-anchor:middle;letter-spacing:-.02em}
-.punit{font-size:11px;letter-spacing:.2em;fill:var(--mu);text-anchor:middle;text-transform:uppercase}
-.pbase{font-size:19px;font-weight:650;fill:var(--home,#5B8DEF);text-anchor:middle}
-.pbasel{font-size:11px;fill:var(--mu);text-anchor:middle}
-.plab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;fill:var(--mu)}
-.psidev{font-size:13px;font-weight:700}
-.parc{fill:none;stroke:color-mix(in srgb,var(--mu) 28%,transparent);stroke-width:2}
+ha-card.emb .fl{max-height:360px;margin:0 auto}
+.flowcol{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.ln{fill:none;stroke:var(--track);stroke-width:3}
+.ln.on{stroke-width:4;opacity:.5}
+.fp{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.fp{display:none}}
+.nd .disc{fill:var(--surf);stroke:var(--track);stroke-width:1.5}
+.nd.on .disc{stroke:var(--nc);stroke-width:2.2}
+.nd .ic{fill:none;stroke:var(--nc);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nd .nv{fill:var(--tx);font-size:14px;font-weight:650;text-anchor:middle;letter-spacing:-.01em}
+.nd .nl{fill:var(--mu);font-size:10.5px;text-anchor:middle}
+.homeic{fill:none;stroke:var(--home,#5B8DEF);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fbig{fill:var(--tx);font-size:36px;font-weight:300;text-anchor:middle;letter-spacing:-.02em}
+.fcl{fill:var(--mu);font-size:10px;text-anchor:middle;letter-spacing:.14em;text-transform:uppercase}
+.fsp{fill:var(--solar,#E9A23B);font-size:11px;text-anchor:middle;font-weight:600}
+.fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.fstat{background:var(--surf);border-radius:13px;padding:9px 8px;text-align:center;box-shadow:inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)}
+.fstat .k{display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.fstat .n{display:block;font-size:15px;font-weight:700;margin-top:2px;color:var(--tx)}
 .ln{fill:none;stroke:var(--track);stroke-width:4;stroke-linecap:round}
 .ln.on{stroke:color-mix(in srgb,var(--lc) 45%,var(--track))}
 .disc{fill:var(--surf);filter:drop-shadow(5px 5px 9px var(--lo)) drop-shadow(-5px -5px 9px var(--hi))}
