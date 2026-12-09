@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.8
+- Reverted the power flow to the original star layout (home centre, animated links) — the dot-cloud and the redesign are out
+
 ## 0.49.7
 - Power flow redesigned: home in the centre, solar/grid/battery/car around it, particles that travel each link in the real direction (import, export, charge, discharge) with speed + count scaled by power
 - Clearer node icons (grid shows a plug) and consistent fonts
