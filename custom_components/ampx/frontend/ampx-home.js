@@ -2192,10 +2192,31 @@ class AmpxHome extends HTMLElement {
     if (compact) return `<section class="section ax-alerts"><details class="ax-al-sum"${this._alOpen ? ' open' : ''}><summary><span class="ax-al-dot ${warn ? 'warn' : 'info'}"></span><b>${list.length} alert${list.length > 1 ? 's' : ''}</b><span class="ax-al-peek">${escapeHTML(list.map(a => a.title).join(' · '))}</span>${this.gear('alerts')}</summary><div class="ax-al-list">${list.map(card).join('')}</div></details></section>`;
     return `<section class="section ax-alerts"><div class="section-head"><h2>Alerts</h2>${this.gear('alerts')}</div><div class="ax-al-list">${list.map(card).join('')}</div></section>`;
   }
+  /* Home: the decision logic in plain view: who is in charge, the rule ladder with the rule that is deciding now,
+     the last decision and its reason, and the next move in the 48 h plan. */
+  ampxLogic(d) {
+    const c = d.control || {}, last = (d.journal || [])[0], plan = d.plan || {};
+    const LADDER = [['stale','Stale data','Hand the battery back to the inverter'],['peak_guard','Peak guard','Never charge from the grid at peak'],
+      ['ev_grid','EV on the grid','Keep the battery out of the way while the car charges'],['reserve','Keep the reserve','Stop discharging at the reserve'],
+      ['house_rule','House off the grid','Cover the house from the battery outside the cheap window'],['export_cap','Export cap','Limit how much is sent to the grid'],
+      ['manual','Manual','Your own start/stop'],['plan','48 h plan','Follow the planned top-up or export'],
+      ['autopilot','Autopilot','Top up cheap, export dear'],['self_consumption','Self-consumption','Solar first, battery for the house']];
+    const who = c.face ? `${escapeHTML(c.engine_label || 'An external engine')} decides. AmpX shows and explains.`
+      : c.observe ? 'AmpX decides but only advises (observe mode): nothing is sent to the battery.' : 'AmpX decides and controls the battery.';
+    const now = Date.now(), nextRow = (plan.rows || []).find(r => Date.parse(r.t) > now && r.action && r.action !== 'self-use');
+    const next = nextRow ? `${escapeHTML(nextRow.action)} from ${this.time(Date.parse(nextRow.t))} ${[Number.isFinite(+nextRow.rate) ? `${(+nextRow.rate).toFixed(1)}c in` : '', Number.isFinite(+nextRow.fit) ? `${(+nextRow.fit).toFixed(1)}c out` : ''].filter(Boolean).join(', ').replace(/^(.+)$/, '($1)')}` : 'nothing planned: self-use';
+    const rule = last ? last.rule : null, pretty = x => String(x || '').replace(/_/g, ' ');
+    const ladder = LADDER.map(([k, name, what], i) => { const on = k === rule;
+      return `<div style="display:grid;grid-template-columns:22px 1fr;gap:8px;padding:5px 0;font-size:13px;${on ? 'font-weight:600' : 'color:var(--muted)'}"><span style="${on ? 'color:#E9A23B' : ''}">${on ? '●' : i + 1}</span><span>${escapeHTML(name)}<small style="display:block;font-weight:400;color:var(--muted)">${escapeHTML(what)}</small></span></div>`; }).join('');
+    const lastTxt = last ? `<b>${escapeHTML(pretty(last.action))}</b> · ${escapeHTML(pretty(last.rule))} · ${this.time(Date.parse(last.time))}${last.observe ? ' · advice only' : ''}<br><span style="color:var(--muted)">${escapeHTML(last.reason || '')}</span>` : 'No decision yet.';
+    const rows = [['In charge', who], ['Last decision', lastTxt], ['Next move', next], ...(plan.summary ? [['Plan', `${escapeHTML(plan.summary)}${plan.saving != null ? ` · saves $${Number(plan.saving).toFixed(2)}` : ''}`]] : [])]
+      .map(([k, v]) => `<div style="display:grid;grid-template-columns:96px 1fr;gap:10px;padding:6px 0;font-size:13px"><span style="color:var(--muted)">${k}</span><span>${v}</span></div>`).join('');
+    return `<section class="section ax-logic"><details class="ax-more" open><summary>How AmpX decides</summary><div class="cv-card">${rows}<p class="ax-note" style="margin:10px 0 4px">Rules run top to bottom; the first that applies decides. ● marks the one deciding now.</p>${ladder}</div></details></section>`;
+  }
   ampxHome() {
     const d = this.ampx(); if (!d) return '';
     const advice = this.ampxAdvice(d), al = this.ampxAlerts(d,true);
-    return al + (advice ? `<section class="section ax-advice-sec">${advice}</section>` : '');
+    return al + (advice ? `<section class="section ax-advice-sec">${advice}</section>` : '') + this.ampxLogic(d);
   }
 
   queue() {

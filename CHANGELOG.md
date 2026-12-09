@@ -1,5 +1,13 @@
 # AmpX / Aura Domu — changelog
 
+## 0.51.1
+
+- Home tab: new **How AmpX decides** card
+- Shows who is in charge (inverter, external engine, or AmpX; advice-only in observe mode)
+- Shows the last decision with its rule, reason and time
+- Shows the next planned move and the plan saving
+- Shows the 10-rule priority ladder with the rule deciding now marked
+
 ## 0.51.0
 - New "Engine readiness" card (Energy tab, read-only): telemetry days, load error, backtest weeks, MPC vs rules, SoC floor — what must be green before AmpX can run the battery
 - New nightly backtest: replays stored days to compare plain self-use, today's rules and a hindsight best
