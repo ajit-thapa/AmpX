@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.50.3
+- "Your house's needs": cold / cool / warm / hot scenarios (5, 15, 25, 35 °C), a ● marking the band you are in now, days behind each band, vs-last-month in the header, and a "Show data table" fold
+
 ## 0.50.2
 - "Your house's needs" card shows learning progress ("N of 14 days collected") until there is enough history, instead of staying hidden
 

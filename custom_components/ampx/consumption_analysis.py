@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .load_model import Model, predict
 
+SCENARIOS = (5, 15, 25, 35)  # cold, cool, warm, hot
 BANDS = [(0, 5), (5, 10), (10, 15), (15, 20), (20, 25), (25, 30)]
 
 
@@ -23,6 +24,7 @@ def report(days: list[dict], model: Model, now_temp: float, last_month_kwh_day: 
         "vs_last_month_pct": round(vs, 1),
         "model_rmse": round(model.rmse, 1),
         "model_mape": round(model.mape, 3),
+        "scenarios": [{"temp_c": t, "kwh_day": round(predict(model, t), 1)} for t in SCENARIOS],
         "sensitivity": {"heating_kwh_per_C": round(model.heating_slope, 2),
                         "cooling_kwh_per_C": round(model.cooling_slope, 2)},
     }

@@ -1565,13 +1565,19 @@ class AmpxHome extends HTMLElement {
       const pct = Math.min(100, Math.round(st.days / st.need * 100));
       return this.block('Your house’s needs','home',`<div class="cv-card"><p style="margin:0 0 10px">Learning how much your house uses at each temperature.</p><div class="ax-soc"><i style="--p:${pct}%"></i></div><p class="ax-note">${st.days} of ${st.need} days collected · AmpX records one each night</p></div>`);
     }
-    const mx = Math.max(...r.by_band.map(b => b.kwh_day), 1), up = r.vs_last_month_pct > 0;
-    const bars = r.by_band.map(b => `<div style="display:grid;grid-template-columns:78px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:5px 0"><span>${escapeHTML(b.band)}</span><i style="display:block;height:8px;border-radius:4px;background:#6C8EBF;width:${Math.round(b.kwh_day / mx * 100)}%"></i><b style="text-align:right">${b.kwh_day.toFixed(1)} kWh</b></div>`).join('');
-    const body = `<div class="cv-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">
-      <div class="cv-card cv-kpi" style="--c:#6C8EBF;padding-bottom:12px"><span>At ${r.now_temp.toFixed(1)} °C</span><b>${r.now_pred_kwh_day.toFixed(1)} kWh/day</b><small>${up ? '+' : '−'}${Math.abs(r.vs_last_month_pct).toFixed(0)}% vs last month</small></div>
-      <div class="cv-card cv-kpi" style="--c:#E26D5A;padding-bottom:12px"><span>Cold days</span><b>+${r.sensitivity.heating_kwh_per_C.toFixed(1)} kWh/°C</b><small>below 15 °C</small></div>
-      <div class="cv-card cv-kpi" style="--c:#E9A23B;padding-bottom:12px"><span>Hot days</span><b>+${r.sensitivity.cooling_kwh_per_C.toFixed(1)} kWh/°C</b><small>above 22 °C</small></div></div>
-      <div class="cv-card">${bars}<p class="ax-note">Typical use by outdoor temperature · fit ±${r.model_rmse.toFixed(1)} kWh/day over ${r.days} days</p></div>`;
+    const mx = Math.max(...r.by_band.map(b => b.kwh_day), ...(r.scenarios || []).map(x => x.kwh_day), 1), up = r.vs_last_month_pct > 0;
+    const inBand = b => { const [lo, hi] = b.band.match(/\d+/g).map(Number); return r.now_temp >= lo && r.now_temp < hi; };
+    const bars = r.by_band.map(b => { const now = inBand(b);
+      return `<div style="display:grid;grid-template-columns:84px 1fr 108px;gap:8px;align-items:center;font-size:13px;margin:5px 0"><span>${escapeHTML(b.band)}${now ? ' <b style="color:#E9A23B" title="now">●</b>' : ''}</span><i style="display:block;height:8px;border-radius:4px;background:${now ? '#E9A23B' : '#6C8EBF'};width:${Math.round(b.kwh_day / mx * 100)}%"></i><span style="text-align:right;white-space:nowrap"><b>${b.kwh_day.toFixed(1)}</b> kWh <small style="color:var(--muted)">· ${b.days}d</small></span></div>`; }).join('');
+    const scen = (r.scenarios || []).map(x => `<div class="cv-card cv-kpi" style="--c:${x.temp_c < 15 ? '#6C8EBF' : x.temp_c > 22 ? '#E26D5A' : '#3FA77A'};padding-bottom:12px"><span>At ${x.temp_c} °C</span><b>${x.kwh_day.toFixed(1)} kWh/day</b></div>`).join('');
+    const table = `<details class="ax-more"><summary>Show data table</summary><table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="text-align:left;color:var(--muted)"><th>Temperature</th><th>Days</th><th>Avg kWh/day</th></tr>${r.by_band.map(b => `<tr><td>${escapeHTML(b.band)}</td><td>${b.days}</td><td>${b.kwh_day.toFixed(1)}</td></tr>`).join('')}</table></details>`;
+    const body = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:13px"><span style="color:var(--muted)">What the house needs per day</span><b style="color:${up ? '#E26D5A' : '#1FA67A'}">${up ? '+' : '−'}${Math.abs(r.vs_last_month_pct).toFixed(0)}% vs last month</b></div>
+      <div class="cv-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">
+      <div class="cv-card cv-kpi" style="--c:#E9A23B;padding-bottom:12px"><span>Now · ${r.now_temp.toFixed(1)} °C</span><b>${r.now_pred_kwh_day.toFixed(1)} kWh/day</b></div>
+      <div class="cv-card cv-kpi" style="--c:#6C8EBF;padding-bottom:12px"><span>Cold days</span><b>+${r.sensitivity.heating_kwh_per_C.toFixed(1)} kWh/°C</b><small>below 15 °C</small></div>
+      <div class="cv-card cv-kpi" style="--c:#E26D5A;padding-bottom:12px"><span>Hot days</span><b>+${r.sensitivity.cooling_kwh_per_C.toFixed(1)} kWh/°C</b><small>above 22 °C</small></div></div>
+      ${scen ? `<div class="cv-kpis" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-bottom:14px">${scen}</div>` : ''}
+      <div class="cv-card">${bars}<p class="ax-note">Typical use by outdoor temperature · ● is now · fit ±${r.model_rmse.toFixed(1)} kWh/day (error ${Math.round(r.model_mape * 100)}%) over ${r.days} days</p>${table}</div>`;
     return this.block('Your house’s needs','home',body);
   }
   ampxBill(d) {
