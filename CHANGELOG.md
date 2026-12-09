@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.12
+- F1 tab wired to the current F1 Sensor integration entity names (race control, session time remaining, driver positions/list) — fixes the tab now that F1 Sensor is installed
+
 ## 0.49.11
 - Accessibility: visible keyboard focus ring now covers links, disclosure summaries and role=button controls, not just buttons/inputs (Apple HIG)
 
