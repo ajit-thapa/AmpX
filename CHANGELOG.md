@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.9
+- Aura forced to metric / Australian units: wind always km/h (converts m/s and mph), temperature always °C — race-weather wind no longer shown in m/s
+
 ## 0.49.8
 - Reverted the power flow to the original star layout (home centre, animated links) — the dot-cloud and the redesign are out
 
