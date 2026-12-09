@@ -1,5 +1,12 @@
 # AmpX / Aura Domu — changelog
 
+## 0.49.11
+- Accessibility: visible keyboard focus ring now covers links, disclosure summaries and role=button controls, not just buttons/inputs (Apple HIG)
+
+## 0.49.10
+- Numbers use en-AU (dot decimal) — formatter was stuck on pl-PL after the English switch
+- SL7: bigger car image; SoC shown as a broken-circle gauge, colour by level (red <20, amber <50, else green), % in the middle, real/est range below
+
 ## 0.49.9
 - Aura forced to metric / Australian units: wind always km/h (converts m/s and mph), temperature always °C — race-weather wind no longer shown in m/s
 

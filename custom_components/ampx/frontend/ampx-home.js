@@ -163,7 +163,7 @@ svg.ic{width:var(--ic,16px);height:var(--ic,16px);flex:none}
 *{box-sizing:border-box}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 button:disabled{opacity:.45;cursor:default}
 h1,h2,h3,p{margin:0}
 svg{display:block}
