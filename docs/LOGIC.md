@@ -99,3 +99,9 @@ WebSocket (`websocket.py`): `ampx/overview` (full snapshot), `ampx/action`, `amp
 ## 6. Tests
 
 Pure modules are TDD'd in `tests/` (e.g. `test_appliances.py`, `test_ev_plan.py`, `test_household.py`, solar scale tests). Run `python -m pytest -q`. Keep new logic in a pure module with HA-free tests, then wire it into a feature.
+
+## Readiness and backtest (P1)
+
+- `backtest.py` replays each stored day (house kWh from the nightly record, actual and forecast solar from `solar.days`) over 48 h from a fixed 50% charge. Strategies: self-use, rules (today's planner deciding from forecast, scored on the actuals), oracle (hindsight best of the plans searched), and an optional MPC callable (P2). Figures compare strategies; they are not a bill.
+- `readiness.py` is the gate: 90 days of telemetry, load error ≤ 15%, 8 backtest weeks, MPC beating rules by ≥ 10%, zero SoC-floor breaches. A missing number is a blocker. States: `not_ready`, `ready`, `soaking`, `promoted` (the last two arrive with P2.5).
+- `Readiness` feature re-runs the backtest nightly at 03:30; `sensor.ampx_mpc_readiness` and `ampx/readiness` expose the result. Nothing here controls the battery.

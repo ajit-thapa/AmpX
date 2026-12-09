@@ -1,5 +1,10 @@
 # AmpX / Aura Domu — changelog
 
+## 0.51.0
+- New "Engine readiness" card (Energy tab, read-only): telemetry days, load error, backtest weeks, MPC vs rules, SoC floor — what must be green before AmpX can run the battery
+- New nightly backtest: replays stored days to compare plain self-use, today's rules and a hindsight best
+- New sensor `sensor.ampx_mpc_readiness` and `ampx/readiness` command; no change to battery control
+
 ## 0.50.3
 - "Your house's needs": cold / cool / warm / hot scenarios (5, 15, 25, 35 °C), a ● marking the band you are in now, days behind each band, vs-last-month in the header, and a "Show data table" fold
 

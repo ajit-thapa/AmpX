@@ -1580,6 +1580,28 @@ class AmpxHome extends HTMLElement {
       <div class="cv-card">${bars}<p class="ax-note">Typical use by outdoor temperature · ● is now · fit ±${r.model_rmse.toFixed(1)} kWh/day (error ${Math.round(r.model_mape * 100)}%) over ${r.days} days</p>${table}</div>`;
     return this.block('Your house’s needs','home',body);
   }
+  /* Engine readiness: what still stands between the rules and an MPC-run battery. Read-only. */
+  ampxReadiness() {
+    if (!this.shown('plan','Readiness')) return '';
+    if (this._hass && !this._readyBusy && (!this._readyAt || Date.now() - this._readyAt > 3600000)) {
+      this._readyBusy = true;
+      this._hass.callWS({type:'ampx/readiness'}).then(r => { this._ready = r; }).catch(() => {})
+        .finally(() => { this._readyBusy = false; this._readyAt = Date.now(); this.invalidate?.(); this.queue?.(); });
+    }
+    const r = this._ready; if (!r) return '';
+    const blocked = k => (r.blockers || []).includes(k), ok = k => !blocked(k);
+    const row = (label, k, pct, text) => `<div style="display:grid;grid-template-columns:104px 1fr 150px;gap:8px;align-items:center;font-size:13px;margin:6px 0"><span>${label}</span><div class="ax-soc"><i style="--p:${Math.max(0, Math.min(100, pct))}%"></i></div><span style="text-align:right;white-space:nowrap">${text} <b style="color:${ok(k) ? '#1FA67A' : 'var(--muted)'}">${ok(k) ? '✓' : ''}</b></span></div>`;
+    const pc = v => v == null ? '—' : `${Math.round(v * 100)}%`;
+    const label = {not_ready:'Not ready', ready:'Ready', soaking:'Soaking', promoted:'Promoted'}[r.state] || r.state;
+    const body = `<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span style="color:var(--muted)">Before AmpX runs the battery</span><b>${label}</b></div>
+      <div class="cv-card">${row('Telemetry','days_telemetry',r.days_telemetry / r.need_days * 100,`${r.days_telemetry} / ${r.need_days} d`)}
+      ${row('Load error','load_mape_7d',r.load_mape_7d == null ? 0 : 100 - r.load_mape_7d / r.need_mape * 50,`${pc(r.load_mape_7d)} (≤ ${pc(r.need_mape)})`)}
+      ${row('Backtest','backtest_weeks',(r.backtest_weeks || 0) / r.need_weeks * 100,`${r.backtest_weeks || 0} / ${r.need_weeks} wk`)}
+      ${row('MPC vs rules','mpc_beats_rules_pct',r.mpc_beats_rules_pct == null ? 0 : r.mpc_beats_rules_pct / r.need_delta * 100,r.mpc_beats_rules_pct == null ? 'not running yet' : `${pc(r.mpc_beats_rules_pct)} (≥ ${pc(r.need_delta)})`)}
+      ${row('SoC floor','soc_min_violations',r.soc_min_violations == null ? 0 : r.soc_min_violations === 0 ? 100 : 0,r.soc_min_violations == null ? '—' : `${r.soc_min_violations} breaches`)}
+      <p class="ax-note">${r.ready ? 'All green. A 7-day observe-only soak comes before MPC takes over.' : 'MPC stays advice-only until every line is green, then soaks 7 days before it can take over.'}${r.backtest && r.backtest.rules_vs_self_use_pct != null ? ` Today's rules beat plain self-use by ${pc(r.backtest.rules_vs_self_use_pct)} over ${r.backtest.days} replayed days.` : ''}</p></div>`;
+    return this.block('Engine readiness','power',body);
+  }
   ampxBill(d) {
     if (!this.shown('plan','Bill')) return '';
     const now = new Date(), key = now.toISOString().slice(0,7);
@@ -2088,7 +2110,7 @@ class AmpxHome extends HTMLElement {
     const phone = typeof matchMedia === 'function' && matchMedia('(max-width:700px)').matches;
     const more = this.ampxForecast(d) + this.ampxHistory();
     const moreBlock = more ? `<details class="ax-more"${phone ? '' : ' open'}><summary>${T('Forecast & history')}</summary>${more}</details>` : '';
-    return this.setupCard() + this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxNeeds() + this.ampxBill(d) + moreBlock;
+    return this.setupCard() + this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxNeeds() + this.ampxReadiness() + this.ampxBill(d) + moreBlock;
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];

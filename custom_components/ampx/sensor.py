@@ -145,6 +145,12 @@ SENSORS: tuple[AmpXSensorDescription, ...] = (
         attrs=lambda b: {k: v for k, v in (b.energy.plan_result or {}).items() if k != "rows"},
     ),
     AmpXSensorDescription(
+        key="mpc_readiness", translation_key="mpc_readiness", icon="mdi:gauge-full",
+        device_class=SensorDeviceClass.ENUM, options=["not_ready", "ready", "soaking", "promoted"],
+        value=lambda b: b.readiness.status()["state"],
+        attrs=lambda b: {k: v for k, v in b.readiness.status().items() if k not in ("state", "backtest")},
+    ),
+    AmpXSensorDescription(
         key="decision", translation_key="decision", icon="mdi:source-branch",
         device_class=SensorDeviceClass.ENUM, options=list(ladder.RULES),
         value=lambda b: (b.journal.last or {}).get("rule"),

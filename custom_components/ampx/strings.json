@@ -330,6 +330,15 @@
       },
       "autopilot": {
         "name": "Autopilot"
+      },
+      "mpc_readiness": {
+        "name": "MPC readiness",
+        "state": {
+          "not_ready": "Not ready",
+          "ready": "Ready",
+          "soaking": "Soaking",
+          "promoted": "Promoted"
+        }
       }
     },
     "conversation": {
