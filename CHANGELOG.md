@@ -1,5 +1,11 @@
 # AmpX / Aura Domu — changelog
 
+## 0.50.0
+- New "Your house's needs" card (Energy tab): typical daily use by outdoor temperature, today's expected kWh, cold/hot sensitivity, fit quality
+- New `ampx/load_seed` (admin) and `ampx/consumption_report` WebSocket commands
+- Plan now carries `source` and `degraded` (rules engine; no change to the plan card or battery control)
+- Internal: pure modules `battery`, `load_model`, `consumption_analysis`; analysis unit validators; plan-contract tests
+
 ## 0.49.12
 - F1 tab wired to the current F1 Sensor integration entity names (race control, session time remaining, driver positions/list) — fixes the tab now that F1 Sensor is installed
 

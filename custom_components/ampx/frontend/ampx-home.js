@@ -1549,6 +1549,26 @@ class AmpxHome extends HTMLElement {
     return this.block('Plan · next 24 h','clock',body,this.gear('plan'));
   }
   /* Bill: this month so far vs last month, plus the retailer's projection. */
+  /* Your house's needs: what the house uses at each outdoor temperature (degree-day model, seeded from history). */
+  ampxNeeds() {
+    if (!this.shown('plan','Needs')) return '';
+    if (this._hass && !this._needsBusy && (!this._needsAt || Date.now() - this._needsAt > 3600000)) {
+      this._needsBusy = true;
+      const w = Object.entries(this._hass.states || {}).find(([id]) => id.startsWith('weather.'));
+      const t = w ? toC(Number(w[1].attributes.temperature), w[1].attributes.temperature_unit) : null;
+      this._hass.callWS({type:'ampx/consumption_report', ...(t != null && isFinite(t) ? {now_temp:t} : {})})
+        .then(r => { this._needs = r.report || null; }).catch(() => {}).finally(() => { this._needsBusy = false; this._needsAt = Date.now(); this.invalidate?.(); this.queue?.(); });
+    }
+    const r = this._needs; if (!r || !r.by_band?.length) return '';
+    const mx = Math.max(...r.by_band.map(b => b.kwh_day), 1), up = r.vs_last_month_pct > 0;
+    const bars = r.by_band.map(b => `<div style="display:grid;grid-template-columns:78px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:5px 0"><span>${escapeHTML(b.band)}</span><i style="display:block;height:8px;border-radius:4px;background:#6C8EBF;width:${Math.round(b.kwh_day / mx * 100)}%"></i><b style="text-align:right">${b.kwh_day.toFixed(1)} kWh</b></div>`).join('');
+    const body = `<div class="cv-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">
+      <div class="cv-card cv-kpi" style="--c:#6C8EBF;padding-bottom:12px"><span>At ${r.now_temp.toFixed(1)} °C</span><b>${r.now_pred_kwh_day.toFixed(1)} kWh/day</b><small>${up ? '+' : '−'}${Math.abs(r.vs_last_month_pct).toFixed(0)}% vs last month</small></div>
+      <div class="cv-card cv-kpi" style="--c:#E26D5A;padding-bottom:12px"><span>Cold days</span><b>+${r.sensitivity.heating_kwh_per_C.toFixed(1)} kWh/°C</b><small>below 15 °C</small></div>
+      <div class="cv-card cv-kpi" style="--c:#E9A23B;padding-bottom:12px"><span>Hot days</span><b>+${r.sensitivity.cooling_kwh_per_C.toFixed(1)} kWh/°C</b><small>above 22 °C</small></div></div>
+      <div class="cv-card">${bars}<p class="ax-note">Typical use by outdoor temperature · fit ±${r.model_rmse.toFixed(1)} kWh/day over ${r.days} days</p></div>`;
+    return this.block('Your house’s needs','home',body);
+  }
   ampxBill(d) {
     if (!this.shown('plan','Bill')) return '';
     const now = new Date(), key = now.toISOString().slice(0,7);
@@ -2057,7 +2077,7 @@ class AmpxHome extends HTMLElement {
     const phone = typeof matchMedia === 'function' && matchMedia('(max-width:700px)').matches;
     const more = this.ampxForecast(d) + this.ampxHistory();
     const moreBlock = more ? `<details class="ax-more"${phone ? '' : ' open'}><summary>${T('Forecast & history')}</summary>${more}</details>` : '';
-    return this.setupCard() + this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + moreBlock;
+    return this.setupCard() + this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxNeeds() + this.ampxBill(d) + moreBlock;
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
