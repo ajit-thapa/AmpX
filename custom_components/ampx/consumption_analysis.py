@@ -12,7 +12,7 @@ def report(days: list[dict], model: Model, now_temp: float, last_month_kwh_day: 
     for lo, hi in BANDS:
         sel = [d for d in days if lo <= d["temp_c"] < hi]
         if sel:
-            by_band.append({"band": f"{lo}-{hi} C", "days": len(sel),
+            by_band.append({"band": f"{lo}–{hi} °C", "days": len(sel),
                             "kwh_day": round(sum(d["kwh"] for d in sel) / len(sel), 1)})
     now_pred = predict(model, now_temp)
     vs = (now_pred - last_month_kwh_day) / last_month_kwh_day * 100.0 if last_month_kwh_day else 0.0

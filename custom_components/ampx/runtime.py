@@ -78,6 +78,7 @@ from .energy import EnergyBrain
 from .heating import Heating
 from .journal import Journal
 from .learning import Learning
+from .consumption_feature import Consumption
 from .solar_feature import Solar
 from .motion_lights import MotionLights
 from .routines import Routines
@@ -135,6 +136,7 @@ class AmpX:
         self.routines = Routines(self)
         self.learning = Learning(self)
         self.solar = Solar(self)
+        self.consumption = Consumption(self)
         self.motion_lights = MotionLights(self)
         self.heating = Heating(self)
         self.security = Security(self)
@@ -158,7 +160,7 @@ class AmpX:
         return (
             self.timeline, self.journal, self.routines, self.learning, self.motion_lights,
             self.heating, self.security, self.visitors, self.briefing, self.backup, self.autopilot,
-            self.sealion7, self.household, self.solar,
+            self.sealion7, self.household, self.solar, self.consumption,
         )
 
     # ---- lifecycle ------------------------------------------------------

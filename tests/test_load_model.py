@@ -45,6 +45,7 @@ def test_bucket_days_groups_by_day_and_temp():
     temp = [{"t": "2026-12-01T12:00", "v": 10.0}, {"t": "2026-12-02T12:00", "v": 25.0}]
     load = [{"t": f"2026-12-0{d}T{h:02d}:00", "v": 2.0} for d in (1, 2) for h in range(24)]
     days, shape = lm.bucket_days(temp, load, slot_h=1.0)
+    assert [d["d"] for d in days] == ["2026-12-01", "2026-12-02"]
     assert [round(d["temp_c"]) for d in days] == [10, 25]
     assert all(d["kwh"] == pytest.approx(48.0) for d in days)
     assert len(shape) == 24 and all(s == pytest.approx(2.0) for s in shape)

@@ -69,7 +69,7 @@ def predict_profile(m: Model, temp_c: float, hour_shape: list[float]) -> list[fl
 
 def bucket_days(temp_rows: list[dict], load_rows: list[dict], *, slot_h: float) -> tuple[list[dict], list[float]]:
     """Rows are {t: 'YYYY-MM-DDTHH:MM...', v: number}; load v is mean kW over the slot.
-    Returns per-day {temp_c, kwh} (days with both signals) and the mean kW by hour of day."""
+    Returns per-day {d, temp_c, kwh} (days with both signals) and the mean kW by hour of day."""
     day_kwh: dict[str, float] = defaultdict(float)
     day_temp: dict[str, list[float]] = defaultdict(list)
     hsum, hn = [0.0] * 24, [0] * 24
@@ -80,6 +80,6 @@ def bucket_days(temp_rows: list[dict], load_rows: list[dict], *, slot_h: float) 
         hn[hh] += 1
     for r in temp_rows:
         day_temp[r["t"][:10]].append(r["v"])
-    days = [{"temp_c": sum(day_temp[d]) / len(day_temp[d]), "kwh": day_kwh[d]}
+    days = [{"d": d, "temp_c": sum(day_temp[d]) / len(day_temp[d]), "kwh": day_kwh[d]}
             for d in sorted(day_kwh) if day_temp.get(d)]
     return days, [hsum[h] / hn[h] if hn[h] else 0.0 for h in range(24)]

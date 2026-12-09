@@ -152,6 +152,8 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_orb_ask)
     websocket_api.async_register_command(hass, ws_bins_note)
     websocket_api.async_register_command(hass, ws_solar_seed)
+    websocket_api.async_register_command(hass, ws_load_seed)
+    websocket_api.async_register_command(hass, ws_consumption_report)
     websocket_api.async_register_command(hass, ws_memory_add)
     websocket_api.async_register_command(hass, ws_memory_delete)
     websocket_api.async_register_command(hass, ws_hush)
@@ -962,3 +964,47 @@ async def ws_solar_seed(hass: HomeAssistant, connection, msg) -> None:
             entry["actual"] = round(float(row["actual"]), 2)
     brain.save()
     connection.send_result(msg["id"], {"days": len(brain.solar.days), "factor": brain.solar.factor})
+
+
+_ROW = {vol.Required("t"): str, vol.Required("v"): vol.Any(float, int)}
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "ampx/load_seed",
+    vol.Required("temp"): [_ROW],
+    vol.Required("load"): [_ROW],
+    vol.Optional("slot_h", default=1.0): vol.All(vol.Coerce(float), vol.Range(min=0.05, max=24)),
+})
+@websocket_api.async_response
+async def ws_load_seed(hass: HomeAssistant, connection, msg) -> None:
+    """Backfill daily house load against outdoor temperature (admin). Rows are {t: ISO local time, v}."""
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    n = brain.consumption.seed(msg["temp"], msg["load"], slot_h=msg["slot_h"])
+    brain.save()
+    model = brain.consumption.model()
+    connection.send_result(msg["id"], {
+        "days": n, "fitted": model is not None,
+        "mape": round(model.mape, 3) if model else None, "rmse": round(model.rmse, 2) if model else None,
+    })
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "ampx/consumption_report",
+    vol.Optional("now_temp"): vol.Any(float, int),
+})
+@websocket_api.async_response
+async def ws_consumption_report(hass: HomeAssistant, connection, msg) -> None:
+    """The 'Your house's needs' report; null until enough history is seeded."""
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    series = [brain.consumption.days[k] for k in sorted(brain.consumption.days)]
+    now_temp = msg.get("now_temp")
+    if now_temp is None and series:
+        now_temp = series[-1]["temp_c"]
+    connection.send_result(msg["id"], {"report": brain.consumption.report(float(now_temp)) if now_temp is not None else None})
