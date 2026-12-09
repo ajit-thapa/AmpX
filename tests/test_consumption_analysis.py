@@ -29,5 +29,5 @@ def test_vs_last_month_sign_and_zero_guard():
 def test_empty_bands_are_skipped():
     m = lm.fit_degree_day(_days() * 4)
     bands = [b["band"] for b in ca.report(_days(), m, 22.0, 15.0)["by_band"]]
-    assert "0–5 °C" in bands and "5–10 °C" in bands
-    assert "15–20 °C" not in bands
+    assert "0–5 °C" in bands and "10–15 °C" in bands
+    assert "5–10 °C" not in bands and "15–20 °C" not in bands
