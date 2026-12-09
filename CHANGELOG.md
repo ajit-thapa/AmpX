@@ -1,5 +1,8 @@
 # AmpX / Aura Domu — changelog
 
+## 0.50.2
+- "Your house's needs" card shows learning progress ("N of 14 days collected") until there is enough history, instead of staying hidden
+
 ## 0.50.1
 - House's-needs history now builds itself: each night AmpX records the day's house use against the day's mean outdoor temperature (weather entity)
 - Load model works with warm-only (or cold-only) history instead of failing; partial days are ignored when backfilling

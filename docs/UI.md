@@ -48,7 +48,7 @@ Top nav is a scrollable pill row; tabs are shown/hidden by `tabVisible()` (a tab
 | Tab | Key | Contents |
 |---|---|---|
 | **Home** | `home` | HoEnX summary, live power, price/mode, alerts, rooms strip, orb AI, first-run **setup card** (until core sensors set) |
-| **Energy** | `energy` | Energy flow card (star layout), solar block, plan card (with **Approve**), bill, and a collapsible **Forecast & history** (folded on phones). Appliance **spike** line ("looks like the kettle just turned on") |
+| **Energy** | `energy` | Energy flow card (star layout), solar block, plan card (with **Approve**), **Your house's needs** (use by outdoor temperature; shows "N of 14 days collected" until enough history), bill, and a collapsible **Forecast & history** (folded on phones). Appliance **spike** line ("looks like the kettle just turned on") |
 | **Weather** | `weather` | Hero (condition, °C, wind km/h), hourly + daily forecast, wind/compass, humidity |
 | **Bins** | `bins` | Collection schedule per bin; Domu waste note (landfill/recycle tip) in the empty slot |
 | **SL7 / Car** | `car` | EV hero: large car image + **broken-circle SoC gauge** (270° arc, colour by level, % centre, real/est range), SoC ladder, ready-by line; KPI tiles (distance, charging spend, saved vs petrol, $/100km) with sparklines; cost/100km bars, efficiency gauge, daily driving chart |

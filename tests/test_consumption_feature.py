@@ -54,3 +54,11 @@ def test_record_day_and_report_with_warm_history():
     f.record_day("2026-12-20", kwh=-1.0, temp_c=20.0)   # junk rejected
     f.record_day("2026-12-21", kwh=15.0, temp_c=float("nan"))
     assert "2026-12-20" not in f.days and "2026-12-21" not in f.days
+
+
+def test_status_reports_progress():
+    f = _feat()
+    assert f.status() == {"days": 0, "need": 14, "ready": False}
+    temp, load = _rows(20)
+    f.seed(temp, load, slot_h=1.0)
+    assert f.status() == {"days": 20, "need": 14, "ready": True}

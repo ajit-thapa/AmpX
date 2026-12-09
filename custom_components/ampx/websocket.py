@@ -1007,4 +1007,5 @@ async def ws_consumption_report(hass: HomeAssistant, connection, msg) -> None:
     now_temp = msg.get("now_temp")
     if now_temp is None and series:
         now_temp = series[-1]["temp_c"]
-    connection.send_result(msg["id"], {"report": brain.consumption.report(float(now_temp)) if now_temp is not None else None})
+    connection.send_result(msg["id"], {"report": brain.consumption.report(float(now_temp)) if now_temp is not None else None,
+                                       "status": brain.consumption.status()})

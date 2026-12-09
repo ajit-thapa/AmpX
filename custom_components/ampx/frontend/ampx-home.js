@@ -1557,9 +1557,14 @@ class AmpxHome extends HTMLElement {
       const w = Object.entries(this._hass.states || {}).find(([id]) => id.startsWith('weather.'));
       const t = w ? toC(Number(w[1].attributes.temperature), w[1].attributes.temperature_unit) : null;
       this._hass.callWS({type:'ampx/consumption_report', ...(t != null && isFinite(t) ? {now_temp:t} : {})})
-        .then(r => { this._needs = r.report || null; }).catch(() => {}).finally(() => { this._needsBusy = false; this._needsAt = Date.now(); this.invalidate?.(); this.queue?.(); });
+        .then(r => { this._needs = r.report || null; this._needsStatus = r.status || null; }).catch(() => {}).finally(() => { this._needsBusy = false; this._needsAt = Date.now(); this.invalidate?.(); this.queue?.(); });
     }
-    const r = this._needs; if (!r || !r.by_band?.length) return '';
+    const r = this._needs;
+    if (!r || !r.by_band?.length) {
+      const st = this._needsStatus; if (!st) return '';
+      const pct = Math.min(100, Math.round(st.days / st.need * 100));
+      return this.block('Your house’s needs','home',`<div class="cv-card"><p style="margin:0 0 10px">Learning how much your house uses at each temperature.</p><div class="ax-soc"><i style="--p:${pct}%"></i></div><p class="ax-note">${st.days} of ${st.need} days collected · AmpX records one each night</p></div>`);
+    }
     const mx = Math.max(...r.by_band.map(b => b.kwh_day), 1), up = r.vs_last_month_pct > 0;
     const bars = r.by_band.map(b => `<div style="display:grid;grid-template-columns:78px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:5px 0"><span>${escapeHTML(b.band)}</span><i style="display:block;height:8px;border-radius:4px;background:#6C8EBF;width:${Math.round(b.kwh_day / mx * 100)}%"></i><b style="text-align:right">${b.kwh_day.toFixed(1)} kWh</b></div>`).join('');
     const body = `<div class="cv-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">

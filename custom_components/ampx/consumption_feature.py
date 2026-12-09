@@ -89,6 +89,10 @@ class Consumption(Feature):
     def _series(self) -> list[dict[str, float]]:
         return [self.days[k] for k in sorted(self.days)]
 
+    def status(self) -> dict[str, Any]:
+        n = len(self.days)
+        return {"days": n, "need": MIN_DAYS, "ready": self.model() is not None}
+
     def model(self) -> load_model.Model | None:
         series = self._series()
         if len(series) < MIN_DAYS:
