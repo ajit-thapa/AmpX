@@ -1,5 +1,9 @@
 # AmpX / Aura Domu — changelog
 
+## 0.51.2
+
+- Energy tab: **Your house's needs** and **engine readiness** moved to sit directly below the energy flow
+
 ## 0.51.1
 
 - Home tab: new **How AmpX decides** card

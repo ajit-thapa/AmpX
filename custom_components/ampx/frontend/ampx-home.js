@@ -2110,7 +2110,7 @@ class AmpxHome extends HTMLElement {
     const phone = typeof matchMedia === 'function' && matchMedia('(max-width:700px)').matches;
     const more = this.ampxForecast(d) + this.ampxHistory();
     const moreBlock = more ? `<details class="ax-more"${phone ? '' : ' open'}><summary>${T('Forecast & history')}</summary>${more}</details>` : '';
-    return this.setupCard() + this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxNeeds() + this.ampxReadiness() + this.ampxBill(d) + moreBlock;
+    return this.ampxNeeds() + this.ampxReadiness() + this.setupCard() + this.ampxAlerts(d) + this.block('Energia słoneczna','sun',today + this.ampxSolar(d)) + this.ampxPlan(d) + this.ampxBill(d) + moreBlock;
   }
   ampxAdvice(d) {
     const adv = [...(d.advice || []).map(a=>[a.level === 'warn' ? 'bad' : 'good', a.text + (a.why ? ` · ${a.why}` : '')]), ...(d.health || []).map(h=>['bad', h])];
