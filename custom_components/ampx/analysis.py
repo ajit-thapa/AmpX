@@ -13,9 +13,37 @@ solar or battery:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Callable, Iterable
+
+def _num(v: Any, *, allow_negative: bool, name: str) -> float:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name}: not a number: {v!r}") from None
+    if not math.isfinite(f):
+        raise ValueError(f"{name}: not finite: {v!r}")
+    if f < 0 and not allow_negative:
+        raise ValueError(f"{name}: negative: {f}")
+    return f
+
+
+def kwh(v: Any, *, allow_negative: bool = False) -> float:
+    """Energy in kWh: finite, non-negative unless told otherwise."""
+    return _num(v, allow_negative=allow_negative, name="kwh")
+
+
+def kw(v: Any, *, allow_negative: bool = True) -> float:
+    """Power in kW: finite; signed by default (battery and grid flow both ways)."""
+    return _num(v, allow_negative=allow_negative, name="kw")
+
+
+def rate(v: Any) -> float:
+    """Tariff rate in c/kWh: finite, non-negative."""
+    return _num(v, allow_negative=False, name="rate")
+
 
 SOURCES = ("pv", "battery", "grid")
 SINKS = ("load", "battery", "grid")
