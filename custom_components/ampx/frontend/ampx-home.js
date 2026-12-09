@@ -124,7 +124,8 @@ svg.ic{width:var(--ic,16px);height:var(--ic,16px);flex:none}
 .ax-ver{text-align:center;padding:14px 0 6px;font-size:11px;color:var(--muted);opacity:.6}.ax-ver.stale{opacity:1}.ax-ver button{border:0;background:color-mix(in srgb,var(--symbol) 16%,transparent);color:var(--symbol);font:inherit;font-size:12px;padding:8px 16px;border-radius:99px;cursor:pointer}
 .cv{display:grid;gap:16px}.cv-card{position:relative;padding:16px 18px;border-radius:22px;background:var(--convex);box-shadow:var(--raised-sm);min-width:0}.cv-card h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}.cv-card>p,.cv-h p{margin:2px 0 12px;font-size:11.5px;color:var(--muted)}
 .cv-hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:20px 22px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#1FA67A 14%,transparent),transparent 55%),var(--convex)}
-.cv-hero-l{display:flex;align-items:center;gap:18px;min-width:0}.cv-hero-l img{width:min(46%,260px);max-height:130px;object-fit:contain;filter:drop-shadow(0 12px 14px #0003)}.cv-carsvg{width:96px;height:96px;display:grid;place-items:center;border-radius:28px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted)}.cv-carsvg svg{width:46px;height:46px}
+.cv-hero-l{display:flex;align-items:center;gap:18px;min-width:0}.cv-hero-l img{width:min(60%,360px);max-height:200px;object-fit:contain;filter:drop-shadow(0 16px 20px #0004)}.cv-carsvg{width:120px;height:120px;display:grid;place-items:center;border-radius:32px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted)}.cv-carsvg svg{width:60px;height:60px}
+.cv-gauge2{width:172px;height:172px;flex:none}.cv-gauge2 .trk{fill:none;stroke:color-mix(in srgb,var(--muted) 16%,transparent);stroke-width:9;stroke-linecap:round}.cv-gauge2 .val{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .7s cubic-bezier(.4,0,.2,1)}.cv-gauge2 .pct{fill:var(--ink);font-size:30px;font-weight:600;text-anchor:middle;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.cv-gauge2 .pu{font-size:.46em;fill:var(--muted);font-weight:500}.cv-gauge2 .sub{fill:var(--muted);font-size:10.5px;text-anchor:middle;font-weight:500}.cv-gauge2 .sub2{fill:color-mix(in srgb,var(--muted) 85%,transparent);font-size:9.5px;text-anchor:middle}
 .cv-hero-t h2{margin:8px 0 2px;font-size:clamp(26px,3.4vw,38px);font-weight:600;letter-spacing:-.03em}.cv-hero-t p{margin:0;color:var(--muted);font-size:12.5px}.cv-ready{margin-top:6px!important;display:flex;gap:6px;align-items:center;color:var(--symbol)!important;font-size:12.5px}.cv-ready svg{width:14px;height:14px}
 .cv-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:500;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}.cv-chip i{width:7px;height:7px;border-radius:50%;background:currentColor}.cv-chip.live i{animation:cvpulse 1.4s infinite}@keyframes cvpulse{50%{opacity:.25}}
 .cv-ring{border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--muted) 18%,transparent) 0);box-shadow:var(--raised-sm);flex:none}.cv-ring.dn{background:conic-gradient(var(--c) calc(var(--p)*1%),var(--c2) 0)}.cv-ring>div{width:78%;height:78%;border-radius:50%;background:var(--convex);box-shadow:var(--sunken-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.cv-ring b{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1}.cv-ring.dn b{font-size:24px}.cv-ring b small{font-size:.45em;font-weight:500;margin-left:1px;color:var(--muted)}.cv-ring span{font-size:11.5px;font-weight:500;margin-top:3px}.cv-ring em{font-style:normal;font-size:10.5px;color:var(--muted)}
@@ -886,7 +887,7 @@ const T = (text, vars) => {
   if (vars) out = String(out).replace(/\{(\w+)\}/g,(m,k)=>k in vars ? String(vars[k]) : m);
   return out;
 };
-const loc = () => LANG === 'en' ? 'en-GB' : 'pl-PL';
+const loc = () => LANG === 'en' ? 'en-AU' : 'pl-PL';
 const setLang = lang => { if (lang === LANG) return; LANG = lang; number = new Intl.NumberFormat(loc(),{maximumFractionDigits:1}); };
 const labels = {light:'Światła',switch:'Przełączniki',climate:'Termostaty i klima',sensor:'Czujniki',binary_sensor:'Czujniki dwustanowe',weather:'Pogoda',media_player:'Multimedia',cover:'Rolety i bramy',fan:'Wentylatory',vacuum:'Odkurzacze',camera:'Kamery',lock:'Zamki',alarm_control_panel:'Alarmy',automation:'Automatyzacje',script:'Skrypty',scene:'Sceny',person:'Osoby',device_tracker:'Lokalizacja',update:'Aktualizacje',button:'Przyciski',event:'Zdarzenia',input_boolean:'Przełączniki pomocnicze',number:'Pola liczbowe',select:'Listy wyboru',humidifier:'Nawilżacze',water_heater:'Podgrzewacze wody',calendar:'Kalendarze',timer:'Minutniki',sun:'Słońce',counter:'Liczniki'};
 const glyphFor = {light:'light',switch:'power',climate:'thermo',sensor:'sensor',binary_sensor:'sensor',weather:'weather',fan:'fan',lock:'door',cover:'door',camera:'shield',alarm_control_panel:'shield',automation:'bolt',event:'bell',input_boolean:'power',humidifier:'water',water_heater:'water',update:'arrow',button:'power',sun:'sun',scene:'spark'};
@@ -897,7 +898,7 @@ const securityClasses = new Set(['door','window','opening','garage_door','lock',
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
-let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
+let number = new Intl.NumberFormat('en-AU',{maximumFractionDigits:1});
 const collator = new Intl.Collator('pl',{numeric:true,sensitivity:'base'});
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const AURA_NEWS = [['0.48','Solar forecast self-tuning (Solcast/Helios/blend) and a forecast-vs-actual accuracy card.'],['0.47','Bins: a daily note from Domu on landfill, recycling and cutting waste.'],['0.46','One settings hub for AmpX and Aura, larger type, no per-widget gears; free-only OpenRouter models and AI fallback.'],['0.45','Settings hub with search; one house style across every screen.'],['0.44','Plan timeline, bill vs last month, 7/30-day history, phone layout, backups, big-load and gateway alerts, phone-approved EV charging.'],['0.43','Domu: AI read of the home on the orb, ask-your-home chat.'],['0.42','Widget builder, energy-flow settings, energy alerts.']];
@@ -1502,6 +1503,19 @@ class AmpxHome extends HTMLElement {
       <ul class="ax-steps">${list}</ul>
       <button class="mini" data-setup data-first="${first}">${icon('arrow')}Start setup</button></section>`;
   }
+  // broken-circle SoC gauge (270° arc, gap at the bottom); colour signals the level
+  socGauge(soc, real, est) {
+    const p = soc == null ? 0 : Math.max(0, Math.min(100, soc));
+    const col = soc == null ? 'var(--muted)' : soc < 20 ? '#E26D5A' : soc < 50 ? '#E9A23B' : '#1FA67A';
+    const val = (0.75 * p).toFixed(2);
+    const sub = real != null ? `${real} km real` : est != null ? `${Math.round(est)} km` : 'range —';
+    const sub2 = real != null && est != null ? `car says ${Math.round(est)} km` : '';
+    return `<svg class="cv-gauge2" viewBox="0 0 120 120" role="img" aria-label="Battery ${soc != null ? Math.round(soc) + '%' : 'unknown'}">
+      <g transform="rotate(135 60 60)"><circle class="trk" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="75 100"/>
+      <circle class="val" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${val} 100" style="stroke:${col}"/></g>
+      <text class="pct" x="60" y="60">${soc != null ? Math.round(soc) : '—'}<tspan class="pu">%</tspan></text>
+      <text class="sub" x="60" y="78">${escapeHTML(sub)}</text>${sub2 ? `<text class="sub2" x="60" y="90">${escapeHTML(sub2)}</text>` : ''}</svg>`;
+  }
   async approvePlan(button) {
     const d = this.ampx() || {}, ctrl = d.control || {}, pl = d.plan || {};
     const msg = t => { const m = button.parentElement?.querySelector('.ax-plan-msg'); if (m) m.textContent = t; };
@@ -1831,7 +1845,7 @@ class AmpxHome extends HTMLElement {
     const hero = `<div class="cv-card cv-hero">
       <div class="cv-hero-l">${photo ? `<img src="${escapeHTML(photo)}" alt="">` : `<div class="cv-carsvg">${icon('car')}</div>`}
         <div class="cv-hero-t">${status}<h2>${escapeHTML(name)}</h2><p>${odo != null ? `${Math.round(odo).toLocaleString()} km on the clock` : ''}</p>${readyLine}</div></div>
-      <div class="cv-hero-r">${ring(soc, C.ev, 150, `<b>${soc != null ? Math.round(soc) : '—'}<small>%</small></b><span>${real != null ? `${real} km real` : 'range —'}</span>${est != null ? `<em>car says ${Math.round(est)} km</em>` : ''}`)}</div>
+      <div class="cv-hero-r">${this.socGauge(soc, real, est)}</div>
       ${ladder}</div>`;
     /* KPI tiles with sparklines */
     const kp = (label, val, sub, col, sp) => `<div class="cv-card cv-kpi" style="--c:${col}"><span>${escapeHTML(label)}</span><b>${escapeHTML(val)}</b><small>${escapeHTML(sub)}</small>${sp || ''}</div>`;
