@@ -572,3 +572,56 @@ P0 now includes §2.1 — the one change to v4.1's phasing. First user-visible d
 ## 5. Next PR
 
 P0 from v4.1 §8 **plus** `consumption_analysis.py`, `ampx/consumption_report`, and the "Your house's needs" card — the original "check past + hot/cold needs" requirement, shipped, user-visible, testable, before the MPC card exists.
+
+---
+
+# C. v4.3 — canonical implementation plan (reconciled)
+
+Reconciles v4.1 + v4.2 into one build sequence, specifies the MPC MILP/window/readiness math, and fixes cross-phase/schema/safety contradictions. Naming resolved: **`mpc.py`** = the HiGHS MILP core (pure), **`mpc_feature.py`** = the HA feature wrapper (`build_rows()`, snapshot, soak/promotion).
+
+## C.1 Phase schedule
+
+- **P0 — Foundations & consumption read.** `analysis.py` validators; `battery.py` (energy/SoC, power limits, degradation); `load_model.py` (degree-day fit/predict/MAPE) + `ampx/load_seed` (15-min, 90 d) + migration; `consumption_analysis.py` + `ampx/consumption_report` + "Your house's needs" card; `planner.py` → pure renderer + `current_plan()` dispatch + contract tests (`mpc_enabled=false`). **Gate:** all P0 tests pass; historical consumption + temp-sensitivity verified on real data without touching live battery control.
+- **P1 — Backtest harness & readiness.** Walk-forward backtest (90-day rolling train, 7-day OOS; baselines self-use/rules/oracle/ToU) writing `backtest_weeks`, `mpc_beats_rules_pct`, `soc_min_violations` to memory; `readiness.py` + `sensor.ampx_mpc_readiness` (`not_ready`). **Gate:** backtest runs on history; readiness blockers deterministic, full unit coverage.
+- **P2 — Deterministic MPC + core UI.** HiGHS MILP in `mpc.py` + `mpc_feature.py` (`build_rows`, `snapshot.mpc`, `windows`, `kwh_to_target`, `eta_to_target_min`) + `__init__.py` pre-flight; plan card `MPC`/`Rule` badge + action split; MPC card (band meter, 24 h curve, ETA, windows strip) + Home deep-link + `forecast_mpc` settings (`mpc_enabled=true`, `observe_only=true`). **Gate:** golden regression + schema tests pass; solver inside `solver_time_limit_s` on target host; no unintended exports or SoC-floor breaches in observe runs.
+- **P2.5 — Soak, promotion, alternatives.** 7-day `soaking` after `ready:true` (advice logged vs realised; manual/`auto_promote_engine` → `decision_engine=ampx`, `observe_only=False`, 1-tap revert); counterfactual `alternatives` ("Why this decision?") gated by `show_alternatives`. **Gate:** full 7-day soak, zero `soc_min` violations; promote/revert/journal verified.
+- **P3 — Scenario MPC (CVaR) & flow overlay.** Scenario sampler + `CVaR_90` (`mpc_scenarios_enabled=false`); remaining alerts (`mpc_infeasible`, `mpc_degraded`, `soc_min_risk`, `load_model_drift`, `pv_curt_unexpected`) + optional `flow_mpc_overlay`. **Gate:** OOS backtest shows improved tail risk without degrading net savings.
+- **P4 — Continuous tuning & drift ops.** Scheduled rolling retrain, drift alerts, `λ_band` sweep report / journal export.
+
+## C.2 MPC MILP & valuation
+
+- **Grid:** `Δt_h = min(control_tick_min, tariff.slot_min)/60`, horizon H, N = ceil(H/Δt_h) steps; hourly tariffs held flat across sub-hour steps.
+- **State:** stored energy E(t) kWh, SoC = 100·E/E_nom, bounds E_min/E_max from `soc_hard_min`/`soc_hard_max`.
+- **Dynamics:** `E(t+1) = E(t) + (η_chg·P_chg − P_dis/η_dis)·Δt_h`.
+- **Balance:** `P_pv + P_imp + P_dis = load + P_exp + P_chg + P_curt`.
+- **Mode exclusivity:** binary z(t): `P_chg ≤ P_chg,max·z`, `P_dis ≤ P_dis,max·(1−z)`.
+- **Objective (min J):** `Σ[(c_imp·P_imp − c_exp·P_exp + c_deg·(P_chg+P_dis) + c_curt·P_curt)·Δt_h + λ_band·(max(0,SoC_lo−SoC)+max(0,SoC−SoC_hi))·Δt_h] + λ_term·max(0,SoC_term−SoC(N))`.
+- **Derived:** `kwh_to_target = max(0, (soc_target−soc_now)/100·E_nom)`; `eta_to_target_min` from planned p_chg trajectory (null if not charging up).
+- **Windows:** per high-export window w, `net_value_w = Σ_{t∈w}(c_exp·η_dis − c_imp,ref/η_chg − c_deg)·P_dis,cand·Δt_h`; `worth_it` if >0 else `not_worth_it` + `why`. `next_export_window` deprecated alias through P2–P2.5.
+- **Alternatives:** ≤1/tick, only when `show_alternatives` and solver budget allows; fixed first-step action, warm-started tail; mark `chosen`.
+
+## C.3 Data / schema / safety
+
+- Recorder + TZ normalization (UTC/local bucket, DST-aware), bounded forward-fill, sparse-day flagging so `days_telemetry` is true coverage.
+- Standardize `price_imp`/`price_exp` across rows + alerts; single currency UI helper; declare new keys in `DEFAULTS_FORECAST_MPC` (`show_alternatives` true desktop/false mobile, `flow_mpc_overlay:false`, `auto_promote_engine:false`, `mpc_enabled:false`, `mpc_scenarios_enabled:false`).
+- Register `ampx/mpc_apply`, `ampx/mpc_apply_advice`, `ampx/mpc_ignore`, `ampx/load_seed` with schema/permission checks + structured errors.
+- **Post-promotion outage:** if `decision_engine==ampx` and HiGHS times out / non-optimal, log `mpc_infeasible`/`mpc_degraded`, set `degraded=True`, route through deterministic `autopilot` fallback (`source="rules", degraded=True`) — never leave stale setpoints or bypass safety.
+
+---
+
+# D. Reviewer improvements to v4.3 (apply during writing-plans)
+
+Senior-review pass. Each is a concrete change to fold into the task plan.
+
+1. **Characterization test before the planner refactor.** Capture the *current* `overview.plan` output as a golden fixture and assert the refactored renderer reproduces it byte-for-byte except the new `source`/`degraded` keys. The Energy plan card depends on today's shape; this is the real safety net, ahead of `test_planner_contract.py`. (Severity: high — prevents a silent plan-card break.)
+2. **Currency is AUD, not EUR.** AmpX tariffs are cents (c/kWh) and dollars. Drop `€`/`eur_per_kwh` naming; cost in the **tariff's currency**, displayed via the existing money helper. Rename the validator `eur_per_kwh()` → `rate()`. Planner `cost_of` must read `tariff.currency`, never hardcode €.
+3. **Load forecast needs an intraday shape, not just a daily total.** Degree-day gives kWh/day; the MILP needs per-slot `P̂_load(t)`. Add a diurnal load profile (normalized hourly shape from history) × degree-day daily scale. Specify in `load_model.predict_profile()`. (Gap in v4.3 §2 — without it the balance constraint has no per-step load.)
+4. **Reuse `solar.py` + existing `solar_shape` for per-slot PV** (`P_pv(t)`), already corrected by the self-tuning factor — don't invent a second PV path.
+5. **Export can't pass through grid import.** Add `P_exp ≤ P_pv + P_dis` (home battery/PV only). And since AmpX can have FiT (28c) above import, add grid mode exclusivity (binary or rely on cost only when FiT<import) so the solver never books simultaneous import+export arbitrage that the meter won't pay.
+6. **Define `c_imp,ref` precisely** in the window valuation: the cheapest import price over the charge-replenish horizon before the window (the price you'd otherwise charge at), not a global constant.
+7. **`c_deg` double-count note.** Objective charges wear on both `P_chg` and `P_dis` (round-trip). State this is intentional (throughput wear) or halve it — pick one and document, so backtest savings aren't biased.
+8. **`λ_band` / `λ_term` units + scaling.** They enter J as currency·Δt; document their magnitude relative to price terms (a soft nudge, not a hard constraint) and expose `λ_band` in settings so "prefer 70–90%" is tunable without dominating cost.
+9. **Fallback writes a safe setpoint, not just a log.** On outage with engine=ampx, actively command the deterministic hold/rules setpoint; never leave the last MPC setpoint latched.
+10. **Fix the broken markdown table** from the pasted v4.3 when it lands in any rendered doc (literal `<br>`); C.1 above is the clean version.
+
+**Verdict:** v4.3 is codeable. With the ten fixes above — especially #1 (characterization test) and #3 (load shape) — P0/PR#1 is safe to start. Next step per the superpowers flow: **writing-plans** turns C.1's P0 into task-by-task steps (each TDD).
