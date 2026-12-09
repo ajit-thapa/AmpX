@@ -1,5 +1,9 @@
 # AmpX / Aura Domu — changelog
 
+## 0.50.1
+- House's-needs history now builds itself: each night AmpX records the day's house use against the day's mean outdoor temperature (weather entity)
+- Load model works with warm-only (or cold-only) history instead of failing; partial days are ignored when backfilling
+
 ## 0.50.0
 - New "Your house's needs" card (Energy tab): typical daily use by outdoor temperature, today's expected kWh, cold/hot sensitivity, fit quality
 - New `ampx/load_seed` (admin) and `ampx/consumption_report` WebSocket commands

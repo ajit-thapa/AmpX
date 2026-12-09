@@ -43,3 +43,14 @@ def test_seed_is_idempotent():
     f.seed(temp, load, slot_h=1.0)
     f.seed(temp, load, slot_h=1.0)
     assert len(f.days) == 20
+
+
+def test_record_day_and_report_with_warm_history():
+    f = _feat()
+    for i in range(16):
+        t = 20.0 + i
+        f.record_day(f"2026-12-{i + 1:02d}", kwh=14.0 + max(0, t - 22) * 1.2, temp_c=t)
+    assert f.report(now_temp=28.0)["now_pred_kwh_day"] > 14.0
+    f.record_day("2026-12-20", kwh=-1.0, temp_c=20.0)   # junk rejected
+    f.record_day("2026-12-21", kwh=15.0, temp_c=float("nan"))
+    assert "2026-12-20" not in f.days and "2026-12-21" not in f.days

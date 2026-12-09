@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.util import dt as dt_util
+
 from . import consumption_analysis, load_model
+from .analysis import kwh as valid_kwh
+from .const import CONF_ST_DAY_LOAD, CONF_WEATHER
 from .feature import Feature
 
 KEEP_DAYS = 180
@@ -18,6 +23,7 @@ class Consumption(Feature):
         super().__init__(brain)
         self.days: dict[str, dict[str, float]] = {}  # YYYY-MM-DD -> {temp_c, kwh}
         self.hour_shape: list[float] = [0.0] * 24
+        self._temps: list[float] = []  # today's hourly outdoor samples
 
     def load(self, data) -> None:
         data = data or {}
@@ -27,6 +33,49 @@ class Consumption(Feature):
     def dump(self) -> dict[str, Any]:
         keys = sorted(self.days)[-KEEP_DAYS:]
         return {"days": {k: self.days[k] for k in keys}, "hour_shape": self.hour_shape}
+
+    async def start(self) -> None:
+        # sample outdoor temperature hourly, record the day's use and mean temperature just before midnight
+        self._unsubs.append(async_track_time_change(self.hass, self._sample, minute=5, second=0))
+        self._unsubs.append(async_track_time_change(self.hass, self._record_today, hour=23, minute=57, second=0))
+
+    def _outdoor_c(self) -> float | None:
+        st = self.hass.states.get(self.brain.opts.get(CONF_WEATHER) or "")
+        try:
+            v = float(st.attributes.get("temperature")) if st else None
+        except (TypeError, ValueError):
+            return None
+        if v is not None and "F" in str(st.attributes.get("temperature_unit") or "").upper():
+            v = (v - 32) * 5 / 9
+        return v
+
+    async def _sample(self, _now=None) -> None:
+        t = self._outdoor_c()
+        if t is not None:
+            self._temps.append(t)
+
+    async def _record_today(self, now=None) -> None:
+        st = self.hass.states.get(self.brain.opts.get(CONF_ST_DAY_LOAD) or "")
+        try:
+            used = float(st.state) if st else None
+        except (TypeError, ValueError):
+            used = None
+        temps, self._temps = self._temps, []
+        if used is None or not temps:
+            return
+        self.record_day((now or dt_util.now()).date().isoformat(), kwh=used, temp_c=sum(temps) / len(temps))
+        self.brain.save()
+
+    def record_day(self, day: str, *, kwh: float, temp_c: float) -> bool:
+        """Store one day's house use against its mean outdoor temperature; junk is ignored."""
+        try:
+            self.days[day] = {"temp_c": round(float(temp_c), 2), "kwh": round(valid_kwh(kwh), 2)}
+        except ValueError:
+            return False
+        if self.days[day]["temp_c"] != self.days[day]["temp_c"]:  # NaN
+            del self.days[day]
+            return False
+        return True
 
     def seed(self, temp_rows: list[dict], load_rows: list[dict], *, slot_h: float) -> int:
         """Merge recorder rows ({t, v}) into the history. Returns the number of days held."""
