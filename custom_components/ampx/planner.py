@@ -183,3 +183,13 @@ def best_plan(now: datetime, tariff: Tariff, soc0: float, spec: BatterySpec, loa
         "house_grid": best.house_grid, "house_rule": spec.house_rule,
         "candidates": len(plans), "rows": best.rows,
     }
+
+
+def render_plan(out: dict[str, Any], *, source: str, degraded: bool = False) -> dict[str, Any]:
+    """Tag a decider's plan dict with its engine. The plan-card contract is otherwise untouched."""
+    return {**out, "source": source, "degraded": degraded}
+
+
+def current_plan(args: tuple, *, mpc_enabled: bool = False) -> dict[str, Any]:
+    """Single dispatch point for the live plan. P0: rules only; the MPC branch lands with P2."""
+    return render_plan(best_plan(*args), source="rules", degraded=not mpc_enabled)

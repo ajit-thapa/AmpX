@@ -407,7 +407,8 @@ class EnergyBrain:
             tomorrow = self._tomorrow_estimate(self.hass.states.get(o.get(CONF_PV_TOMORROW) or ""))
         profile = self.profile or [self.house_kwh_day / 24] * 24
         tar = tariff.FixedTOU(self.plan(), self.is_holiday)
-        result = planner.best_plan(now, tar, soc, self.spec(), profile, left, tomorrow if tomorrow is not None else (fc_today or 0.0))
+        result = planner.current_plan((now, tar, soc, self.spec(), profile, left, tomorrow if tomorrow is not None else (fc_today or 0.0)),
+                                      mpc_enabled=bool(o.get("mpc_enabled")))
         result["follow"] = bool(o.get(CONF_AP_PLANNER))
         result["profile_source"] = "history, EV removed" if self.profile else "average daily use"
         self.plan_result = result

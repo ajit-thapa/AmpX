@@ -17,7 +17,9 @@ def _run():
 
 def test_plan_output_keys_are_stable():
     out = _run()
-    assert set(out) == PLAN_KEYS
+    assert set(out) == PLAN_KEYS  # the decider's contract
+    from custom_components.ampx.planner import render_plan
+    assert set(render_plan(out, source="rules")) == PLAN_KEYS | {"source", "degraded"}
     assert len(out["rows"]) == 96 and set(out["rows"][0]) == ROW_KEYS
 
 
