@@ -25,3 +25,11 @@ def test_plan_output_keys_are_stable():
 
 def test_plan_is_deterministic():
     assert _run() == _run()
+
+
+def test_autopilot_build_rows_delegates_to_plan_rows():
+    from custom_components.ampx.autopilot import build_rows
+    out = _run()
+    rows = build_rows(out)
+    assert rows == out["rows"] and rows is not out["rows"]  # copy, same row shape
+    assert build_rows(None) == [] and build_rows({}) == []

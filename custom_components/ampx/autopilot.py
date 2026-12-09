@@ -38,6 +38,11 @@ KEEP = 40
 DEFAULT_TIMEOUT = 150  # seconds; a slow local model must never hold up a decision
 
 
+def build_rows(plan: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """The plan's rows in the plan-card row shape (a copy), for the MPC dispatch to use as its baseline."""
+    return list((plan or {}).get("rows") or [])
+
+
 class Autopilot(Feature):
     name = "autopilot"
 
