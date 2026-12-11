@@ -1,5 +1,13 @@
 # AmpX / Aura Domu — changelog
 
+## 0.51.3
+
+- AmpX panel > Energy > Analysis: new **Trends** tab with a year picker
+- Monthly spend (stacked electricity + gas, total line), energy use (grid, solar used at home, gas), net zero (solar vs consumption), solar utilisation (used vs exported) and effective grid price
+- Real bills: pick your AGL and GloBird gas sensors under Bills in AmpX options. Without them spend is the estimated grid import cost
+- New websocket command `ampx/bills` returns the monthly change of each bill sensor (gas MJ shown as kWh)
+- Chart layout inspired by jzhobes/home-energy-dashboard (ISC); drawn as inline SVG, no Chart.js
+
 ## 0.51.2
 
 - Energy tab: **Your house's needs** and **engine readiness** moved to sit directly below the energy flow

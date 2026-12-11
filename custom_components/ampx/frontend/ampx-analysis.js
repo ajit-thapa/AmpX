@@ -4,8 +4,8 @@
  * The AmpX panel shows it under Energy > Analysis. */
 (() => {
   if (customElements.get("ampx-analysis")) return;
-  const C = { pv: "#14B8A6", battery: "#60A5FA", grid: "#EC4899", load: "#8B5CF6", soc: "#22C55E", sell: "#22D3EE", neg: "#EF4444" };
-  const VIEWS = [["overview", "Overview"], ["analysis", "Analysis"], ["savings", "Savings"], ["battery", "Battery"]];
+  const C = { gas: "#F59E0B", pv: "#14B8A6", battery: "#60A5FA", grid: "#EC4899", load: "#8B5CF6", soc: "#22C55E", sell: "#22D3EE", neg: "#EF4444" };
+  const VIEWS = [["overview", "Overview"], ["analysis", "Analysis"], ["savings", "Savings"], ["battery", "Battery"], ["trends", "Trends"]];
   const PERIODS = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "Year"], ["total", "Total"]];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const n = (v, d = 2) => (v == null || isNaN(v) ? "--" : Number(v).toFixed(d));
@@ -68,6 +68,33 @@
     }).join("");
     return `<svg viewBox="0 0 ${w} ${h}" class="chart">${body}</svg>`;
   }
+  /* Stacked monthly bars with an optional total line. Layout idea: jzhobes/home-energy-dashboard (ISC). */
+  function stackedBars(labels, stacks, { h = 220, line, fmt = v => n(v, 0) } = {}) {
+    const tot = labels.map((_, i) => stacks.reduce((a, s) => a + Math.max(s.data[i] || 0, 0), 0));
+    const max = Math.max(...tot, ...(line?.data || []).map(v => v || 0), 0);
+    if (!(max > 0)) return `<p class="empty">No data for this year yet.</p>`;
+    const pl = 44, pr = 10, pt = 10, pb = 24, iw = W - pl - pr, ih = h - pt - pb, bw = iw / labels.length;
+    const Y = v => pt + ih - (v / max) * ih;
+    let out = [0, 0.25, 0.5, 0.75, 1].map(f => `<line x1="${pl}" x2="${W - pr}" y1="${Y(f * max)}" y2="${Y(f * max)}" class="grid"/><text x="${pl - 4}" y="${Y(f * max) + 3}" class="ax" text-anchor="end">${esc(fmt(f * max))}</text>`).join("");
+    labels.forEach((l, i) => {
+      let base = 0;
+      const x = pl + i * bw + bw * 0.2;
+      for (const s of stacks) {
+        const v = Math.max(s.data[i] || 0, 0);
+        if (!v) continue;
+        out += `<rect x="${x}" y="${Y(base + v)}" width="${bw * 0.6}" height="${Math.max((v / max) * ih, 0.5)}" fill="${s.color}" opacity=".9"><title>${esc(l)} ${esc(s.name)}: ${esc(fmt(v))}</title></rect>`;
+        base += v;
+      }
+      out += `<text x="${pl + i * bw + bw / 2}" y="${h - 6}" class="ax" text-anchor="middle">${esc(l)}</text>`;
+    });
+    if (line) {
+      const pts = line.data.map((v, i) => (v == null ? null : [pl + i * bw + bw / 2, Y(v)])).filter(Boolean);
+      if (pts.length > 1) out += `<path d="M${pts.map(p => p.join(",")).join("L")}" fill="none" stroke="${line.color}" stroke-width="2" stroke-dasharray="${line.dash || ""}" stroke-linejoin="round"/>`;
+      out += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${line.color}"/>`).join("");
+    }
+    return `<svg viewBox="0 0 ${W} ${h}" class="chart" role="img">${out}</svg>`;
+  }
+  const legendOf = items => `<div class="legend">${items.map(([c, l]) => `<span class="leg"><i style="background:${c}"></i>${esc(l)}</span>`).join("")}</div>`;
   function sankey(flows, totals) {
     const src = [["pv", "Solar", C.pv, totals.pv], ["battery", "Battery discharge", C.battery, totals.discharge], ["grid", "Grid import", C.grid, totals.import]];
     const dst = [["grid", "Grid export", C.grid, totals.export], ["load", "Load", C.load, totals.load], ["battery", "Battery charge", C.battery, totals.charge]];
@@ -98,7 +125,7 @@
     constructor() {
       super();
       this.attachShadow({ mode: "open" });
-      this.state = { view: "overview", period: "day", date: iso(new Date()), hidden: {} };
+      this.state = { view: "overview", period: "day", date: iso(new Date()), year: new Date().getFullYear(), hidden: {} };
       this.cache = {};
     }
     setConfig(config) {
@@ -127,6 +154,7 @@
       try {
         const jobs = { over: this.ws({ type: "ampx/overview" }).catch(() => null) };
         if (view === "overview") jobs.week = this.ws({ type: "ampx/analysis", period: "week", date: today }), jobs.last = this.ws({ type: "ampx/analysis", period: "week", date: addDays(today, -7) }), jobs.day = this.ws({ type: "ampx/analysis", period: "day", date: today }), jobs.year = this.ws({ type: "ampx/analysis", period: "total", date: today });
+        if (view === "trends") jobs.main = this.ws({ type: "ampx/analysis", period: "year", date: `${this.state.year}-06-15` }), jobs.bills = this.ws({ type: "ampx/bills", year: this.state.year }).catch(() => null);
         if (view === "analysis") jobs.main = this.ws({ type: "ampx/analysis", period, date });
         if (view === "savings") jobs.main = this.ws({ type: "ampx/analysis", period, date }), jobs.strip = this.ws({ type: "ampx/analysis", period: "week", date }), jobs.price = this.ws({ type: "ampx/analysis", period: "day", date });
         const keys = Object.keys(jobs), vals = await Promise.all(Object.values(jobs));
@@ -207,6 +235,49 @@
         <h3>Electricity price ($/kWh)</h3>${pchart}
         <div class="rows"><div><i style="background:${C.sell}"></i>Selling price now<b>${n((now.feed_in ?? 0) / 100, 4)} $/kWh</b></div><div><i style="background:${C.grid}"></i>Buying price now<b>${n((now.import ?? 0) / 100, 4)} $/kWh</b></div></div>`;
     }
+    trends() {
+      const m = this.data?.main, bills = this.data?.bills?.sensors || [], y = this.state.year;
+      const bar = `<div class="datebar"><button data-year="-1">←</button><b>${y}</b><button data-year="1" ${y >= new Date().getFullYear() ? "disabled" : ""}>→</button></div>`;
+      if (!m) return bar;
+      const keys = [...Array(12)].map((_, i) => `${y}-${String(i + 1).padStart(2, "0")}`);
+      const lbl = keys.map(k => new Date(`${k}-15T12:00:00`).toLocaleDateString(undefined, { month: "short" }));
+      const by = Object.fromEntries((m.buckets || []).map(b => [b.key, b]));
+      const f = k => keys.map(key => (by[key] ? by[key][k] : 0) || 0);
+      const fl = k => keys.map(key => (by[key] ? by[key][k] || 0 : null)); // null = month not recorded: no line there
+      const pv = f("pv"), load = f("load"), imp = f("import"), exp = f("export"), cost = f("import_cost");
+      const self = pv.map((v, i) => Math.max(v - exp[i], 0));
+      const sum = kind => what => keys.map((_, i) => bills.filter(b => b.kind === kind && b.what === what).reduce((a, b) => a + (b.months[i]?.v || 0), 0));
+      const has = (kind, what) => bills.some(b => b.kind === kind && b.what === what);
+      const aglCost = has("elec", "cost") ? sum("elec")("cost") : null, gasCost = has("gas", "cost") ? sum("gas")("cost") : null, gasKwh = has("gas", "usage") ? sum("gas")("usage") : null;
+      const elec = aglCost || cost, spend = keys.map((_, i) => elec[i] + (gasCost ? gasCost[i] : 0));
+      const spendStacks = [{ name: aglCost ? "Electricity (bill)" : "Grid import (est.)", color: C.grid, data: elec }, ...(gasCost ? [{ name: "Gas", color: C.gas, data: gasCost }] : [])];
+      const useStacks = [{ name: "Grid import", color: C.grid, data: imp }, { name: "Solar used at home", color: C.pv, data: self }, ...(gasKwh ? [{ name: "Gas", color: C.gas, data: gasKwh }] : [])];
+      const totalUse = keys.map((_, i) => load[i] + (gasKwh ? gasKwh[i] : 0));
+      const rate = keys.map((_, i) => (imp[i] > 0 ? cost[i] / imp[i] : null));
+      const tot = a => a.reduce((x, v) => x + (v || 0), 0);
+      const pct = tot(pv) > 0 ? (tot(self) / tot(pv)) * 100 : null, cover = tot(load) > 0 ? (tot(pv) / tot(load)) * 100 : null;
+      const money0 = v => `$${Math.round(v)}`;
+      const note = bills.length ? "" : `<p class="note">Add your AGL and GloBird gas bill sensors in AmpX options (Bills) to see real bills here. Until then spend is the estimated grid import cost.</p>`;
+      const xl = lbl.map((l, i) => [i, l]).filter(([i]) => W >= 520 || i % 2 === 0);
+      return `${bar}
+        <div class="grid2">
+          <div class="tile"><div class="t-head">Spend ${y}</div><div class="big">${money(tot(spend))}</div></div>
+          <div class="tile"><div class="t-head">Solar used at home</div><div class="big">${pct == null ? "--" : n(pct, 0)}<small> %</small></div></div>
+          <div class="tile"><div class="t-head">Solar vs consumption</div><div class="big">${cover == null ? "--" : n(cover, 0)}<small> %</small></div></div>
+          <div class="tile"><div class="t-head">Gas ${y}</div><div class="big">${gasCost ? money(tot(gasCost)) : "--"}</div></div>
+        </div>${note}
+        <h3>Monthly spend ($)</h3>${legendOf([...spendStacks.map(s => [s.color, s.name]), ["#f4f4f5", "Total"]])}
+        ${stackedBars(lbl, spendStacks, { line: { data: spend.map(v => (v > 0 ? v : null)), color: "#f4f4f5" }, fmt: money0 })}
+        <h3>Energy use (kWh)</h3>${legendOf([...useStacks.map(s => [s.color, s.name]), ["#f4f4f5", "Total"]])}
+        ${stackedBars(lbl, useStacks, { line: { data: totalUse.map(v => (v > 0 ? v : null)), color: "#f4f4f5", dash: "5 4" } })}
+        <h3>Net zero: solar vs consumption (kWh)</h3>${legendOf([[C.pv, "Solar"], [C.load, "Consumption"]])}
+        ${lineChart([{ data: fl("pv"), color: C.pv, fill: true }, { data: fl("load"), color: C.load }], { min: 0, xLabels: xl, fmt: v => n(v, 0) })}
+        <h3>Solar utilisation (kWh)</h3>${legendOf([[C.pv, "Used at home"], [C.sell, "Exported"]])}
+        ${stackedBars(lbl, [{ name: "Used at home", color: C.pv, data: self }, { name: "Exported", color: C.sell, data: exp }])}
+        <h3>Effective grid price ($/kWh)</h3>
+        ${lineChart([{ data: rate, color: C.neg }], { min: 0, xLabels: xl, fmt: v => n(v, 2) })}
+        <p class="note">Solar, import and export come from your energy counters. Bills come from the sensors set under Bills in AmpX options; gas MJ is shown as kWh.</p>`;
+    }
     battery() {
       const hass = this._hass, o = this.data?.over || {}, e = o.energy || {}, cfg = this.config.battery || {};
       const find = (key, re, dc) => {
@@ -276,6 +347,7 @@
       this.shadowRoot.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { this.state.view = b.dataset.view; this.data = null; this.render(); this.load(); });
       this.shadowRoot.querySelectorAll("[data-period]").forEach(b => b.onclick = () => { this.state.period = b.dataset.period; this.load(); });
       this.shadowRoot.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { this.state.date = shift(this.state.date, this.state.period, Number(b.dataset.step)); this.load(); });
+      this.shadowRoot.querySelectorAll("[data-year]").forEach(b => b.onclick = () => { this.state.year += Number(b.dataset.year); this.load(); });
       this.shadowRoot.querySelectorAll("[data-date]").forEach(b => b.onclick = () => { this.state.date = b.dataset.date; this.state.period = "day"; this.load(); });
       this.shadowRoot.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => { this.state.hidden[b.dataset.toggle] = !this.state.hidden[b.dataset.toggle]; this.render(); });
     }

@@ -152,3 +152,36 @@ def cumulative_savings(rows: Iterable[Row]) -> list[dict[str, Any]]:
         run += interval(row).savings
         out.append({"t": row.start.isoformat(), "v": round(run, 3)})
     return out
+
+
+# ---- bills: monthly gas / electricity sensors for the Trends view -------------
+_USAGE_UNITS = {"kwh", "mwh", "mj", "m³", "m3", "ft³", "ccf"}
+
+
+def classify_bill(entity_id: str, name: str, device_class: str | None, unit: str | None) -> tuple[str, str]:
+    """('gas'|'elec', 'cost'|'usage') for a bill sensor, from its name, class and unit."""
+    text = f"{entity_id} {name}".lower()
+    kind = "gas" if "gas" in text else "elec"
+    u = (unit or "").strip().lower()
+    usage = u in _USAGE_UNITS or device_class in ("energy", "gas")
+    return kind, "usage" if usage else "cost"
+
+
+def to_kwh(v: float, unit: str | None) -> float:
+    """Gas and electricity usage in kWh (MJ / 3.6; MWh x 1000; other units pass through)."""
+    u = (unit or "").strip().lower()
+    if u == "mj":
+        return v / 3.6
+    if u == "mwh":
+        return v * 1000
+    return v
+
+
+def month_rows(year: int, changes: dict[str, float]) -> list[tuple[str, float | None]]:
+    """Twelve (YYYY-MM, value|None) rows for a year; values rounded to 2 places."""
+    out = []
+    for m in range(1, 13):
+        key = f"{year:04d}-{m:02d}"
+        v = changes.get(key)
+        out.append((key, None if v is None else round(v, 2)))
+    return out

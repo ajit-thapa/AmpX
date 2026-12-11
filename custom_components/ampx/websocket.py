@@ -145,6 +145,7 @@ def _json_snapshot(snap: dict[str, Any]) -> dict[str, Any]:
 def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_overview)
     websocket_api.async_register_command(hass, ws_analysis)
+    websocket_api.async_register_command(hass, ws_bills)
     websocket_api.async_register_command(hass, ws_ui_get)
     websocket_api.async_register_command(hass, ws_car)
     websocket_api.async_register_command(hass, ws_ui_set)
@@ -847,6 +848,51 @@ async def ws_analysis(hass: HomeAssistant, connection, msg) -> None:
         out["prices"] = [{"hour": h, "import": i, "feed_in": f}
                          for h, i, f in tariff.schedule(day, tar, brain.energy.is_holiday(day))]
     connection.send_result(msg["id"], out)
+
+
+# ---- bills (Trends view) -------------------------------------------------------
+@websocket_api.websocket_command({vol.Required("type"): "ampx/bills", vol.Optional("year"): vol.All(int, vol.Range(min=2000, max=2100))})
+@websocket_api.async_response
+async def ws_bills(hass: HomeAssistant, connection, msg) -> None:
+    """Monthly change of each configured bill sensor (gas, AGL...) from long-term statistics."""
+    from datetime import datetime as dtm
+
+    brain = _brain(hass)
+    if brain is None:
+        connection.send_error(msg["id"], "not_loaded", "AmpX is not set up")
+        return
+    ids = [e for e in (brain.opts.get(CONF_BILL_SENSORS) or []) if isinstance(e, str)]
+    tz = dt_util.get_default_time_zone()
+    year = msg.get("year") or dt_util.now().year
+    start, end = dtm(year, 1, 1, tzinfo=tz), min(dtm(year + 1, 1, 1, tzinfo=tz), dt_util.now())
+    stats: dict = {}
+    if ids and start < end:
+        try:
+            from homeassistant.components.recorder import get_instance
+            from homeassistant.components.recorder.statistics import statistics_during_period
+
+            stats = await get_instance(hass).async_add_executor_job(
+                statistics_during_period, hass, start, end, set(ids), "month", None, {"change"})
+        except Exception as err:  # noqa: BLE001 - no recorder means no bills, not a crash
+            connection.send_error(msg["id"], "no_history", str(err))
+            return
+    out = []
+    for eid in ids:
+        st = hass.states.get(eid)
+        attrs = st.attributes if st else {}
+        name = attrs.get("friendly_name") or eid
+        unit = attrs.get("unit_of_measurement")
+        kind, what = analysis.classify_bill(eid, name, attrs.get("device_class"), unit)
+        changes: dict[str, float] = {}
+        for r in stats.get(eid, []):
+            ts = r["start"] if isinstance(r["start"], (int, float)) else r["start"].timestamp()
+            ch = r.get("change")
+            if ch is not None:
+                key = dt_util.as_local(dtm.fromtimestamp(ts, tz)).strftime("%Y-%m")
+                changes[key] = changes.get(key, 0.0) + (analysis.to_kwh(ch, unit) if what == "usage" else ch)
+        out.append({"entity_id": eid, "name": name, "kind": kind, "what": what,
+                    "months": [{"key": k, "v": v} for k, v in analysis.month_rows(year, changes)]})
+    connection.send_result(msg["id"], {"year": year, "sensors": out})
 
 
 # ---- photos ------------------------------------------------------------------

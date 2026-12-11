@@ -87,3 +87,7 @@ Values persist to the integration options (`ampx/set_options`); tile prefs via `
 ## 6. Deploy / versioning
 
 Frontend ships via HACS from `main`; `FRONTEND_VERSION` (kept in step with `manifest.json`) is the `?v=` cache-bust. A footer on the panel shows the running version and offers tap-to-refresh when a newer build is live. Deploy cycle: bump version → commit/push → HACS `update_information` + download `main` → HA restart → hard-reload the dashboard.
+
+## Trends (0.51.3)
+
+Energy > Analysis > Trends: year picker, monthly spend, energy use, net zero, solar utilisation, effective grid price. Gas and AGL bills come from the sensors listed under Bills in options (`ampx/bills`).
