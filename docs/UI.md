@@ -12,6 +12,7 @@ Two custom elements, both served by the AmpX Home Assistant integration from `cu
 |---|---|---|
 | `ampx-home` | `frontend/ampx-home.js` (~3.8k lines) | The full-screen **Aura Domu** panel: tabs, rooms, settings hub, orb AI, all views |
 | `ampx-flow-card` | `frontend/ampx-flow-card.js` | The **energy flow** card — standalone Lovelace card *and* embedded inside the panel's Energy tab (slotted side gauges) |
+| `ampx-tv` | `frontend/ampx-tv.js` | The **TV family board**: full-screen Lovelace card for a television, with a screensaver mode. See `docs/TV.md` |
 
 Both read live state from `hass`; the panel also pulls a consolidated snapshot via the `ampx/overview` WebSocket command (backend `websocket.py`).
 

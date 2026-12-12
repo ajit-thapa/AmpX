@@ -2,3 +2,7 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+tv/launcher/out/
+tv/launcher/*.apk
+tv/launcher/*.idsig
+tv/launcher/key.jks
