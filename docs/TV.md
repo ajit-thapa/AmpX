@@ -57,9 +57,14 @@ kid:
   goal: input_number.kid_star_goal
   reward: input_text.kid_reward
   name: input_text.kid_name
+  streak: counter.kid_streak      # +1 at 04:55 when every chore was done, else reset
+  avatar: input_text.kid_avatar   # emoji shown before the name
 lists:
   rem: todo.reminders
   shop: todo.shopping_list
+photos: media-source://synology_dsm   # optional: folder or album for screensaver photos
+photo_minutes: 30          # how often the photo changes
+photos_everywhere: false   # true: use the photos on the day dashboard too, not only the screensaver
 bins:                      # [sensor, label, colour]; sensor needs daysTo, next_date, type attributes
   - [sensor.red_bin, Red, "#d9483b"]
   - [sensor.yellow_bin, Yellow, "#f2c230"]
@@ -67,6 +72,12 @@ bins:                      # [sensor, label, colour]; sensor needs daysTo, next_
 ```
 
 Grid power is worked out as house − solar − battery, so no grid sensor is needed.
+
+## Background and photos
+
+Without `photos` the background is a blurred Nepal landscape of the day (Wikimedia Commons, credit shown bottom left).
+
+Synology Photos: add the **Synology DSM** integration in Home Assistant, then open Media > Synology DSM, browse to the album and copy its id from the address bar (it starts with `media-source://synology_dsm/`). Put it in `photos:`. Any other media source works the same way (Immich, local media).
 
 ## Kid habits
 
