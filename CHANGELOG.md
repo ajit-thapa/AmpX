@@ -1,5 +1,17 @@
 # AmpX / Aura Domu — changelog
 
+## 0.52.0
+
+- New Lovelace card **`custom:ampx-tv`**: Aura Domu family dashboard for a big TV (also answers to the old `custom:dockly-card` name)
+- Clock, weather with 5-day forecast, Nepali patro (Bikram Sambat date, tithi, Kathmandu clock, season tile)
+- Kid habits board: chores from a to-do list, star counter, goal and reward
+- One Energy card (live power plus today's kWh), compact SL7 card, calendar agenda with countdown, reminders and shopping lists
+- Bin schedule: next collection per bin, alternate bin faded, "put out tonight" banner
+- Quote of the day in the kid habits card: a new quote each day, shuffled so none repeats until the list is used up
+- Screensaver mode with `?saver=1`: dark glass, less small print, slow drift, dimmed 22:00 to 06:00
+- Every entity can be overridden in the card YAML. Setup in `docs/TV.md`
+- `tv/launcher/`: source for the Android TV launcher and screensaver APK that shows the card (token and URL are placeholders)
+
 ## 0.51.3
 
 - AmpX panel > Energy > Analysis: new **Trends** tab with a year picker

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,viewport-fit=cover">
+<title>Home Deck</title>
+<style>
+/* =========================================================
+   CONFIG is in the <script> at the bottom — token/URL/entities
+   Dockly-style liquid-glass HA dashboard for TV (landscape)
+   ========================================================= */
+:root{
+  --accent:#5fb0ff; --accent2:#a78bfa;
+  --solar:#ffc24b; --grid:#ff6b7a; --batt:#49e08b; --house:#5fb0ff; --car:#b79bff;
+  --txt:#eef3fb; --dim:#9fb0cc; --faint:#64748b;
+  --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.10); --r:28px;
+  font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:#05070d;color:var(--txt)}
+/* animated aurora background */
+body{position:relative}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#05070d}
+.bg::before,.bg::after{content:"";position:absolute;width:70vw;height:70vw;border-radius:50%;filter:blur(90px);opacity:.55;
+  background:radial-gradient(circle at 30% 30%,#1d4ed8,transparent 60%);animation:drift 26s ease-in-out infinite}
+.bg::after{right:-10vw;bottom:-20vw;background:radial-gradient(circle at 60% 60%,#7c3aed,transparent 60%);animation-duration:34s;animation-direction:reverse}
+.bg i{position:absolute;left:30vw;top:40vh;width:50vw;height:50vw;border-radius:50%;filter:blur(90px);opacity:.4;
+  background:radial-gradient(circle,#0ea5a0,transparent 60%);animation:drift 40s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(8vw,-6vh) scale(1.15)}66%{transform:translate(-6vw,6vh) scale(.9)}}
+
+.wrap{position:relative;z-index:1;height:100vh;padding:26px;display:grid;gap:22px;
+  grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:auto 1fr 1fr}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r);padding:24px 26px;
+  position:relative;overflow:hidden;backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);
+  box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),transparent 42%)}
+h3{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+
+/* ---------- FLIP CLOCK (Dockly signature) ---------- */
+#hero{grid-column:1;grid-row:1 / span 2;display:flex;flex-direction:column;justify-content:space-between}
+#greet{font-size:24px;color:var(--dim);font-weight:500}
+.flip{display:flex;gap:10px;align-items:center;margin:10px 0 6px}
+.digit{position:relative;width:118px;height:150px;border-radius:20px;
+  background:linear-gradient(180deg,#1a2234,#0e1320);border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
+  font-size:118px;font-weight:700;line-height:150px;text-align:center;font-variant-numeric:tabular-nums;
+  color:#f3f7ff;overflow:hidden}
+.digit::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.5);z-index:2}
+.digit::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent)}
+.digit.flip-anim{animation:flip .4s ease}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(-12deg)}100%{transform:rotateX(0)}}
+.colon{font-size:76px;font-weight:700;color:var(--accent);opacity:.9;animation:blink 2s step-start infinite}
+@keyframes blink{50%{opacity:.25}}
+.ampm{font-size:30px;color:var(--dim);font-weight:600;margin-left:6px;align-self:flex-start;margin-top:14px}
+#date{font-size:27px;font-weight:600}
+#subdate{font-size:16px;color:var(--faint);margin-top:3px}
+.hero-foot{display:flex;gap:30px;align-items:flex-end}
+.hw b{font-size:38px;font-weight:700;display:block}
+.hw span{font-size:13px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- weather ---------- */
+#weather{grid-column:2 / span 2;grid-row:1}
+.wx{display:flex;align-items:center;gap:22px}
+.wx-ico{font-size:56px}
+.wx-temp{font-size:58px;font-weight:700;line-height:1}
+.wx-meta b{display:block;font-size:19px;font-weight:600;text-transform:capitalize}
+.wx-meta span{color:var(--dim);font-size:15px}
+.wx-fc{display:flex;gap:10px;margin-left:auto}
+.fc{background:var(--glass2);border:1px solid var(--stroke);border-radius:16px;padding:12px 15px;text-align:center;min-width:74px}
+.fc .d{font-size:12px;color:var(--faint);text-transform:uppercase}
+.fc .i{font-size:25px;margin:5px 0}
+.fc .t{font-size:16px;font-weight:600}.fc .t small{color:var(--faint)}
+
+/* ---------- energy ---------- */
+#energy{grid-column:1;grid-row:3}
+.nrg{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;height:100%}
+.ring{--p:0;--c:var(--batt);width:138px;height:138px;border-radius:50%;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0);display:grid;place-items:center;position:relative}
+.ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:rgba(10,14,22,.85)}
+.ring .v{position:relative;text-align:center}.ring .v b{font-size:33px;font-weight:700}
+.ring .v span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;display:block}
+.flows{display:flex;flex-direction:column;gap:13px}
+.flow{display:flex;align-items:center;gap:12px;font-size:17px}
+.flow .dot{width:11px;height:11px;border-radius:50%}.flow .lb{color:var(--dim);flex:1}
+.flow .vv{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+
+/* ---------- calendar ---------- */
+#cal{grid-column:2;grid-row:2 / span 2}
+.ev{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ev:last-child{border:0}
+.ev .when{min-width:60px;text-align:right;color:var(--accent);font-weight:700;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}
+.ev .when small{display:block;color:var(--faint);font-weight:500;font-size:11px}
+.ev .bar{width:4px;border-radius:4px;background:linear-gradient(var(--accent),var(--accent2))}
+.ev .ti{font-size:17px;font-weight:600;line-height:1.3}.ev .ti small{display:block;color:var(--faint);font-weight:500;font-size:13px;margin-top:2px}
+.empty{color:var(--faint);font-size:15px;padding:8px 0}
+
+/* ---------- right stack ---------- */
+#right{grid-column:3;grid-row:2 / span 2;display:flex;flex-direction:column;gap:22px}
+#climate,#car{flex:1}
+.clim{display:flex;align-items:center;gap:20px;height:100%}
+.clim-big{font-size:56px;font-weight:700}.clim-big small{font-size:23px;color:var(--dim)}
+.clim-rows{display:flex;flex-direction:column;gap:7px;font-size:15px;color:var(--dim)}.clim-rows b{color:var(--txt)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--glass2);border:1px solid var(--stroke);border-radius:13px;padding:10px 14px;font-size:15px;font-weight:600}
+.chip .ic{font-size:20px}.chip.on{background:rgba(73,224,139,.14);color:#9ff0bd}
+.chip.off{color:var(--dim)}.chip.warn{background:rgba(255,107,122,.16);color:#ffa7b0}
+.car-soc{margin-top:13px}.car-soc .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:6px}.car-soc .lbl b{color:var(--txt);font-size:15px}
+.bar-wrap{height:13px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar-fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--batt),var(--accent));transition:width .6s}
+
+#err{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#ff6b7a;color:#fff;padding:9px 20px;border-radius:13px;font-size:14px;display:none;z-index:9}
+#tick{position:fixed;top:30px;right:34px;width:8px;height:8px;border-radius:50%;background:var(--batt);opacity:.25;z-index:5;transition:opacity .3s}
+#tick.beat{opacity:1}
+.stale .card{opacity:.5}
+</style>
+</head>
+<body>
+<div class="bg"><i></i></div>
+<div id="tick"></div>
+<div class="wrap">
+
+  <section class="card" id="hero">
+    <div>
+      <div id="greet">Hello</div>
+      <div class="flip">
+        <div class="digit" id="h1">0</div><div class="digit" id="h2">0</div>
+        <div class="colon">:</div>
+        <div class="digit" id="m1">0</div><div class="digit" id="m2">0</div>
+        <div class="ampm" id="ampm"></div>
+      </div>
+      <div id="date">—</div><div id="subdate"></div>
+    </div>
+    <div class="hero-foot">
+      <div class="hw"><b id="hf-temp">--°</b><span id="hf-cond">weather</span></div>
+      <div class="hw"><b id="hf-ss">--%</b><span>self-sufficient</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="weather"><h3>Weather</h3>
+    <div class="wx">
+      <div class="wx-ico" id="wx-ico">⛅</div>
+      <div><div class="wx-temp" id="wx-temp">--°</div>
+        <div class="wx-meta"><b id="wx-cond">—</b><span id="wx-hl">H --° · L --°</span></div></div>
+      <div class="wx-fc" id="wx-fc"></div>
+    </div>
+  </section>
+
+  <section class="card" id="energy"><h3>Energy</h3>
+    <div class="nrg">
+      <div class="ring" id="batt-ring"><div class="v"><b id="batt-soc">--%</b><span>battery</span></div></div>
+      <div class="flows">
+        <div class="flow"><span class="dot" style="background:var(--solar)"></span><span class="lb">Solar</span><span class="vv" id="e-solar">—</span></div>
+        <div class="flow"><span class="dot" style="background:var(--house)"></span><span class="lb">House</span><span class="vv" id="e-house">—</span></div>
+        <div class="flow"><span class="dot" style="background:var(--grid)"></span><span class="lb" id="e-grid-lb">Grid</span><span class="vv" id="e-grid">—</span></div>
+        <div class="flow"><span class="dot" style="background:var(--batt)"></span><span class="lb" id="e-batt-lb">Battery</span><span class="vv" id="e-batt">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="cal"><h3>Calendar</h3><div id="cal-list"><div class="empty">Loading…</div></div></section>
+
+  <div id="right">
+    <section class="card" id="climate"><h3>Climate</h3>
+      <div class="clim"><div class="clim-big" id="cl-temp">--<small>°</small></div>
+        <div class="clim-rows"><div id="cl-state">—</div><div>Target <b id="cl-target">--°</b></div><div>Humidity <b id="cl-hum">--%</b></div></div></div>
+    </section>
+    <section class="card" id="car"><h3>Car</h3>
+      <div class="chips" id="car-chips"></div>
+      <div class="car-soc" id="car-soc-wrap" style="display:none"><div class="lbl"><span>Charge</span><b id="car-soc">--%</b></div>
+        <div class="bar-wrap"><div class="bar-fill" id="car-bar" style="width:0%"></div></div></div>
+    </section>
+  </div>
+</div>
+<div id="err"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  baseURL:"http://homeassistant.local:8123",
+  token:"PASTE_LONG_LIVED_ACCESS_TOKEN",   // HA → your name → Security → Long-lived access tokens → Create
+  name:"Ajit",
+  use24h:false,
+  weather:"weather.home",
+  climate:"",                            // e.g. climate.living_room ; blank hides card
+  calendars:["calendar.family","calendar.home","calendar.work","calendar.australia_nsw"],  // add real calendars
+  energy:{ // NOTE: if you renamed to neoess_*, update these
+    solar:"sensor.neoess_pv_power", house:"sensor.neoess_house_consumption",
+    grid:"sensor.neoess_grid_power_consumption", battPow:"sensor.neoess_battery_power",
+    battSoc:"sensor.neoess_battery_percentage", selfSuff:"sensor.neoess_self_sufficiency" },
+  car:{ soc:"sensor.sl7_battery_level", plug:"binary_sensor.sl7_plug", charging:"binary_sensor.sl7_charging",
+    locked:"binary_sensor.sl7_locked", online:"binary_sensor.sl7_online" },
+  refreshSec:15, calRefreshMin:10,
+};
+/* ========================================= */
+const $=s=>document.querySelector(s);
+const H=()=>({Authorization:"Bearer "+CONFIG.token,"Content-Type":"application/json"});
+let lastOK=0;
+const showErr=m=>{const e=$("#err");if(m){e.textContent=m;e.style.display="block"}else e.style.display="none"};
+const fmtW=w=>{if(w==null||isNaN(w))return"—";w=Math.round(w);return Math.abs(w)>=1000?(w/1000).toFixed(2)+" kW":w+" W"};
+const num=s=>{const n=parseFloat(s);return isNaN(n)?null:n};
+const WX={"clear-night":"🌙",cloudy:"☁️",fog:"🌫️",hail:"🌨️",lightning:"⛈️","lightning-rainy":"⛈️",partlycloudy:"⛅",pouring:"🌧️",rainy:"🌧️",snowy:"❄️","snowy-rainy":"🌨️",sunny:"☀️",windy:"🌬️","windy-variant":"🌬️",exceptional:"⚠️"};
+const wxIcon=c=>WX[c]||"⛅";
+
+/* flip clock */
+function setDigit(id,val){const el=$("#"+id);if(el.textContent!==val){el.textContent=val;el.classList.remove("flip-anim");void el.offsetWidth;el.classList.add("flip-anim")}}
+function clock(){
+  const d=new Date();let h=d.getHours();const ap=h>=12?"PM":"AM";
+  if(!CONFIG.use24h)h=h%12||12;
+  const hs=String(h).padStart(2,"0"),m=String(d.getMinutes()).padStart(2,"0");
+  setDigit("h1",hs[0]);setDigit("h2",hs[1]);setDigit("m1",m[0]);setDigit("m2",m[1]);
+  $("#ampm").textContent=CONFIG.use24h?"":ap;
+  const hr=d.getHours();
+  $("#greet").textContent=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+(CONFIG.name?`, ${CONFIG.name}`:"");
+  $("#date").textContent=d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  $("#subdate").textContent=d.toLocaleDateString(undefined,{year:"numeric"});
+}
+const beat=()=>{const t=$("#tick");t.classList.add("beat");setTimeout(()=>t.classList.remove("beat"),400)};
+
+async function loadStates(){
+  try{
+    const r=await fetch(CONFIG.baseURL+"/api/states",{headers:H()});
+    if(!r.ok)throw new Error("HTTP "+r.status+(r.status===401?" (bad token)":""));
+    const S={};(await r.json()).forEach(e=>S[e.entity_id]=e);
+    render(S);lastOK=Date.now();showErr("");document.body.classList.remove("stale");beat();
+  }catch(e){showErr("HA unreachable: "+e.message);if(Date.now()-lastOK>60000)document.body.classList.add("stale");}
+}
+function render(S){
+  const g=i=>i&&S[i]?S[i]:null,st=i=>{const e=g(i);return e?e.state:null},at=(i,k)=>{const e=g(i);return e?e.attributes[k]:null};
+  const w=g(CONFIG.weather);
+  if(w){const t=at(CONFIG.weather,"temperature");
+    $("#wx-temp").textContent=t!=null?Math.round(t)+"°":"--°";$("#wx-ico").textContent=wxIcon(w.state);
+    $("#wx-cond").textContent=String(w.state).replace(/-/g," ");
+    $("#hf-temp").textContent=t!=null?Math.round(t)+"°":"--°";$("#hf-cond").textContent=String(w.state).replace(/-/g," ");
+    const fc=at(CONFIG.weather,"forecast")||[];
+    if(fc.length){$("#wx-hl").textContent=`H ${Math.round(fc[0].temperature)}° · L ${Math.round(fc[0].templow??fc[0].temperature)}°`;
+      $("#wx-fc").innerHTML=fc.slice(0,5).map(f=>{const dt=new Date(f.datetime);
+        return `<div class="fc"><div class="d">${dt.toLocaleDateString(undefined,{weekday:"short"})}</div><div class="i">${wxIcon(f.condition)}</div><div class="t">${Math.round(f.temperature)}°<small> ${f.templow!=null?Math.round(f.templow)+"°":""}</small></div></div>`}).join("");}
+  }
+  const E=CONFIG.energy;const solar=num(st(E.solar)),house=num(st(E.house)),grid=num(st(E.grid)),bp=num(st(E.battPow)),soc=num(st(E.battSoc)),ss=num(st(E.selfSuff));
+  $("#e-solar").textContent=fmtW(solar);$("#e-house").textContent=fmtW(house);
+  if(grid!=null){$("#e-grid").textContent=fmtW(Math.abs(grid));$("#e-grid-lb").textContent=grid<-5?"Grid export":grid>5?"Grid import":"Grid"}
+  if(bp!=null){$("#e-batt").textContent=fmtW(Math.abs(bp));$("#e-batt-lb").textContent=bp>5?"Battery charge":bp<-5?"Battery discharge":"Battery"}
+  if(soc!=null){$("#batt-soc").textContent=Math.round(soc)+"%";const r=$("#batt-ring");r.style.setProperty("--p",soc);r.style.setProperty("--c",soc<20?"var(--grid)":soc<50?"var(--solar)":"var(--batt)")}
+  $("#hf-ss").textContent=ss!=null?Math.round(ss)+"%":"--%";
+  if(CONFIG.climate&&g(CONFIG.climate)){$("#climate").style.display="";
+    const ct=at(CONFIG.climate,"current_temperature"),tt=at(CONFIG.climate,"temperature"),hum=at(CONFIG.climate,"current_humidity");
+    $("#cl-temp").innerHTML=(ct!=null?Math.round(ct):"--")+'<small>°</small>';
+    $("#cl-state").textContent=st(CONFIG.climate)?String(st(CONFIG.climate)).replace(/_/g," "):"—";
+    $("#cl-target").textContent=tt!=null?Math.round(tt)+"°":"--°";$("#cl-hum").textContent=hum!=null?Math.round(hum)+"%":"--%";
+  }else $("#climate").style.display="none";
+  const C=CONFIG.car,chips=[];
+  const mk=(id,on,off,oi,fi,warn)=>{const e=g(id);if(!e)return;const o=e.state==="on";chips.push(`<div class="chip ${warn?(o?"warn":"off"):(o?"on":"off")}"><span class="ic">${o?oi:fi}</span>${o?on:off}</div>`)};
+  mk(C.charging,"Charging","Not charging","⚡","🔌");mk(C.plug,"Plugged in","Unplugged","🔗","⭕");
+  mk(C.locked,"Locked","Unlocked","🔒","🔓",true);mk(C.online,"Online","Offline","📶","📵");
+  $("#car-chips").innerHTML=chips.join("")||'<div class="empty">No car data</div>';
+  const cs=num(st(C.soc));
+  if(cs!=null){$("#car-soc-wrap").style.display="";$("#car-soc").textContent=Math.round(cs)+"%";$("#car-bar").style.width=cs+"%"}else $("#car-soc-wrap").style.display="none";
+}
+async function loadCalendar(){
+  const cals=(CONFIG.calendars||[]).filter(Boolean);
+  if(!cals.length){$("#cal-list").innerHTML='<div class="empty">No calendars configured</div>';return}
+  const s=new Date(),e=new Date();e.setDate(e.getDate()+14);const iso=d=>d.toISOString();
+  try{let evs=[];
+    for(const c of cals){const r=await fetch(`${CONFIG.baseURL}/api/calendars/${c}?start=${encodeURIComponent(iso(s))}&end=${encodeURIComponent(iso(e))}`,{headers:H()});if(!r.ok)continue;(await r.json()).forEach(x=>evs.push(x))}
+    evs.sort((a,b)=>new Date(a.start.dateTime||a.start.date)-new Date(b.start.dateTime||b.start.date));evs=evs.slice(0,7);
+    if(!evs.length){$("#cal-list").innerHTML='<div class="empty">Nothing scheduled</div>';return}
+    const today=new Date().toDateString();
+    $("#cal-list").innerHTML=evs.map(ev=>{const allDay=!ev.start.dateTime;const d=new Date(ev.start.dateTime||ev.start.date+"T00:00:00");const sd=d.toDateString()===today;
+      const when=allDay?`${sd?"Today":d.toLocaleDateString(undefined,{weekday:"short"})}<small>all day</small>`:`${d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}<small>${sd?"Today":d.toLocaleDateString(undefined,{weekday:"short",day:"numeric"})}</small>`;
+      return `<div class="ev"><div class="when">${when}</div><div class="bar"></div><div class="ti">${esc(ev.summary||"(busy)")}${ev.location?`<small>${esc(ev.location)}</small>`:""}</div></div>`}).join("");
+  }catch(e){$("#cal-list").innerHTML='<div class="empty">Calendar error</div>'}
+}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+clock();setInterval(clock,1000);
+loadStates();setInterval(loadStates,CONFIG.refreshSec*1000);
+loadCalendar();setInterval(loadCalendar,CONFIG.calRefreshMin*60*1000);
+if("wakeLock"in navigator){const w=()=>navigator.wakeLock.request("screen").catch(()=>{});w();document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&w())}
+</script>
+</body>
+</html>

@@ -22,6 +22,7 @@ Nothing is tied to one brand. You pick your own entities, rates, time windows, n
 | Memory and voice | Household facts, reminders and watches, with quiet hours, banned words and repeat suppression. Replies go to the room where someone last spoke. Urgent alerts are pushed to your phone, and the same notification is never pushed twice within 12 hours. |
 | House | Safety sensors (smoke, CO, water), offline devices, night watch, a security sweep, doorbell snapshots described by your AI Task entity, parcels, motion lights, heating pre-warm, learned routines and briefings. |
 | Assistant | Chat in the panel with any conversation agent. Tools for assistants: remember, recall, remind, energy status, run routine, security check, look at a camera. |
+| TV board | `custom:ampx-tv` card: a full-screen family dashboard for a TV with clock, weather, Nepali patro, kid chores and rewards, energy, car, calendar and bins, plus a dimmed screensaver mode. See [docs/TV.md](docs/TV.md). |
 
 ## Install
 
